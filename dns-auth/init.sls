@@ -204,8 +204,7 @@ apparmor-reload:
 dns-key:
   file.managed:
     - name: /etc/bind/salt-master.key
-    - source: salt://dns-auth/salt-master.key
-    - template: jinja
+    - contents: {{ salt['config.get']('netbox:config_context:dns_zones:salt_master_key') | tojson }}
     - show_changes: False
     - user: bind
     - group: bind
