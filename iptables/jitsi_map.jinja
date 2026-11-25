@@ -1,8 +1,7 @@
 {#- Settings for the Jitsi host firewall (jitsi_rules.v4/v6.jinja); NetBox config context `jitsi_firewall` overrides #}
 {%- set cfg = salt['pillar.get']('netbox:config_context:jitsi_firewall', {}) %}
-{#- Operator addresses for SSH/mosh beyond the nebula-meet overlay and the own prefixes; empty keeps SSH open to everyone.
-    The call host defaults to the two Nebula overlays (a context list replaces them). #}
-{%- set ssh_sources = cfg.get('ssh_sources', ['10.8.0.0/23', '10.111.0.0/24'] if jitsi_role == 'call' else []) %}
+{#- Sources for SSH/mosh besides the own prefixes: both Nebula overlays on every Jitsi host; a context list replaces them, an empty list opens SSH to everyone #}
+{%- set ssh_sources = cfg.get('ssh_sources', ['10.8.0.0/23', '10.111.0.0/24']) %}
 {#- Web (80/443 on jicofo): own prefixes (webfrontends) and Cloudflare; web_public opens it to everyone #}
 {%- set web_public = cfg.get('web_public', false) %}
 {#- SIP trunk peers on call01 (everything from them is accepted) and the switch for it: closed while dial-in is off #}
