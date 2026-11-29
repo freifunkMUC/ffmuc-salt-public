@@ -1894,3 +1894,1011 @@ nodes:
     addresses:
       - "2001:678:ed0:182:ae84:c6ff:fea3:76db"
       - "2001:678:e68:182:ae84:c6ff:fea3:76db"
+  - node_id: "ac8ba9b471fb"
+    hostname: "www.ev-jugendhilfe.de-GW004"
+    model: "Ubiquiti EdgeRouter X"
+    image_name: "ubiquiti-edgerouter-x"
+    branch: stable
+    clients: 2
+    addresses:
+      - "2001:678:ed0:109:ae8b:a9ff:feb4:71fb"
+      - "2001:678:e68:109:ae8b:a9ff:feb4:71fb"
+  - node_id: "e43883dd5d04"
+    hostname: "www.ev-jugendhilfe.de-GW020"
+    model: "Ubiquiti EdgeRouter X SFP"
+    image_name: "ubiquiti-edgerouter-x-sfp"
+    branch: stable
+    clients: 7
+    addresses:
+      - "2001:678:e68:104:e638:83ff:fedd:5d04"
+      - "2001:678:ed0:104:e638:83ff:fedd:5d04"
+  - node_id: "e43883dca97f"
+    hostname: "www.ev-jugendhilfe.de-GW042"
+    model: "Ubiquiti EdgeRouter X SFP"
+    image_name: "ubiquiti-edgerouter-x-sfp"
+    branch: stable
+    clients: 16
+    addresses:
+      - "2001:678:e68:109:e638:83ff:fedc:a97f"
+      - "2001:678:ed0:109:e638:83ff:fedc:a97f"
+  - node_id: "e43883dca772"
+    hostname: "www.ev-jugendhilfe.de-GW033"
+    model: "Ubiquiti EdgeRouter X SFP"
+    image_name: "ubiquiti-edgerouter-x-sfp"
+    branch: stable
+    clients: 15
+    addresses:
+      - "2001:678:ed0:109:e638:83ff:fedc:a772"
+      - "2001:678:e68:109:e638:83ff:fedc:a772"
+  - node_id: "e43883dac6f9"
+    hostname: "www.ev-jugendhilfe.de-GW021"
+    model: "Ubiquiti EdgeRouter X SFP"
+    image_name: "ubiquiti-edgerouter-x-sfp"
+    branch: stable
+    clients: 7
+    addresses:
+      - "2001:678:ed0:104:e638:83ff:feda:c6f9"
+      - "2001:678:e68:104:e638:83ff:feda:c6f9"
+  - node_id: "e43883dac8dc"
+    hostname: "www.ev-jugendhilfe.de-GW037"
+    model: "Ubiquiti EdgeRouter X SFP"
+    image_name: "ubiquiti-edgerouter-x-sfp"
+    branch: stable
+    clients: 11
+    addresses:
+      - "2001:678:ed0:109:e638:83ff:feda:c8dc"
+      - "2001:678:e68:109:e638:83ff:feda:c8dc"
+  - node_id: "001999af52d0"
+    hostname: "ffNoe-Offloader-Flex"
+    model: "FUJITSU D3003-S1"
+    image_name: "x86-64"
+    branch: stable
+    clients: 38
+    addresses:
+      - "2001:678:ed0:191:219:99ff:feaf:52d0"
+      - "2001:678:e68:191:219:99ff:feaf:52d0"
+  - node_id: "5254006b3d50"
+    hostname: "Freischleuse"
+    model: "QEMU Standard PC (Q35 + ICH9, 2009)"
+    image_name: "x86-64"
+    branch: stable
+    clients: 2
+    addresses:
+      - "2001:678:ed0:109:5054:ff:fe6b:3d50"
+      - "2001:678:e68:109:5054:ff:fe6b:3d50"
+  - node_id: "e43883dadfd4"
+    hostname: "www.ev-jugendhilfe.de-GW038"
+    model: "Ubiquiti EdgeRouter X SFP"
+    image_name: "ubiquiti-edgerouter-x-sfp"
+    branch: stable
+    clients: 7
+    addresses:
+      - "2001:678:e68:109:e638:83ff:feda:dfd4"
+      - "2001:678:ed0:109:e638:83ff:feda:dfd4"
+  - node_id: "bc2411fe684b"
+    hostname: "ITPH-ADL-H1-OLMUC-C"
+    model: "QEMU Standard PC (Q35 + ICH9, 2009)"
+    image_name: "x86-64"
+    branch: stable
+    clients: 6
+    addresses:
+      - "2001:678:e68:106:be24:11ff:fefe:684b"
+      - "2001:678:ed0:106:be24:11ff:fefe:684b"
+  - node_id: "e43883daaddf"
+    hostname: "www.ev-jugendhilfe.de-GW040"
+    model: "Ubiquiti EdgeRouter X SFP"
+    image_name: "ubiquiti-edgerouter-x-sfp"
+    branch: stable
+    clients: 8
+    addresses:
+      - "2001:678:e68:109:e638:83ff:feda:addf"
+      - "2001:678:ed0:109:e638:83ff:feda:addf"
+  - node_id: "bc2411180bca"
+    hostname: "ffmuc-ggs-offloader"
+    model: "QEMU Standard PC (i440FX + PIIX, 1996)"
+    image_name: "x86-64"
+    branch: stable
+    clients: 2
+    addresses:
+      - "2001:678:ed0:103:be24:11ff:fe18:bca"
+      - "2001:678:e68:103:be24:11ff:fe18:bca"
+  - node_id: "bc24112156be"
+    hostname: "ffmuc-bc24112156be"
+    model: "QEMU Standard PC (i440FX + PIIX, 1996)"
+    image_name: "x86-64"
+    branch: stable
+    clients: 2
+    addresses:
+      - "2001:678:ed0:100:be24:11ff:fe21:56be"
+      - "2001:678:e68:100:be24:11ff:fe21:56be"
+  - node_id: "08002747430d"
+    hostname: "ffmuc-08002747430d"
+    model: "QEMU Standard PC (i440FX + PIIX, 1996)"
+    image_name: "x86-64"
+    branch: stable
+    clients: 3
+    addresses:
+      - "2001:678:ed0:107:a00:27ff:fe47:430d"
+      - "2001:678:e68:107:a00:27ff:fe47:430d"
+  - node_id: "005056a06d1b"
+    hostname: "Horgenzell-Gemeinde"
+    model: "VMware, Inc. VMware Virtual Platform"
+    image_name: "x86-64"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:ed0:104:250:56ff:fea0:6d1b"
+      - "2001:678:e68:104:250:56ff:fea0:6d1b"
+  - node_id: "901b0e4a9f65"
+    hostname: "ffmuc-901b0e4a9f65"
+    model: "FUJITSU FUTRO S720"
+    image_name: "x86-64"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:e68:109:921b:eff:fe4a:9f65"
+      - "2001:678:ed0:109:921b:eff:fe4a:9f65"
+  - node_id: "52540028fbe9"
+    hostname: "ffmuc-52540028fbe9"
+    model: "QEMU Standard PC (i440FX + PIIX, 1996)"
+    image_name: "x86-64"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:e68:103:5054:ff:fe28:fbe9"
+      - "2001:678:ed0:103:5054:ff:fe28:fbe9"
+  - node_id: "5254009296d7"
+    hostname: "WOR_Bahnhof_1"
+    model: "QEMU Standard PC (Q35 + ICH9, 2009)"
+    image_name: "x86-64"
+    branch: stable
+    clients: 2
+    addresses:
+      - "2001:678:ed0:107:5054:ff:fe92:96d7"
+      - "2001:678:e68:107:5054:ff:fe92:96d7"
+  - node_id: "d46e0e9f989a"
+    hostname: "ffDon-RVB-GW2"
+    model: "TP-Link TL-WR1043ND v4"
+    image_name: "tp-link-tl-wr1043nd-v4"
+    branch: stable
+    clients: 6
+    addresses:
+      - "2001:678:e68:192:d66e:eff:fe9f:989a"
+      - "2001:678:ed0:192:d66e:eff:fe9f:989a"
+  - node_id: "080027b24a6a"
+    hostname: "kirchheim2022"
+    model: "innotek GmbH VirtualBox"
+    image_name: "x86-64"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:e68:106:a00:27ff:feb2:4a6a"
+      - "2001:678:ed0:106:a00:27ff:feb2:4a6a"
+  - node_id: "1c697aa307c8"
+    hostname: "ffnoe-Stadt-Offloader-2"
+    model: "Wortmann_AG 1009624;1400136"
+    image_name: "x86-64"
+    branch: stable
+    clients: 2
+    addresses:
+      - "2001:678:ed0:191:1e69:7aff:fea3:7c8"
+      - "2001:678:e68:191:1e69:7aff:fea3:7c8"
+  - node_id: "48210b73191f"
+    hostname: "VG-Oberding Offloader"
+    model: "ASUSTeK COMPUTER INC. NUC13BRKP2"
+    image_name: "x86-64"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:e68:106:4a21:bff:fe73:191f"
+      - "2001:678:ed0:106:4a21:bff:fe73:191f"
+  - node_id: "bc241155e24e"
+    hostname: "BRK Bereitschaft SOB Offloader"
+    model: "QEMU Standard PC (i440FX + PIIX, 1996)"
+    image_name: "x86-64"
+    branch: stable
+    clients: 10
+    addresses:
+      - "2001:678:e68:105:be24:11ff:fe55:e24e"
+      - "2001:678:ed0:105:be24:11ff:fe55:e24e"
+  - node_id: "525400722494"
+    hostname: "ffmuc-5254"
+    model: "QEMU Standard PC (i440FX + PIIX, 1996)"
+    image_name: "x86-64"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:ed0:105:5054:ff:fe72:2494"
+      - "2001:678:e68:105:5054:ff:fe72:2494"
+  - node_id: "0e662ec0f1e5"
+    hostname: "ffmuc-0e662ec0f1e5"
+    model: "QEMU Standard PC (i440FX + PIIX, 1996)"
+    image_name: "x86-64"
+    branch: stable
+    clients: 5
+    addresses:
+      - "2001:678:e68:109:c66:2eff:fec0:f1e5"
+      - "2001:678:ed0:109:c66:2eff:fec0:f1e5"
+  - node_id: "bc2411e3b6b2"
+    hostname: "ESP-Offloader"
+    model: "QEMU Standard PC (Q35 + ICH9, 2009)"
+    image_name: "x86-64"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:e68:107:be24:11ff:fee3:b6b2"
+      - "2001:678:ed0:107:be24:11ff:fee3:b6b2"
+  - node_id: "001999bce173"
+    hostname: "Nussbaumpark"
+    model: "FUJITSU                          FUTRO S550-2                  "
+    image_name: "x86-generic"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:e68:100:219:99ff:febc:e173"
+      - "2001:678:ed0:100:219:99ff:febc:e173"
+  - node_id: "bc241158b7a6"
+    hostname: "Bambus-CH-1"
+    model: "QEMU Standard PC (i440FX + PIIX, 1996)"
+    image_name: "x86-64"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:ed0:109:be24:11ff:fe58:b7a6"
+      - "2001:678:e68:109:be24:11ff:fe58:b7a6"
+  - node_id: "bc241170264f"
+    hostname: "ffmuc-bc241170264f"
+    model: "QEMU Standard PC (i440FX + PIIX, 1996)"
+    image_name: "x86-64"
+    branch: stable
+    clients: 2
+    addresses:
+      - "2001:678:e68:104:be24:11ff:fe70:264f"
+      - "2001:678:ed0:104:be24:11ff:fe70:264f"
+  - node_id: "bc2411c0ef70"
+    hostname: "Happyfit-Gammertingen"
+    model: "QEMU Standard PC (i440FX + PIIX, 1996)"
+    image_name: "x86-64"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:ed0:109:be24:11ff:fec0:ef70"
+      - "2001:678:e68:109:be24:11ff:fec0:ef70"
+  - node_id: "e43883daae10"
+    hostname: "www.ev-jugendhilfe.de-GW032"
+    model: "Ubiquiti EdgeRouter X SFP"
+    image_name: "ubiquiti-edgerouter-x-sfp"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:ed0:109:e638:83ff:feda:ae10"
+      - "2001:678:e68:109:e638:83ff:feda:ae10"
+  - node_id: "bc2411a9efe0"
+    hostname: "ffmuc-syn-off"
+    model: "QEMU Standard PC (i440FX + PIIX, 1996)"
+    image_name: "x86-64"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:ed0:104:be24:11ff:fea9:efe0"
+      - "2001:678:e68:104:be24:11ff:fea9:efe0"
+  - node_id: "cec13955c5af"
+    hostname: "ffmuc-cec13955c5af"
+    model: "QEMU Standard PC (i440FX + PIIX, 1996)"
+    image_name: "x86-64"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:ed0:109:ccc1:39ff:fe55:c5af"
+      - "2001:678:e68:109:ccc1:39ff:fe55:c5af"
+  - node_id: "52540023cc9b"
+    hostname: "nardol"
+    model: "QEMU Standard PC (Q35 + ICH9, 2009)"
+    image_name: "x86-64"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:ed0:10c:5054:ff:fe23:cc9b"
+      - "2001:678:e68:10c:5054:ff:fe23:cc9b"
+  - node_id: "005056a8f866"
+    hostname: "UPC-OFFLOADER"
+    model: "VMware, Inc. VMware Virtual Platform"
+    image_name: "x86-64"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:ed0:103:250:56ff:fea8:f866"
+      - "2001:678:e68:103:250:56ff:fea8:f866"
+  - node_id: "568c4f89d35b"
+    hostname: "ffmuc-wf1"
+    model: "QEMU Standard PC (i440FX + PIIX, 1996)"
+    image_name: "x86-64"
+    branch: stable
+    clients: 2
+    addresses:
+      - "2001:678:ed0:109:548c:4fff:fe89:d35b"
+      - "2001:678:e68:109:548c:4fff:fe89:d35b"
+  - node_id: "e43883d8872c"
+    hostname: "www.ev-jugendhilfe.de-GW002"
+    model: "Ubiquiti EdgeRouter X SFP"
+    image_name: "ubiquiti-edgerouter-x-sfp"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:e68:104:e638:83ff:fed8:872c"
+      - "2001:678:ed0:104:e638:83ff:fed8:872c"
+  - node_id: "000c29e69ba0"
+    hostname: "0.0.2.3-STDX"
+    model: "VMware, Inc. VMware Virtual Platform"
+    image_name: "x86-64"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:ed0:105:20c:29ff:fee6:9ba0"
+      - "2001:678:e68:105:20c:29ff:fee6:9ba0"
+  - node_id: "525400464c9c"
+    hostname: "ffmuc-kornblume"
+    model: "QEMU Standard PC (i440FX + PIIX, 1996)"
+    image_name: "x86-64"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:e68:102:5054:ff:fe46:4c9c"
+      - "2001:678:ed0:102:5054:ff:fe46:4c9c"
+  - node_id: "bc241197b3e4"
+    hostname: "ffmuc-bc241197b3e4"
+    model: "QEMU Standard PC (i440FX + PIIX, 1996)"
+    image_name: "x86-64"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:e68:102:be24:11ff:fe97:b3e4"
+      - "2001:678:ed0:102:be24:11ff:fe97:b3e4"
+  - node_id: "0050569a03c5"
+    hostname: "ffmuc-gottsackerp2"
+    model: "QEMU Standard PC (i440FX + PIIX, 1996)"
+    image_name: "x86-64"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:ed0:107:250:56ff:fe9a:3c5"
+      - "2001:678:e68:107:250:56ff:fe9a:3c5"
+  - node_id: "5254000d6967"
+    hostname: "randomforest"
+    model: "QEMU Standard PC (Q35 + ICH9, 2009)"
+    image_name: "x86-64"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:e68:103:5054:ff:fe0d:6967"
+      - "2001:678:ed0:103:5054:ff:fe0d:6967"
+  - node_id: "e43883db9fca"
+    hostname: "www.ev-jugendhilfe.de-GW039"
+    model: "Ubiquiti EdgeRouter X SFP"
+    image_name: "ubiquiti-edgerouter-x-sfp"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:ed0:109:e638:83ff:fedb:9fca"
+      - "2001:678:e68:109:e638:83ff:fedb:9fca"
+  - node_id: "e43883dca932"
+    hostname: "www.ev-jugendhilfe.de-GW034"
+    model: "Ubiquiti EdgeRouter X SFP"
+    image_name: "ubiquiti-edgerouter-x-sfp"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:e68:109:e638:83ff:fedc:a932"
+      - "2001:678:ed0:109:e638:83ff:fedc:a932"
+  - node_id: "da94194945a2"
+    hostname: "ffmuc-da94194945a2"
+    model: "QEMU Standard PC (i440FX + PIIX, 1996)"
+    image_name: "x86-64"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:ed0:105:d894:19ff:fe49:45a2"
+      - "2001:678:e68:105:d894:19ff:fe49:45a2"
+  - node_id: "52540058dd18"
+    hostname: "ffmuc-52540058dd18"
+    model: "QEMU Standard PC (i440FX + PIIX, 1996)"
+    image_name: "x86-64"
+    branch: stable
+    clients: 2
+    addresses:
+      - "2001:678:e68:10b:5054:ff:fe58:dd18"
+      - "2001:678:ed0:10b:5054:ff:fe58:dd18"
+  - node_id: "bc241163694f"
+    hostname: "CH_LU-Hetzner-offloader"
+    model: "QEMU Standard PC (i440FX + PIIX, 1996)"
+    image_name: "x86-generic"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:ed0:109:be24:11ff:fe63:694f"
+      - "2001:678:e68:109:be24:11ff:fe63:694f"
+  - node_id: "06af9f601fb2"
+    hostname: "stock3.com-offloader"
+    model: "QEMU Standard PC (i440FX + PIIX, 1996)"
+    image_name: "x86-64"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:ed0:103:4af:9fff:fe60:1fb2"
+      - "2001:678:e68:103:4af:9fff:fe60:1fb2"
+  - node_id: "aa689eea1152"
+    hostname: "ffmuc-aa689eea1152"
+    model: "QEMU Standard PC (i440FX + PIIX, 1996)"
+    image_name: "x86-64"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:e68:101:a868:9eff:feea:1152"
+      - "2001:678:ed0:101:a868:9eff:feea:1152"
+  - node_id: "bc24111d5f35"
+    hostname: "ffmuc-bc24111d5f35"
+    model: "QEMU Standard PC (Q35 + ICH9, 2009)"
+    image_name: "x86-64"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:e68:109:be24:11ff:fe1d:5f35"
+      - "2001:678:ed0:109:be24:11ff:fe1d:5f35"
+  - node_id: "00155d01c816"
+    hostname: "THW_ODAH_1"
+    model: "Microsoft Corporation Virtual Machine"
+    image_name: "x86-64"
+    branch: stable
+    clients: 2
+    addresses:
+      - "2001:678:e68:105:215:5dff:fe01:c816"
+      - "2001:678:ed0:105:215:5dff:fe01:c816"
+  - node_id: "bc241151365d"
+    hostname: "ffffmuc-mws-router"
+    model: "QEMU Standard PC (i440FX + PIIX, 1996)"
+    image_name: "x86-64"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:e68:182:be24:11ff:fe51:365d"
+      - "2001:678:ed0:182:be24:11ff:fe51:365d"
+  - node_id: "bc2411d1c856"
+    hostname: "kutscher-tom-1"
+    model: "QEMU Standard PC (Q35 + ICH9, 2009)"
+    image_name: "x86-64"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:ed0:108:be24:11ff:fed1:c856"
+      - "2001:678:e68:108:be24:11ff:fed1:c856"
+  - node_id: "bc241134044b"
+    hostname: "ffmuc-bc241134044b-kdb"
+    model: "QEMU Standard PC (i440FX + PIIX, 1996)"
+    image_name: "x86-64"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:ed0:100:be24:11ff:fe34:44b"
+      - "2001:678:e68:100:be24:11ff:fe34:44b"
+  - node_id: "aaa14eab6da1"
+    hostname: "axinja1"
+    model: "QEMU Standard PC (i440FX + PIIX, 1996)"
+    image_name: "x86-64"
+    branch: stable
+    clients: 2
+    addresses:
+      - "2001:678:ed0:109:a8a1:4eff:feab:6da1"
+      - "2001:678:e68:109:a8a1:4eff:feab:6da1"
+  - node_id: "bc2411c0fbc1"
+    hostname: "ffmuc-ffv-ol-01"
+    model: "QEMU Standard PC (i440FX + PIIX, 1996)"
+    image_name: "x86-64"
+    branch: stable
+    clients: 2
+    addresses:
+      - "2001:678:e68:105:be24:11ff:fec0:fbc1"
+      - "2001:678:ed0:105:be24:11ff:fec0:fbc1"
+  - node_id: "bc241122ccc4"
+    hostname: "nm-bc241122ccc4"
+    model: "QEMU Standard PC (i440FX + PIIX, 1996)"
+    image_name: "x86-64"
+    branch: stable
+    clients: 2
+    addresses:
+      - "2001:678:ed0:109:be24:11ff:fe22:ccc4"
+      - "2001:678:e68:109:be24:11ff:fe22:ccc4"
+  - node_id: "bc24119f0cdc"
+    hostname: "ffmuc-bc24119f0cdc"
+    model: "QEMU Standard PC (Q35 + ICH9, 2009)"
+    image_name: "x86-64"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:ed0:109:be24:11ff:fe9f:cdc"
+      - "2001:678:e68:109:be24:11ff:fe9f:cdc"
+  - node_id: "bc241156659d"
+    hostname: "ffmuc-bc241156659d"
+    model: "QEMU Standard PC (i440FX + PIIX, 1996)"
+    image_name: "x86-64"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:e68:100:be24:11ff:fe56:659d"
+      - "2001:678:ed0:100:be24:11ff:fe56:659d"
+  - node_id: "bc2411238842"
+    hostname: "Feuerwehr-Trunkelsberg"
+    model: "QEMU Standard PC (i440FX + PIIX, 1996)"
+    image_name: "x86-64"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:ed0:109:be24:11ff:fe23:8842"
+      - "2001:678:e68:109:be24:11ff:fe23:8842"
+  - node_id: "bc2411c898cb"
+    hostname: "ffmuc-muccc-gw"
+    model: "QEMU Standard PC (Q35 + ICH9, 2009)"
+    image_name: "x86-64"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:ed0:100:be24:11ff:fec8:98cb"
+      - "2001:678:e68:100:be24:11ff:fec8:98cb"
+  - node_id: "bc241176024c"
+    hostname: "ffmuc-bc241176024c"
+    model: "QEMU Standard PC (i440FX + PIIX, 1996)"
+    image_name: "x86-64"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:e68:100:be24:11ff:fe76:24c"
+      - "2001:678:ed0:100:be24:11ff:fe76:24c"
+  - node_id: "bc2411a10421"
+    hostname: "ffmuc-bc2411a10421"
+    model: "QEMU Standard PC (i440FX + PIIX, 1996)"
+    image_name: "x86-64"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:e68:107:be24:11ff:fea1:421"
+      - "2001:678:ed0:107:be24:11ff:fea1:421"
+  - node_id: "9ae8f93629e2"
+    hostname: "ffmuc-9ae8f93629e2"
+    model: "QEMU Standard PC (i440FX + PIIX, 1996)"
+    image_name: "x86-64"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:ed0:105:98e8:f9ff:fe36:29e2"
+      - "2001:678:e68:105:98e8:f9ff:fe36:29e2"
+  - node_id: "bc24119eb6a7"
+    hostname: "DEFIS02"
+    model: "QEMU Standard PC (i440FX + PIIX, 1996)"
+    image_name: "x86-64"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:e68:108:be24:11ff:fe9e:b6a7"
+      - "2001:678:ed0:108:be24:11ff:fe9e:b6a7"
+  - node_id: "4c0289099550"
+    hostname: "Gasthof Adler - NetConnect-Offloader"
+    model: "OEM OEM"
+    image_name: "x86-64"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:ed0:109:4e02:89ff:fe09:9550"
+      - "2001:678:e68:109:4e02:89ff:fe09:9550"
+  - node_id: "10e301247101"
+    hostname: "ffmuc-10e301247101"
+    model: "QEMU Standard PC (Q35 + ICH9, 2009)"
+    image_name: "x86-64"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:ed0:109:12e3:1ff:fe24:7101"
+      - "2001:678:e68:109:12e3:1ff:fe24:7101"
+  - node_id: "021132201cb5"
+    hostname: "vk-offloader"
+    model: "QEMU Standard PC (i440FX + PIIX, 1996)"
+    image_name: "x86-64"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:e68:104:11:32ff:fe20:1cb5"
+      - "2001:678:ed0:104:11:32ff:fe20:1cb5"
+  - node_id: "00155d010200"
+    hostname: "Dorfplatz Langenreichen"
+    model: "QEMU Standard PC (i440FX + PIIX, 1996)"
+    image_name: "x86-64"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:e68:105:215:5dff:fe01:200"
+      - "2001:678:ed0:105:215:5dff:fe01:200"
+  - node_id: "14cc20e5ae42"
+    hostname: "UKF-Core"
+    model: "TP-Link Archer C7 v2"
+    image_name: "tp-link-archer-c7-v2"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:e68:182:16cc:20ff:fee5:ae42"
+      - "2001:678:ed0:182:16cc:20ff:fee5:ae42"
+  - node_id: "bc241194a4a0"
+    hostname: "barl0w"
+    model: "QEMU Standard PC (i440FX + PIIX, 1996)"
+    image_name: "x86-64"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:e68:101:be24:11ff:fe94:a4a0"
+      - "2001:678:ed0:101:be24:11ff:fe94:a4a0"
+  - node_id: "bc2411436e02"
+    hostname: "ffmuc_sued_OHA2"
+    model: "QEMU Standard PC (i440FX + PIIX, 1996)"
+    image_name: "x86-64"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:e68:103:be24:11ff:fe43:6e02"
+      - "2001:678:ed0:103:be24:11ff:fe43:6e02"
+  - node_id: "ba855e9736ef"
+    hostname: "ffmuc-ba855e9736ef"
+    model: "QEMU Standard PC (Q35 + ICH9, 2009)"
+    image_name: "x86-64"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:e68:108:b885:5eff:fe97:36ef"
+      - "2001:678:ed0:108:b885:5eff:fe97:36ef"
+  - node_id: "fa37a0548d1f"
+    hostname: "ffmuc-baldhamdorf"
+    model: "QEMU Standard PC (i440FX + PIIX, 1996)"
+    image_name: "x86-64"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:ed0:102:f837:a0ff:fe54:8d1f"
+      - "2001:678:e68:102:f837:a0ff:fe54:8d1f"
+  - node_id: "6c0b84e34eae"
+    hostname: "ffdon-dms-event"
+    model: "LENOVO 10HY002QGE"
+    image_name: "x86-generic"
+    branch: stable
+    clients: 2
+    addresses:
+      - "2001:678:e68:191:6e0b:84ff:fee3:4eae"
+      - "2001:678:ed0:191:6e0b:84ff:fee3:4eae"
+  - node_id: "005056937531"
+    hostname: "ffmuc-005056937531"
+    model: "VMware, Inc. VMware Virtual Platform"
+    image_name: "x86-64"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:e68:109:250:56ff:fe93:7531"
+      - "2001:678:ed0:109:250:56ff:fe93:7531"
+  - node_id: "bc24112934cb"
+    hostname: "ffmuc-bc24112934cb"
+    model: "QEMU Standard PC (i440FX + PIIX, 1996)"
+    image_name: "x86-64"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:ed0:109:be24:11ff:fe29:34cb"
+      - "2001:678:e68:109:be24:11ff:fe29:34cb"
+  - node_id: "00155d673300"
+    hostname: "Aschau-Bach-OL-VM"
+    model: "Microsoft Corporation Virtual Machine"
+    image_name: "x86-64"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:ed0:107:215:5dff:fe67:3300"
+      - "2001:678:e68:107:215:5dff:fe67:3300"
+  - node_id: "5a239993a078"
+    hostname: "ffmuc-biang"
+    model: "QEMU Standard PC (i440FX + PIIX, 1996)"
+    image_name: "x86-64"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:ed0:102:5823:99ff:fe93:a078"
+      - "2001:678:e68:102:5823:99ff:fe93:a078"
+  - node_id: "e69020323024"
+    hostname: "ffmuc-e69020323024"
+    model: "QEMU Standard PC (i440FX + PIIX, 1996)"
+    image_name: "x86-64"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:ed0:108:e490:20ff:fe32:3024"
+      - "2001:678:e68:108:e490:20ff:fe32:3024"
+  - node_id: "bc2411ab5d32"
+    hostname: "Freifunk Malsch"
+    model: "QEMU Standard PC (Q35 + ICH9, 2009)"
+    image_name: "x86-64"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:ed0:108:be24:11ff:feab:5d32"
+      - "2001:678:e68:108:be24:11ff:feab:5d32"
+  - node_id: "debaa8baa6c5"
+    hostname: "ffmuc-ascii158"
+    model: "Xen HVM domU"
+    image_name: "x86-64"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:ed0:102:dcba:a8ff:feba:a6c5"
+      - "2001:678:e68:102:dcba:a8ff:feba:a6c5"
+  - node_id: "bc2411d7dc06"
+    hostname: "ffmuc-bc2411d7dc06"
+    model: "QEMU Standard PC (i440FX + PIIX, 1996)"
+    image_name: "x86-64"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:e68:106:be24:11ff:fed7:dc06"
+      - "2001:678:ed0:106:be24:11ff:fed7:dc06"
+  - node_id: "bc2411603109"
+    hostname: "ffmuc-bc2411603109"
+    model: "QEMU Standard PC (i440FX + PIIX, 1996)"
+    image_name: "x86-64"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:e68:109:be24:11ff:fe60:3109"
+      - "2001:678:ed0:109:be24:11ff:fe60:3109"
+  - node_id: "bc24113f80c0"
+    hostname: "ffmuc-offloader-rudelzhausen-kirchdorferstr.6-kvm"
+    model: "QEMU Standard PC (Q35 + ICH9, 2009)"
+    image_name: "x86-64"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:ed0:105:be24:11ff:fe3f:80c0"
+      - "2001:678:e68:105:be24:11ff:fe3f:80c0"
+  - node_id: "bc2411c10670"
+    hostname: "ffmuc-bc2411c10670"
+    model: "QEMU Standard PC (i440FX + PIIX, 1996)"
+    image_name: "x86-64"
+    branch: stable
+    clients: 2
+    addresses:
+      - "2001:678:ed0:101:be24:11ff:fec1:670"
+      - "2001:678:e68:101:be24:11ff:fec1:670"
+  - node_id: "bc2411626848"
+    hostname: "ffmuc-some-node"
+    model: "QEMU Standard PC (i440FX + PIIX, 1996)"
+    image_name: "x86-64"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:ed0:108:be24:11ff:fe62:6848"
+      - "2001:678:e68:108:be24:11ff:fe62:6848"
+  - node_id: "1ec527145e81"
+    hostname: "freifunk-crew23"
+    model: "QEMU Standard PC (i440FX + PIIX, 1996)"
+    image_name: "x86-64"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:e68:108:1cc5:27ff:fe14:5e81"
+      - "2001:678:ed0:108:1cc5:27ff:fe14:5e81"
+  - node_id: "bc2411b60e56"
+    hostname: "ffmuc-bc2411b60e56"
+    model: "QEMU Standard PC (i440FX + PIIX, 1996)"
+    image_name: "x86-64"
+    branch: stable
+    clients: 2
+    addresses:
+      - "2001:678:e68:109:be24:11ff:feb6:e56"
+      - "2001:678:ed0:109:be24:11ff:feb6:e56"
+  - node_id: "bc2411d937c7"
+    hostname: "Pasing_WG_Offloader"
+    model: "QEMU Standard PC (i440FX + PIIX, 1996)"
+    image_name: "x86-64"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:e68:104:be24:11ff:fed9:37c7"
+      - "2001:678:ed0:104:be24:11ff:fed9:37c7"
+  - node_id: "7c5a1cd48f78"
+    hostname: "PiNet-NX01"
+    model: "Sophos XG-86r1"
+    image_name: "x86-64"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:ed0:109:7e5a:1cff:fed4:8f78"
+      - "2001:678:e68:109:7e5a:1cff:fed4:8f78"
+  - node_id: "46808337c03d"
+    hostname: "ffmuc-46808337c03d"
+    model: "QEMU Standard PC (Q35 + ICH9, 2009)"
+    image_name: "x86-64"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:e68:107:4480:83ff:fe37:c03d"
+      - "2001:678:ed0:107:4480:83ff:fe37:c03d"
+  - node_id: "bc24119e1299"
+    hostname: "ffmuc-obermosersepp"
+    model: "QEMU Standard PC (i440FX + PIIX, 1996)"
+    image_name: "x86-64"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:e68:107:be24:11ff:fe9e:1299"
+      - "2001:678:ed0:107:be24:11ff:fe9e:1299"
+  - node_id: "bc2411a6b46a"
+    hostname: "ffmuc-d00dc0ffee12"
+    model: "QEMU Standard PC (Q35 + ICH9, 2009)"
+    image_name: "x86-64"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:ed0:107:be24:11ff:fea6:b46a"
+      - "2001:678:e68:107:be24:11ff:fea6:b46a"
+  - node_id: "ba6344c0fb79"
+    hostname: "ffmuc-pzb-ws26"
+    model: "QEMU Standard PC (i440FX + PIIX, 1996)"
+    image_name: "x86-64"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:ed0:107:b863:44ff:fec0:fb79"
+      - "2001:678:e68:107:b863:44ff:fec0:fb79"
+  - node_id: "ac8ba9ba34b6"
+    hostname: "www.ev-jugendhilfe.de-GW001"
+    model: "Ubiquiti EdgeRouter X"
+    image_name: "ubiquiti-edgerouter-x"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:ed0:109:ae8b:a9ff:feba:34b6"
+      - "2001:678:e68:109:ae8b:a9ff:feba:34b6"
+  - node_id: "c8cbb81a746e"
+    hostname: "ffdon-t520w"
+    model: "Hewlett-Packard HP t520 Flexible Series TC"
+    image_name: "x86-64"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:ed0:191:cacb:b8ff:fe1a:746e"
+      - "2001:678:e68:191:cacb:b8ff:fe1a:746e"
+  - node_id: "6aa3e6997ecd"
+    hostname: "ffpac-hallwa16"
+    model: "QEMU Standard PC (i440FX + PIIX, 1996)"
+    image_name: "x86-64"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:e68:107:68a3:e6ff:fe99:7ecd"
+      - "2001:678:ed0:107:68a3:e6ff:fe99:7ecd"
+  - node_id: "f00d113c4978"
+    hostname: "ffmuc-0-mars"
+    model: "QEMU Standard PC (i440FX + PIIX, 1996)"
+    image_name: "x86-64"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:ed0:10c:f20d:11ff:fe3c:4978"
+      - "2001:678:e68:10c:f20d:11ff:fe3c:4978"
+  - node_id: "0050568a1dc0"
+    hostname: "jedernet-offloader"
+    model: "QEMU Standard PC (i440FX + PIIX, 1996)"
+    image_name: "x86-64"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:ed0:100:250:56ff:fe8a:1dc0"
+      - "2001:678:e68:100:250:56ff:fe8a:1dc0"
+  - node_id: "bc24118c4692"
+    hostname: "ffpolling-rw4-01"
+    model: "QEMU Standard PC (i440FX + PIIX, 1996)"
+    image_name: "x86-64"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:e68:106:be24:11ff:fe8c:4692"
+      - "2001:678:ed0:106:be24:11ff:fe8c:4692"
+  - node_id: "c26163cc6f4e"
+    hostname: "ffmuc-wf2"
+    model: "QEMU Standard PC (i440FX + PIIX, 1996)"
+    image_name: "x86-64"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:e68:103:c061:63ff:fecc:6f4e"
+      - "2001:678:ed0:103:c061:63ff:fecc:6f4e"
+  - node_id: "c04a00dd634c"
+    hostname: "ff-hohenpolding-uplink"
+    model: "TP-Link TL-WDR3600 v1"
+    image_name: "tp-link-tl-wdr3600-v1"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:ed0:106:c24a:ff:fedd:634c"
+      - "2001:678:e68:106:c24a:ff:fedd:634c"
+  - node_id: "bc241122fba9"
+    hostname: "ffmuc-bc241122fba9"
+    model: "QEMU Standard PC (i440FX + PIIX, 1996)"
+    image_name: "x86-64"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:e68:106:be24:11ff:fe22:fba9"
+      - "2001:678:ed0:106:be24:11ff:fe22:fba9"
+  - node_id: "901b0e5a1bfd"
+    hostname: "Haus der Jugend"
+    model: "FUJITSU FUTRO S720"
+    image_name: "x86-64"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:ed0:106:921b:eff:fe5a:1bfd"
+      - "2001:678:e68:106:921b:eff:fe5a:1bfd"
+  - node_id: "bc2411221b32"
+    hostname: "ffmuc-bc2411221b32"
+    model: "QEMU Standard PC (i440FX + PIIX, 1996)"
+    image_name: "x86-64"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:ed0:100:be24:11ff:fe22:1b32"
+      - "2001:678:e68:100:be24:11ff:fe22:1b32"
+  - node_id: "bc2411c4745e"
+    hostname: "ffmuc-neuaubing-01"
+    model: "QEMU Standard PC (i440FX + PIIX, 1996)"
+    image_name: "x86-64"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:e68:104:be24:11ff:fec4:745e"
+      - "2001:678:ed0:104:be24:11ff:fec4:745e"
+  - node_id: "e27c2582bf1d"
+    hostname: "www.ev-jugendhilfe.de-GW053"
+    model: "FriendlyElec NanoPi R4S"
+    image_name: "friendlyelec-nanopi-r4s"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:ed0:109:e07c:25ff:fe82:bf1d"
+      - "2001:678:e68:109:e07c:25ff:fe82:bf1d"
+  - node_id: "000db93e8084"
+    hostname: "Welcome_LangwiederHauptstr_Offloader"
+    model: "PC Engines apu1"
+    image_name: "x86-64"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:ed0:104:20d:b9ff:fe3e:8084"
+      - "2001:678:e68:104:20d:b9ff:fe3e:8084"
+  - node_id: "000c29f25799"
+    hostname: "ffmuc-Adenauerring"
+    model: "VMware, Inc. VMware Virtual Platform"
+    image_name: "x86-64"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:ed0:102:20c:29ff:fef2:5799"
+      - "2001:678:e68:102:20c:29ff:fef2:5799"
+  - node_id: "bc241142f57c"
+    hostname: "ffmuc-bc241142f57c"
+    model: "QEMU Standard PC (i440FX + PIIX, 1996)"
+    image_name: "x86-64"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:ed0:105:be24:11ff:fe42:f57c"
+      - "2001:678:e68:105:be24:11ff:fe42:f57c"
+  - node_id: "bc24112c653e"
+    hostname: "ffmuc-bc24112c653e"
+    model: "QEMU Standard PC (i440FX + PIIX, 1996)"
+    image_name: "x86-64"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:e68:105:be24:11ff:fe2c:653e"
+      - "2001:678:ed0:105:be24:11ff:fe2c:653e"

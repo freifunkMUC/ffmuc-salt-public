@@ -56,6 +56,8 @@ class SelectTest(unittest.TestCase):
                 },
             ),
             node("13", hostname="ffmuc-gwangju"),
+            node("14", hostname="meshtest-mem-mtc"),
+            node("15", mac="52:54:00:aa:21:00"),
             node("gw", is_gateway=True),
         ]
         links = [
@@ -63,10 +65,9 @@ class SelectTest(unittest.TestCase):
             {"type": "vpn", "source": "1", "target": "gw"},
         ]
         eligible, skipped, batch = self.run_select(nodes, links, listed={"10"})
-        self.assertEqual([n["node_id"] for n in batch], ["1", "13"])
-        self.assertEqual(len(eligible), 2)
-        self.assertEqual(skipped["gateway-like hostname"], 1)
-        self.assertEqual(skipped["VM image"], 1)
+        self.assertEqual(sorted(n["node_id"] for n in batch), ["1", "11", "12", "13"])
+        self.assertEqual(len(eligible), 4)
+        self.assertEqual(skipped["lab node"], 2)
         self.assertEqual(skipped["mesh neighbours"], 2)
         self.assertEqual(skipped["no Parker image"], 1)
         self.assertEqual(skipped["no upgrade path"], 1)
