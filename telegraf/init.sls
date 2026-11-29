@@ -15,7 +15,9 @@ influx-db-repo-key:
 
 influx-db-repo:
   pkgrepo.managed:
-    - name: deb [signed-by=/usr/share/keyrings/influxdb-keyring.gpg] https://repos.influxdata.com/{{ grains.os | lower }} stable main
+    {#- /ubuntu has been inconsistent since 23.11. (Packages.gz hash mismatch); /debian serves the same .debs.
+        Back to {{ grains.os | lower }} once InfluxData has fixed /ubuntu. #}
+    - name: deb [signed-by=/usr/share/keyrings/influxdb-keyring.gpg] https://repos.influxdata.com/debian stable main
     - file: /etc/apt/sources.list.d/influxdb.list
     - clean_file: True
     - require:
