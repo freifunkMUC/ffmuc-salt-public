@@ -10,7 +10,6 @@
   },
   "prConcurrentLimit": 10,
   "prHourlyLimit": 4,
-  "ignorePaths": ["docker-containers/**"],
   "registryAliases": { "lscr.io": "ghcr.io" },
   "packageRules": [
     {
