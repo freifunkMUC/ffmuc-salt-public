@@ -192,8 +192,12 @@ def to_yaml(batch):
     out = []
     for n in batch:
         out.append("  - node_id: %s\n" % json.dumps(n["node_id"]))
-        out.append("    hostname: %s\n" % json.dumps(n.get("hostname", "")))
-        out.append("    model: %s\n" % json.dumps(n.get("model", "")))
+        out.append(
+            "    hostname: %s\n" % json.dumps(n.get("hostname", ""), ensure_ascii=False)
+        )
+        out.append(
+            "    model: %s\n" % json.dumps(n.get("model", ""), ensure_ascii=False)
+        )
         out.append("    image_name: %s\n" % json.dumps(n["firmware"]["image_name"]))
         out.append("    branch: %s\n" % n["autoupdater"]["branch"])
         out.append("    clients: %d\n" % clients(n))

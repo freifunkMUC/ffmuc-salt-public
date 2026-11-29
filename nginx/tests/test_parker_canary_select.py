@@ -7,6 +7,8 @@ import importlib.util
 import os
 import unittest
 
+import yaml
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location(
     "select", os.path.join(os.path.dirname(HERE), "parker-canary-select.py")
@@ -137,6 +139,12 @@ class SelectTest(unittest.TestCase):
         out = sel.to_yaml([node("1", hostname="a", model="M")])
         self.assertIn('  - node_id: "1"\n    hostname: "a"\n', out)
         self.assertIn('    addresses:\n      - "2001:678:ed0:109::1"\n', out)
+
+    def test_yaml_emoji_hostname(self):
+        out = sel.to_yaml([node("1", hostname="\U0001f3f0 Kreuzhof", model="M")])
+        nodes = yaml.safe_load("nodes:\n" + out)["nodes"]
+        self.assertEqual(nodes[0]["hostname"], "\U0001f3f0 Kreuzhof")
+        nodes[0]["hostname"].encode()
 
 
 if __name__ == "__main__":
