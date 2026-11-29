@@ -229,3 +229,48 @@ nodes:
     addresses:
       - "2001:678:e68:106:5ee9:31ff:fece:7ccc"
       - "2001:678:ed0:106:5ee9:31ff:fece:7ccc"
+  - node_id: "901b0ec50164"
+    hostname: "Herrsching_Willkommen_Offloader"
+    model: "FUJITSU FUTRO S720"
+    image_name: "x86-64"
+    branch: stable
+    clients: 114
+    addresses:
+      - "2001:678:e68:10a:921b:eff:fec5:164"
+      - "2001:678:ed0:10a:921b:eff:fec5:164"
+  - node_id: "000db94b3ddc"
+    hostname: "ffmuc-000db94b3ddc"
+    model: "PC Engines apu2"
+    image_name: "x86-64"
+    branch: stable
+    clients: 82
+    addresses:
+      - "2001:678:e68:109:20d:b9ff:fe4b:3ddc"
+      - "2001:678:ed0:109:20d:b9ff:fe4b:3ddc"
+  - node_id: "525400b6740c"
+    hostname: "welcome-berg-v4"
+    model: "QEMU Standard PC (Q35 + ICH9, 2009)"
+    image_name: "x86-64"
+    branch: stable
+    clients: 49
+    addresses:
+      - "2001:678:ed0:107:5054:ff:feb6:740c"
+      - "2001:678:e68:107:5054:ff:feb6:740c"
+  - node_id: "2c3afd2570a9"
+    hostname: "Breitbrunn_Willkommen_Offloader"
+    model: "AVM FRITZ!Box 4040"
+    image_name: "avm-fritz-box-4040"
+    branch: testing
+    clients: 41
+    addresses:
+      - "2001:678:e68:108:2e3a:fdff:fe25:70a9"
+      - "2001:678:ed0:108:2e3a:fdff:fe25:70a9"
+  - node_id: "e43883db9fb5"
+    hostname: "www.ev-jugendhilfe.de-GW035"
+    model: "Ubiquiti EdgeRouter X SFP"
+    image_name: "ubiquiti-edgerouter-x-sfp"
+    branch: stable
+    clients: 13
+    addresses:
+      - "2001:678:ed0:104:e638:83ff:fedb:9fb5"
+      - "2001:678:e68:104:e638:83ff:fedb:9fb5"
