@@ -46,7 +46,7 @@ services:
 
   # postgres
   postgres:
-    # FFMUC: keep the PostgreSQL major of the existing data directory (upstream: 18 with a new volume layout)
+    # FFMUC: PostgreSQL 19 on a fresh volume (19 layout, data in 19/docker); the 18 volume stays as way back
     image: docker.io/postgres:19.0-alpine@sha256:cac45fb483caee3668946088a1c0532db89d5285c28dbfeac889b4068296e06f
     healthcheck:
       test: pg_isready -q -t 2 -d $$POSTGRES_DB -U $$POSTGRES_USER
@@ -67,7 +67,7 @@ services:
       - /var/run/postgresql
     env_file: env/postgres.env
     volumes:
-      - netbox-postgres18-data:/var/lib/postgresql
+      - netbox-postgres19-data:/var/lib/postgresql
 
   # redis
   redis:
@@ -117,7 +117,7 @@ services:
 volumes:
   netbox-media-files:
     driver: local
-  netbox-postgres18-data:
+  netbox-postgres19-data:
     driver: local
   netbox-redis-cache-data:
     driver: local
