@@ -8,6 +8,20 @@ end
 
 setACL({'0.0.0.0/0', '::/0'})
 
+{#- Separate public DNS64 endpoint, off unless the NetBox config context says so (pdns-recursor/init.sls runs the recursor):
+      dnsdist:
+        dns64:
+          enabled: true
+          addresses: [<IPv6 anycast address per site>, ...]   # dedicated listen addresses (on dummy0 in NetBox, BIRD announces them)
+          name: dns64.ffmuc.net                               # DoT/DoQ server name (certificate SAN needed), default
+    The regular resolver addresses never select the pool. #}
+{%- set dns64 = salt['config.get']('netbox:config_context:dnsdist:dns64', {}) or {} %}
+{%- set dns64_enabled = dns64.get('enabled', False) is sameas true %}
+{%- set dns64_addresses = dns64.get('addresses', []) %}
+{%- set dns64_name = dns64.get('name', 'dns64.ffmuc.net') %}
+{%- set dns64_doh_path = '/dns64-query' %}
+{%- set doh_paths = '{"/dns-query", "' ~ dns64_doh_path ~ '"}' if dns64_enabled else '"/dns-query"' %}
+
 -- Usage metrics with labels (prometheus only). Never use client addresses as labels.
 --   ddr-queries{proto, dst}            DDR discovery: _dns.resolver.arpa SVCB (RFC 9462)
 --   encrypted-queries{proto, dst, sni} DoT, DoH and DoQ queries
@@ -16,7 +30,7 @@ setACL({'0.0.0.0/0', '::/0'})
 --      so queries to the other two come from DDR clients or clients that use the IP address.
 -- sni: "none" if the client sent no name (TLS SNI, for DoH the HTTP Host) or an IP address, else "set".
 {%- from "certs/ddr_cert.jinja" import ddr_anycast_ips with context %}
-local anycastAddresses = { {%- for ip in ddr_anycast_ips %}["{{ ip }}"]=true{{ ', ' if not loop.last }}{%- endfor %} }
+local anycastAddresses = { {%- for ip in ddr_anycast_ips + (dns64_addresses if dns64_enabled else []) %}["{{ ip }}"]=true{{ ', ' if not loop.last }}{%- endfor %} }
 local function dstLabel(address)
   address = (address or ""):gsub("^::ffff:", "")
   return anycastAddresses[address] and address or "other"
@@ -108,18 +122,18 @@ addDOQLocal("[::]", {{ doq_cert_args }}, { reusePort=true })
 addDOQLocal("[::]", {{ doq_cert_args }}, { reusePort=true})
 
 -- listen for DoH on localhost for reverse proxy
-addDOHLocal("127.0.0.1:445", nil, nil, "/dns-query", { numberOfStoredSessions=0, reusePort=true, trustForwardedForHeader=true, keepIncomingHeaders=true })
-addDOHLocal("127.0.0.1:445", nil, nil, "/dns-query", { numberOfStoredSessions=0, reusePort=true, trustForwardedForHeader=true, keepIncomingHeaders=true })
-addDOHLocal("127.0.0.1:445", nil, nil, "/dns-query", { numberOfStoredSessions=0, reusePort=true, trustForwardedForHeader=true, keepIncomingHeaders=true })
-addDOHLocal("127.0.0.1:445", nil, nil, "/dns-query", { numberOfStoredSessions=0, reusePort=true, trustForwardedForHeader=true, keepIncomingHeaders=true })
-addDOHLocal("[::1]:445", nil, nil, "/dns-query", { numberOfStoredSessions=0, reusePort=true, trustForwardedForHeader=true, keepIncomingHeaders=true })
-addDOHLocal("[::1]:445", nil, nil, "/dns-query", { numberOfStoredSessions=0, reusePort=true, trustForwardedForHeader=true, keepIncomingHeaders=true })
-addDOHLocal("[::1]:445", nil, nil, "/dns-query", { numberOfStoredSessions=0, reusePort=true, trustForwardedForHeader=true, keepIncomingHeaders=true })
-addDOHLocal("[::1]:445", nil, nil, "/dns-query", { numberOfStoredSessions=0, reusePort=true, trustForwardedForHeader=true, keepIncomingHeaders=true })
+addDOHLocal("127.0.0.1:445", nil, nil, {{ doh_paths }}, { numberOfStoredSessions=0, reusePort=true, trustForwardedForHeader=true, keepIncomingHeaders=true })
+addDOHLocal("127.0.0.1:445", nil, nil, {{ doh_paths }}, { numberOfStoredSessions=0, reusePort=true, trustForwardedForHeader=true, keepIncomingHeaders=true })
+addDOHLocal("127.0.0.1:445", nil, nil, {{ doh_paths }}, { numberOfStoredSessions=0, reusePort=true, trustForwardedForHeader=true, keepIncomingHeaders=true })
+addDOHLocal("127.0.0.1:445", nil, nil, {{ doh_paths }}, { numberOfStoredSessions=0, reusePort=true, trustForwardedForHeader=true, keepIncomingHeaders=true })
+addDOHLocal("[::1]:445", nil, nil, {{ doh_paths }}, { numberOfStoredSessions=0, reusePort=true, trustForwardedForHeader=true, keepIncomingHeaders=true })
+addDOHLocal("[::1]:445", nil, nil, {{ doh_paths }}, { numberOfStoredSessions=0, reusePort=true, trustForwardedForHeader=true, keepIncomingHeaders=true })
+addDOHLocal("[::1]:445", nil, nil, {{ doh_paths }}, { numberOfStoredSessions=0, reusePort=true, trustForwardedForHeader=true, keepIncomingHeaders=true })
+addDOHLocal("[::1]:445", nil, nil, {{ doh_paths }}, { numberOfStoredSessions=0, reusePort=true, trustForwardedForHeader=true, keepIncomingHeaders=true })
 
 {%- set address = salt['pillar.get']('netbox:primary_ip4:address') | regex_replace('/\d+$','') %}
 -- listen for DoH on nebula for failover
-addDOHLocal("{{ address }}:445", nil, nil, "/dns-query", { numberOfStoredSessions=0, reusePort=true, trustForwardedForHeader=true, keepIncomingHeaders=true })
+addDOHLocal("{{ address }}:445", nil, nil, {{ doh_paths }}, { numberOfStoredSessions=0, reusePort=true, trustForwardedForHeader=true, keepIncomingHeaders=true })
 
 {#- DNSCrypt: identical resolver certificates on all webfrontends (anycast), from the pillar, see dnsdist/init.sls #}
 {%- set dnscrypt_certs = salt['pillar.get']('netbox:config_context:dnsdist:dnscrypt_certs', {}) %}
@@ -176,6 +190,22 @@ newServer({address="10.80.248.40:1653", name="gw05", weight=500, retries=2, id="
 setWHashedPertubation(3962345)
 setServerPolicy(chashed)
 
+{%- if dns64_enabled %}
+
+-- DNS64 recursors (pdns-recursor/init.sls, port 1654), the pool is only selected by Redirect-DNS64 below
+{%- if 'muc01' in salt['pillar.get']('netbox:site:slug') %}
+newServer({address="10.80.248.73:1654", name="web05-dns64", pool="dns64", weight=500, retries=2, id="f25722ee-ad63-46ca-8e48-682542297fe8", sockets=8})
+newServer({address="10.80.248.74:1654", name="web06-dns64", pool="dns64", weight=500, retries=2, id="181f9685-888b-4336-9667-c6e175952a0e", sockets=8})
+newServer({address="10.80.248.68:1654", name="gw06-dns64", pool="dns64", weight=500, retries=2, id="35798307-9a38-4cea-8f73-21b0965cf494", sockets=8})
+newServer({address="10.80.248.69:1654", name="gw07-dns64", pool="dns64", weight=500, retries=2, id="d67f28bc-9711-48de-9a97-a6acbb7f9f81", sockets=8})
+{%- elif 'vie01' in salt['pillar.get']('netbox:site:slug') %}
+newServer({address="10.80.248.36:1654", name="web03-dns64", pool="dns64", weight=500, retries=2, id="eca894c7-8150-414b-bafb-005e5e8791d4", sockets=8})
+newServer({address="10.80.248.37:1654", name="web04-dns64", pool="dns64", weight=500, retries=2, id="327e2095-c93b-4340-8cdf-f70085a65957", sockets=8})
+newServer({address="10.80.248.39:1654", name="gw04-dns64", pool="dns64", weight=500, retries=2, id="fbc0cd59-20ed-415e-8e09-8ccda7ff84b5", sockets=8})
+newServer({address="10.80.248.40:1654", name="gw05-dns64", pool="dns64", weight=500, retries=2, id="9f4a1591-be69-4e7c-a5a3-eefcf9221c5b", sockets=8})
+{%- endif %}
+{%- endif %}{# dns64_enabled #}
+
 -- ask authorative servers for the zones they host directly
 {%- if 'authorative-dns' in salt['pillar.get']('netbox:tag_list', []) %}
 newServer({address="127.0.0.1:553", name="local-auth", pool="auth"}){# bind #}
@@ -183,6 +213,16 @@ newServer({address="127.0.0.1:553", name="local-auth", pool="auth"}){# bind #}
   newServer({address="185.150.99.255", name="anycast02", pool="auth"})
   newServer({address="5.1.66.255", name="anycast01", pool="auth"})
 {%- endif %}{# authoritative #}
+
+{%- if dns64_enabled %}
+-- DNS64 endpoint: dedicated listen addresses, SNI {{ dns64_name }} (DoT/DoQ) or DoH path {{ dns64_doh_path }}.
+-- Before the auth redirects: this endpoint does not answer DDR (resolver.arpa) or the internal zones.
+dns64Dst = newNMG()
+{%- for ip in dns64_addresses %}
+dns64Dst:addMask("{{ ip }}")
+{%- endfor %}
+addAction(OrRule({NetmaskGroupRule(dns64Dst, false), SNIRule("{{ dns64_name }}"), HTTPPathRule("{{ dns64_doh_path }}")}), PoolAction("dns64"), {name="Redirect-DNS64"})
+{%- endif %}
 
 -- only zones that bind hosts (dns-auth/init.sls); the rest of ffmuc.net and the externally hosted domains go to the recursors
 addAction({'in.ffmuc.net', 'ov.ffmuc.net', 'ext.ffmuc.net', 'in.meet.ffmuc.net'}, PoolAction("auth"), {name="Redirect-Auth"})
@@ -223,6 +263,10 @@ addAction({'bbs','chan','cyb','dns.opennic.glue','dyn','geek','gopher','indy','l
 pc = newPacketCache(4000000)
 getPool(""):setCache(pc)
 getPool("auth"):setCache(pc)
+{%- if dns64_enabled %}
+-- own cache: DNS64 answers must never be served for the regular addresses
+getPool("dns64"):setCache(newPacketCache(1000000))
+{%- endif %}
 
 {%- set dnsdist_webserver = salt["pillar.get"]("netbox:config_context:dnsdist:webserver", []) %}
 {%- if "bind" in dnsdist_webserver %}
