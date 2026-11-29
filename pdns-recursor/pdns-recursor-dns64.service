@@ -1,0 +1,23 @@
+# Salt managed (pdns-recursor): second recursor with its own cache for the public DNS64 endpoint
+[Unit]
+Description=PowerDNS Recursor (DNS64 instance)
+Documentation=https://doc.powerdns.com
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/sbin/pdns_recursor --config-name=dns64 --daemon=no --write-pid=no
+Type=notify
+User=pdns
+Group=pdns
+RuntimeDirectory=pdns-recursor-dns64
+Restart=on-failure
+StartLimitInterval=0
+LimitNOFILE=65536
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

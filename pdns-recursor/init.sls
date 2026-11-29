@@ -47,4 +47,37 @@ pdns-recursor:
     - source: salt://pdns-recursor/recursor.conf
     - template: jinja
 
+{#-
+  Separate public DNS64 endpoint (pool "dns64" in dnsdist/dnsdist.conf.j2): a second recursor with its own
+  cache on port 1654, dns64_prefix 64:ff9b::/96, otherwise the settings of the main one. Opt in with the
+  NetBox config context dnsdist:dns64:enabled on every dnsdist node before dnsdist uses the pool.
+  The main recursor never synthesizes (except on the Parker gateways).
+#}
+{%- if 'dnsdist' in salt['pillar.get']('netbox:tag_list', []) and salt['config.get']('netbox:config_context:dnsdist:dns64:enabled', False) is sameas true %}
+/etc/systemd/system/pdns-recursor-dns64.service:
+  file.managed:
+    - source: salt://pdns-recursor/pdns-recursor-dns64.service
+    - require:
+      - pkg: pdns-recursor
+
+/etc/powerdns/recursor-dns64.yml:
+  file.managed:
+    - source: salt://pdns-recursor/recursor.conf
+    - template: jinja
+    - context:
+        dns64_instance: True
+    - require:
+      - pkg: pdns-recursor
+
+pdns-recursor-dns64:
+  service.running:
+    - enable: True
+    - require:
+      - file: /etc/systemd/system/pdns-recursor-dns64.service
+      - file: /etc/powerdns/recursor-dns64.yml
+    - watch:
+      - file: /etc/systemd/system/pdns-recursor-dns64.service
+      - file: /etc/powerdns/recursor-dns64.yml
+{%- endif %}
+
 {% endif %}
