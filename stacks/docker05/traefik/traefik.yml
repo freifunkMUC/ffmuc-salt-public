@@ -69,6 +69,7 @@ certificatesResolvers:
   http:
     acme:
       email: noc@fnmuc.net
+      keyType: EC256
       storage: acme.json
       dnsChallenge:
         provider: exec
