@@ -104,7 +104,7 @@ var config = {
     experimental: 'Ungetestet, erster Schritt zu einer neuen Firmware.',
     "gluon-main": '⚠️ Bleeding Edge Gluon => experimenteller als experimental',
     "gluon-next": '⛔ Bleeding Edge OpenWRT => experimenteller als gluon-main. Keinerlei Support!',
-    parker: '⛔ Parker-Testfirmware (L3/IPv6) => hoch experimentell. Mesht nur mit anderen Parker-Knoten. Nur für Tester, keinerlei Support!',
+    parker: '🧪 Parker-Firmware (L3/IPv6). Wir unterstützen Parker und suchen Tester! Parker mesht nur mit anderen Parker-Knoten.',
   },
   // recommended branch will be marked during selection
   recommended_branch: 'stable',
