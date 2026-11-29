@@ -112,6 +112,14 @@ broker:
     - 10.8.0.30/32
     - 10.8.0.39/32
     - 10.8.0.40/32
+# Temporary: waitress 3.0.2 in wgkex v0.6.7 strips X-Forwarded-For, so the broker sees only the
+# webfrontend address and all clients behind one webfrontend share one per-client bucket.
+# Revert to the default (per_client_requests 30) when the wgkex release with the fix is deployed.
+rate_limit:
+  per_client_requests: 600
+  per_client_period: 60
+  global_requests: 6000
+  global_period: 60
 log_level: INFO
 
 # Parker (wgkex >= #323): signed node config on /config and /api/v3/.
