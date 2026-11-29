@@ -32,9 +32,9 @@ CANARY_FILE = os.path.join(
 BRANCHES = ["experimental", "testing", "stable"]
 GUARDED = ["experimental", "testing"]
 MIN_CLASSIC = 3
-# Canary nodes must be real routers: no VMs, no gateway or uplink nodes
-VM_TARGETS = {"x86", "armsr"}
-GATEWAY_LIKE = re.compile(r"(^|[^a-z])(gw|gateway|core|uplink)([^a-z]|$)", re.I)
+# Our own lab VMs (meshtest-*, MAC 52:54:00:aa:xx:xx) are not canary nodes
+LAB_HOSTNAME = re.compile(r"^meshtest-", re.I)
+LAB_MAC_PREFIX = "52:54:00:aa:"
 
 # OpenWrt 24.10 changed DEVICE_COMPAT_VERSION for these images. Parker
 # (Gluon v2025.1) cannot sysupgrade them from an older Gluon base.
@@ -143,10 +143,10 @@ def select(data, images, listed, size, history=()):
             reason = "autoupdater off"
         elif not UPGRADE_PATH.match(firmware.get("release", "")):
             reason = "no upgrade path from %s" % firmware.get("release")
-        elif firmware.get("target") in VM_TARGETS:
-            reason = "VM image"
-        elif GATEWAY_LIKE.search(n.get("hostname") or ""):
-            reason = "gateway-like hostname"
+        elif LAB_HOSTNAME.match(n.get("hostname") or "") or (
+            n.get("mac") or ""
+        ).lower().startswith(LAB_MAC_PREFIX):
+            reason = "lab node"
         elif firmware.get("image_name") not in images:
             reason = "no Parker image"
         elif firmware.get("image_name") in COMPAT_CHANGED and old_base(firmware):
@@ -192,8 +192,12 @@ def to_yaml(batch):
     out = []
     for n in batch:
         out.append("  - node_id: %s\n" % json.dumps(n["node_id"]))
-        out.append("    hostname: %s\n" % json.dumps(n.get("hostname", "")))
-        out.append("    model: %s\n" % json.dumps(n.get("model", "")))
+        out.append(
+            "    hostname: %s\n" % json.dumps(n.get("hostname", ""), ensure_ascii=False)
+        )
+        out.append(
+            "    model: %s\n" % json.dumps(n.get("model", ""), ensure_ascii=False)
+        )
         out.append("    image_name: %s\n" % json.dumps(n["firmware"]["image_name"]))
         out.append("    branch: %s\n" % n["autoupdater"]["branch"])
         out.append("    clients: %d\n" % clients(n))
