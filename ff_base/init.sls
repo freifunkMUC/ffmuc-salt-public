@@ -43,6 +43,12 @@ ffmuc_removed_packages:
       - postfix
       - rpcbind
 
+{#- lxd comes preseeded as a snap with Ubuntu images; never initialised here, only CVE noise #}
+ffmuc_removed_lxd_snap:
+  cmd.run:
+    - name: snap remove --purge lxd
+    - onlyif: snap list lxd
+
 /etc/apt/keyrings:
   file.directory:
     - makedirs: True
