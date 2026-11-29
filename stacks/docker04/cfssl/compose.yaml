@@ -7,7 +7,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DATABASE: "cfssl"
     volumes:
-      - /srv/docker/cfssl/volumes/postgresql18:/var/lib/postgresql  # 18 layout: data in 18/docker below the mount
+      - /srv/docker/cfssl/volumes/postgresql19:/var/lib/postgresql  # 19 layout: data in 19/docker below the mount
     restart: always
     user: "999:999"
     cap_drop:
