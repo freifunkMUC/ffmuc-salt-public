@@ -1,7 +1,7 @@
 ---
 services:
   unms:
-    image: nico640/docker-unms:3.1.70@sha256:59eb621788426fede06d47d333afc12237a04b4820946738f40a694d3085605c
+    image: nico640/docker-unms:3.1.73@sha256:6339e91f372e22204c0f61d9701e52d53878ed419ad543125750574e5b51072a
     restart: always
     ports:
       - 127.0.0.1:8099:80
