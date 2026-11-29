@@ -39,10 +39,10 @@ services:
     environment:
       REDIS_PASSWORD: ${REDIS_PASSWORD}
 volumes:
-  netbox-postgres18-data:
+  netbox-postgres19-data:
     driver: local
     driver_opts:
-      device: /srv/docker/postgres18-netbox
+      device: /srv/docker/postgres19-netbox
       type: bind
       o: bind
 networks:
