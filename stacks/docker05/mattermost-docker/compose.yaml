@@ -17,7 +17,7 @@ services:
       - /tmp
       - /var/run/postgresql
     volumes:
-      - /srv/docker/postgres18-mattermost:/var/lib/postgresql
+      - /srv/docker/postgres19-mattermost:/var/lib/postgresql
     environment:
       TZ: Europe/Berlin
       POSTGRES_USER: mmuser
