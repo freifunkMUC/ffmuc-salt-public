@@ -48,13 +48,13 @@ services:
     environment: *pm-secrets
 
   postgres:
-    # PostgreSQL 18 layout (data in 18/docker below the mount); !override drops the base file's mount.
+    # PostgreSQL 19 layout (data in 19/docker below the mount); !override drops the base file's mount.
     image: docker.io/postgres:19.0-alpine@sha256:cac45fb483caee3668946088a1c0532db89d5285c28dbfeac889b4068296e06f
     restart: always
     environment:
       POSTGRES_PASSWORD: ${DB_PASSWORD}
     volumes: !override
-      - /srv/docker/peeringmanager-postgres18:/var/lib/postgresql
+      - /srv/docker/peeringmanager-postgres19:/var/lib/postgresql
 
   redis:
     restart: always
