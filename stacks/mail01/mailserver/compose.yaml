@@ -198,7 +198,7 @@ services:
       retries: 3
       start_period: 30s
     volumes:
-      - /opt/containers/mailserver/database:/var/lib/postgresql/18/docker
+      - /opt/containers/mailserver/database19:/var/lib/postgresql
     environment:
       - POSTGRES_DB=roundcube
       - POSTGRES_USER=roundcube
