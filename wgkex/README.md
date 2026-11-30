@@ -46,6 +46,25 @@ salt 'gw0*' state.apply wgkex                     # or wait for the 18:00 highst
 
 Cancel a drain without rebooting with `rm /run/wgkex/drain`.
 
+## VerneMQ (EMQX successor, plan in the infra repo)
+
+`vernemq` runs with `network_mode: host`: the cluster listener advertises its own address, so it is bound to the
+Nebula address of the host (`nebula0`, read at start; the node name must resolve to it). Host ports until the
+cutover: MQTT `nebula0:1884` (EMQX keeps 1883, 4370, 5369), cluster 44053, epmd 4369 and Erlang distribution
+9100-9109 on `nebula0` (epmd also on loopback), metrics and health `127.0.0.1:8888`, ws `127.0.0.1:18080` (unused).
+At the cutover the MQTT listener moves to 1883 and EMQX is removed; stop EMQX first, or the VerneMQ container
+retries until 1883 is free (`restart: unless-stopped`).
+
+The Erlang cookie (`WGKEX_VERNEMQ_COOKIE`, Periphery secret, required: the wrapper aborts on an empty value; kept as
+`:-` in compose so the stack still renders without the `vernemq` profile) is written to `~/.erlang.cookie` (0400) and
+`DOCKER_VERNEMQ_DISTRIBUTED_COOKIE`, never to `vm.args`: the node's command line stays clean. Only the short-lived
+`vmq-admin` processes carry it as an argument. Nebula allows 4369, 44053 and 9100-9109 only between docker04-07.
+
+Check after the first deploy (phase A, on the production nodes, before the cutover): `docker exec mqtt_vernemq vmq-admin
+cluster show` lists all four nodes, then `vernemq-crossnode-test.sh` with the four Nebula addresses (`WORKER_PW`,
+`BROKER_PW` from the Periphery secrets, set inline) must print `ok` for all 12 ordered pairs. The script hands the
+credentials to mosquitto through a 0600 options file (`-o`, temp dir, mounted read-only, deleted on exit), not argv.
+
 ## MQTT users
 
 EMQX creates the users `wgkex-broker`, `wgkex-worker` and `parker` from the Periphery secrets
