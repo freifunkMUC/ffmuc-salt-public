@@ -250,10 +250,6 @@ firewall:
   - port: 1883
     proto: tcp
     host: any
-  # Allow connections for mqtt backend of broker.ffmuc.net
-  - port: 1884
-    proto: tcp
-    host: any
   # Allow connections for etherpad
   - port: 8081
     proto: tcp
@@ -554,6 +550,21 @@ firewall:
   - port: 2055
     proto: udp
     group: webfrontend
+{%- endif %}
+{%- if grains["id"] in ["docker04.in.ffmuc.net", "docker05.in.ffmuc.net", "docker06.in.ffmuc.net", "docker07.in.ffmuc.net"] %}
+  # VerneMQ (wgkex/vernemq): MQTT 1884 until the cutover, cluster 44053, epmd 4369, Erlang distribution 9100-9109
+  - port: 1884
+    proto: tcp
+    host: any
+  - port: 44053
+    proto: tcp
+    host: any
+  - port: 4369
+    proto: tcp
+    host: any
+  - port: 9100-9109
+    proto: tcp
+    host: any
 {%- endif %}
 {%- if 'metrics.in.ffmuc.net' == grains["id"] %}
   # Allow stats access
