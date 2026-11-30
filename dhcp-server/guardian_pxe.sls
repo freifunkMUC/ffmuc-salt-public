@@ -107,7 +107,7 @@ guardian-pxe-ubuntu-kernel:
     (clean), so its next PXE boot shows the menu and does not reinstall. #}
 {%- set admins = salt['pillar.get']('netbox:config_context:ssh_user_keys:admins', {}) %}
 {%- set keys = [] %}
-{%- for admin in admins | sort %}{% do keys.append('environment="SSH_USER=' ~ admin ~ '" ' ~ admins[admin]) %}{% endfor %}
+{%- for admin in admins | sort %}{% for k in ([admins[admin]] if admins[admin] is string else admins[admin]) %}{% for line in k.splitlines() if line.strip() %}{% do keys.append('environment="SSH_USER=' ~ admin ~ '" ' ~ line.strip()) %}{% endfor %}{% endfor %}{% endfor %}
 {%- set netbox_api = salt['pillar.get']('netbox:config_context:netbox:api_url') %}
 {%- set netbox_token = salt['config.get']('netbox:config_context:dhcp_guardian:pxe:netbox_token') %}
 {#- Nebula for the new host: the package, the CA and the lighthouses of the

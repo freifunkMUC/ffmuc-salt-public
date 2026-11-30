@@ -1,4 +1,7 @@
 {% set admins = salt['pillar.get']('netbox:config_context:ssh_user_keys:admins') %}
+{#- value: one string (may hold several lines) or a list of strings; the prefix goes on every key line #}
 {%- for admin in admins|sort -%}
-environment="SSH_USER={{ admin }}" {{ admins[admin] }}
-{% endfor %}
+{%- set raw = admins[admin] -%}
+{%- for k in ([raw] if raw is string else raw) -%}{%- for line in k.splitlines() if line.strip() -%}
+environment="SSH_USER={{ admin }}" {{ line.strip() }}
+{% endfor %}{% endfor %}{% endfor %}

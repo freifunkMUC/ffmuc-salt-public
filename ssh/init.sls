@@ -89,7 +89,11 @@ ssh-{{ user }}:
     - user: {{ user }}
     - group: {{ user }}
     - contents:
-      - {{ user_groups[group][user]  }}
+      {#- value: one string (may hold several lines) or a list of strings; one line per key #}
+      {%- set raw = user_groups[group][user] %}
+      {%- for k in ([raw] if raw is string else raw) %}{% for line in k.splitlines() if line.strip() %}
+      - {{ line.strip() }}
+      {%- endfor %}{% endfor %}
     - mode: "0644"
     - require:
       - file: {{ path }}/.ssh
