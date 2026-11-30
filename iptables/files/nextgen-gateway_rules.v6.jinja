@@ -41,6 +41,9 @@ COMMIT
 -A INPUT -i {{ uplink['interface'] }} -p udp -m udp --dport 53 -j ACCEPT
 -A INPUT -i {{ uplink['interface'] }} -p tcp -m tcp --dport 53 -j ACCEPT
 {%- endif %}
+{%- if salt['pillar.get']('netbox:config_context:iptables:ntp_public', True) %}
+-A INPUT -i {{ uplink['interface'] }} -p udp -m udp --dport 123 -j ACCEPT
+{%- endif %}
 {%- if salt['pillar.get']('netbox:config_context:iptables:ssh_public', False) %}
 -A INPUT -p tcp -m tcp --dport 22 -j ACCEPT
 {%- endif %}
