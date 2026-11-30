@@ -13,6 +13,12 @@
   "registryAliases": { "lscr.io": "ghcr.io" },
   "packageRules": [
     {
+      "description": "Traefik in one PR: the Dockerfile FROM and the local image tags of the stacks move together",
+      "matchDepNames": ["traefik"],
+      "matchFileNames": ["stacks/build/traefik-nsupdate/Dockerfile", "stacks/*/traefik/compose.yaml"],
+      "groupName": "traefik-nsupdate"
+    },
+    {
       "description": "linuxserver.io tags carry -lsN (socket-proxy also -rN); Docker versioning treats that as a suffix and finds nothing newer.",
       "matchDepNames": ["lscr.io/linuxserver/socket-proxy"],
       "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)-r(?<build>\\d+)-ls(?<revision>\\d+)$"
@@ -222,6 +228,14 @@
     }
   ],
   "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Tag of the locally built Traefik image in the stacks; grouped with FROM in stacks/build/traefik-nsupdate/Dockerfile",
+      "managerFilePatterns": ["/(^|/)stacks/[^/]+/traefik/compose\\.yaml$/"],
+      "matchStrings": ["image: local/traefik-nsupdate:(?<currentValue>v\\d+\\.\\d+\\.\\d+)"],
+      "depNameTemplate": "traefik",
+      "datasourceTemplate": "docker"
+    },
     {
       "customType": "regex",
       "description": "Versions in Salt states and defaults, marked with a `renovate:` comment on the line above",
