@@ -90,5 +90,64 @@ services:
       - no-new-privileges:true
     mem_limit: 1g
 
+  # EMQX successor, not started by default (profile vernemq); plan: docs/plans/ffmuc-mqtt-vernemq.md.
+  # Listener 1884 until the cutover (EMQX holds 1883), then 1883 and EMQX removed.
+  vernemq:
+    # freifunkMUC/vernemq-docker, built from source (Apache-2.0, no EULA image)
+    image: ghcr.io/freifunkmuc/vernemq-docker:2.2.1@sha256:e2b8307822f5fd1f1adbddf1592b6bffe7c378d96702b2f371723c6346277a59
+    container_name: mqtt_vernemq
+    profiles: [vernemq]
+    restart: unless-stopped
+    # vm.args holds the cookie: render it from the template, start_vernemq edits it (a bind mount would be busy)
+    entrypoint:
+      - /bin/bash
+      - -c
+      - >-
+        test -n "$$WGKEX_VERNEMQ_COOKIE" &&
+        (umask 077 && sed "s|@COOKIE@|$$WGKEX_VERNEMQ_COOKIE|" /vernemq/etc/vm.args.tpl > /vernemq/etc/vm.args) &&
+        exec start_vernemq
+    environment:
+      DOCKER_VERNEMQ_NODENAME: docker06.ov.ffmuc.net
+      DOCKER_VERNEMQ_DISCOVERY_NODE: docker04.ov.ffmuc.net
+      DOCKER_NET_INTERFACE: eth0
+      DOCKER_VERNEMQ_LISTENER__TCP__DEFAULT: 0.0.0.0:1884
+      DOCKER_VERNEMQ_ALLOW_ANONYMOUS: "off"
+      DOCKER_VERNEMQ_ALLOW_REGISTER_DURING_NETSPLIT: "on"
+      DOCKER_VERNEMQ_ALLOW_PUBLISH_DURING_NETSPLIT: "on"
+      DOCKER_VERNEMQ_ALLOW_SUBSCRIBE_DURING_NETSPLIT: "on"
+      DOCKER_VERNEMQ_ALLOW_UNSUBSCRIBE_DURING_NETSPLIT: "on"
+      DOCKER_VERNEMQ_PLUGINS__VMQ_PASSWD: "on"
+      DOCKER_VERNEMQ_PLUGINS__VMQ_ACL: "off"
+      DOCKER_VERNEMQ_PLUGINS__VMQ_DIVERSITY: "on"
+      DOCKER_VERNEMQ_VMQ_DIVERSITY__WGKEX_ACL__FILE: /vernemq/etc/wgkex-acl.lua
+      # users are rewritten at every start: rotation = redeploy
+      DOCKER_VERNEMQ_USER_WGKEX-BROKER: ${WGKEX_MQTT_BROKER_PASSWORD:-}
+      DOCKER_VERNEMQ_USER_WGKEX-WORKER: ${WGKEX_MQTT_WORKER_PASSWORD:-}
+      DOCKER_VERNEMQ_USER_PARKER: ${WGKEX_MQTT_PARKER_PASSWORD:-}
+      WGKEX_VERNEMQ_COOKIE: ${WGKEX_VERNEMQ_COOKIE:-}
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8888/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    ports:
+      - "1884:1884"
+      - "44053:44053"
+      - "4369:4369"
+      - "9100-9109:9100-9109"
+    ulimits:
+      nofile: 65536
+    volumes:
+      - vernemq-data:/vernemq/data
+      - ./vernemq/vm.args.tpl:/vernemq/etc/vm.args.tpl:ro
+      - ./vernemq/wgkex-acl.lua:/vernemq/etc/wgkex-acl.lua:ro
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 1g
+
 volumes:
   ipam-snapshot:
+  vernemq-data:
