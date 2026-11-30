@@ -2902,3 +2902,1730 @@ nodes:
     addresses:
       - "2001:678:e68:105:be24:11ff:fe2c:653e"
       - "2001:678:ed0:105:be24:11ff:fe2c:653e"
+  - node_id: "c46e1fb37c22"
+    hostname: "Planegg-Baeckerei-Sickinger"
+    model: "TP-Link TL-WR1043ND v2"
+    image_name: "tp-link-tl-wr1043nd-v2"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:e68:104:c66e:1fff:feb3:7c22"
+      - "2001:678:ed0:104:c66e:1fff:feb3:7c22"
+  - node_id: "6c4f89fd8c96"
+    hostname: "ffmuc-orplid-01"
+    model: "Zyxel NWA55AXE"
+    image_name: "zyxel-nwa55axe"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:e68:4198:6e4f:89ff:fefd:8c96"
+      - "2001:678:ed0:41d6:6e4f:89ff:fefd:8c96"
+      - "2001:678:ed0:102:6e4f:89ff:fefd:8c96"
+      - "2001:678:e68:102:6e4f:89ff:fefd:8c96"
+  - node_id: "a8637dc7278c"
+    hostname: "FFdon-RVB-RIED33"
+    model: "D-Link COVR-X1860 A1"
+    image_name: "d-link-covr-x1860-a1"
+    branch: stable
+    clients: 21
+    addresses:
+      - "2001:678:e68:192:aa63:7dff:fec7:278c"
+      - "2001:678:ed0:192:aa63:7dff:fec7:278c"
+  - node_id: "54833a7a048c"
+    hostname: "ffDon-Intercoiffure-Zeitlmann_Reichsstraße"
+    model: "Zyxel WSM20"
+    image_name: "zyxel-wsm20"
+    branch: stable
+    clients: 6
+    addresses:
+      - "2001:678:e68:192:5683:3aff:fe7a:48c"
+      - "2001:678:ed0:192:5683:3aff:fe7a:48c"
+  - node_id: "98ded0c1ddec"
+    hostname: "BaTu"
+    model: "TP-Link TL-WR1043ND v4"
+    image_name: "tp-link-tl-wr1043nd-v4"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:e68:191:9ade:d0ff:fec1:ddec"
+      - "2001:678:ed0:191:9ade:d0ff:fec1:ddec"
+  - node_id: "20b399b5f469"
+    hostname: "bwolf-31-1"
+    model: "Enterasys WS-AP3710i"
+    image_name: "enterasys-ws-ap3710i"
+    branch: stable
+    clients: 3
+    addresses:
+      - "2001:678:ed0:10c:22b3:99ff:feb5:f469"
+      - "2001:678:e68:10c:22b3:99ff:feb5:f469"
+  - node_id: "a8637dc7270e"
+    hostname: "FFdon-RVB-GS71"
+    model: "D-Link COVR-X1860 A1"
+    image_name: "d-link-covr-x1860-a1"
+    branch: stable
+    clients: 10
+    addresses:
+      - "2001:678:ed0:192:aa63:7dff:fec7:270e"
+      - "2001:678:e68:192:aa63:7dff:fec7:270e"
+  - node_id: "a8637dc727e7"
+    hostname: "FFdon-RVB-GS08"
+    model: "D-Link COVR-X1860 A1"
+    image_name: "d-link-covr-x1860-a1"
+    branch: stable
+    clients: 3
+    addresses:
+      - "2001:678:ed0:192:aa63:7dff:fec7:27e7"
+      - "2001:678:e68:192:aa63:7dff:fec7:27e7"
+  - node_id: "20b399b5fdda"
+    hostname: "bwolf-01-1"
+    model: "Enterasys WS-AP3710i"
+    image_name: "enterasys-ws-ap3710i"
+    branch: stable
+    clients: 3
+    addresses:
+      - "2001:678:e68:10c:22b3:99ff:feb5:fdda"
+      - "2001:678:ed0:10c:22b3:99ff:feb5:fdda"
+  - node_id: "64644ae1758a"
+    hostname: "desing"
+    model: "Xiaomi Mi Router 4C"
+    image_name: "xiaomi-mi-router-4c"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:e68:104:6664:4aff:fee1:758a"
+      - "2001:678:ed0:104:6664:4aff:fee1:758a"
+  - node_id: "a8637da62cf1"
+    hostname: "FFdon-RVB-GS57"
+    model: "D-Link COVR-X1860 A1"
+    image_name: "d-link-covr-x1860-a1"
+    branch: stable
+    clients: 7
+    addresses:
+      - "2001:678:e68:192:aa63:7dff:fea6:2cf1"
+      - "2001:678:ed0:192:aa63:7dff:fea6:2cf1"
+  - node_id: "40b0764f1d28"
+    hostname: "BRK-TS-Beratungszentrum"
+    model: "ASUS RT-AC57U v1"
+    image_name: "asus-rt-ac57u-v1"
+    branch: stable
+    clients: 7
+    addresses:
+      - "2001:678:e68:106:42b0:76ff:fe4f:1d28"
+      - "2001:678:ed0:106:42b0:76ff:fe4f:1d28"
+  - node_id: "20b399b5f78e"
+    hostname: "bwolf-30-1"
+    model: "Enterasys WS-AP3710i"
+    image_name: "enterasys-ws-ap3710i"
+    branch: stable
+    clients: 3
+    addresses:
+      - "2001:678:ed0:10c:22b3:99ff:feb5:f78e"
+      - "2001:678:e68:10c:22b3:99ff:feb5:f78e"
+  - node_id: "30b5c2bd7dde"
+    hostname: "Magdalenenkirche"
+    model: "TP-Link TL-WR1043ND v2"
+    image_name: "tp-link-tl-wr1043nd-v2"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:ed0:101:32b5:c2ff:febd:7dde"
+      - "2001:678:e68:101:32b5:c2ff:febd:7dde"
+  - node_id: "3894ed15d45f"
+    hostname: "ff-back-06"
+    model: "Netgear EX6150v2"
+    image_name: "netgear-ex6150v2"
+    branch: stable
+    clients: 4
+    addresses:
+      - "2001:678:e68:106:3a94:edff:fe15:d45f"
+      - "2001:678:ed0:106:3a94:edff:fe15:d45f"
+  - node_id: "74427f25a9ed"
+    hostname: "Locanda_Busento_1"
+    model: "AVM FRITZ!Box 4020"
+    image_name: "avm-fritz-box-4020"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:e68:104:7642:7fff:fe25:a9ed"
+      - "2001:678:ed0:104:7642:7fff:fe25:a9ed"
+  - node_id: "a8637dc727b6"
+    hostname: "FFdon-RVB-GS66"
+    model: "D-Link COVR-X1860 A1"
+    image_name: "d-link-covr-x1860-a1"
+    branch: stable
+    clients: 8
+    addresses:
+      - "2001:678:ed0:192:aa63:7dff:fec7:27b6"
+      - "2001:678:e68:192:aa63:7dff:fec7:27b6"
+  - node_id: "20b399b6034a"
+    hostname: "bwolf-28-1"
+    model: "Enterasys WS-AP3710i"
+    image_name: "enterasys-ws-ap3710i"
+    branch: stable
+    clients: 3
+    addresses:
+      - "2001:678:e68:10c:22b3:99ff:feb6:34a"
+      - "2001:678:ed0:10c:22b3:99ff:feb6:34a"
+  - node_id: "20b399b5f770"
+    hostname: "bwolf-36-1"
+    model: "Enterasys WS-AP3710i"
+    image_name: "enterasys-ws-ap3710i"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:ed0:10c:22b3:99ff:feb5:f770"
+      - "2001:678:e68:10c:22b3:99ff:feb5:f770"
+  - node_id: "30b5c2b04f9c"
+    hostname: "Vereinsheim"
+    model: "TP-Link TL-WR1043ND v2"
+    image_name: "tp-link-tl-wr1043nd-v2"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:ed0:107:32b5:c2ff:feb0:4f9c"
+      - "2001:678:e68:107:32b5:c2ff:feb0:4f9c"
+  - node_id: "e848b8c1a026"
+    hostname: "ffmuc-geltendorf-bhf-1"
+    model: "TP-Link Archer C7 v5"
+    image_name: "tp-link-archer-c7-v5"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:e68:108:ea48:b8ff:fec1:a026"
+      - "2001:678:ed0:108:ea48:b8ff:fec1:a026"
+  - node_id: "20b399b5e907"
+    hostname: "bwolf-32-1"
+    model: "Enterasys WS-AP3710i"
+    image_name: "enterasys-ws-ap3710i"
+    branch: stable
+    clients: 4
+    addresses:
+      - "2001:678:e68:10c:22b3:99ff:feb5:e907"
+      - "2001:678:ed0:10c:22b3:99ff:feb5:e907"
+  - node_id: "20b399aece6e"
+    hostname: "bwolf-29-1"
+    model: "Enterasys WS-AP3710i"
+    image_name: "enterasys-ws-ap3710i"
+    branch: stable
+    clients: 3
+    addresses:
+      - "2001:678:e68:10c:22b3:99ff:feae:ce6e"
+      - "2001:678:ed0:10c:22b3:99ff:feae:ce6e"
+  - node_id: "3894ed15d0f3"
+    hostname: "ff-back-02"
+    model: "Netgear EX6150v2"
+    image_name: "netgear-ex6150v2"
+    branch: stable
+    clients: 2
+    addresses:
+      - "2001:678:e68:100:3a94:edff:fe15:d0f3"
+      - "2001:678:ed0:100:3a94:edff:fe15:d0f3"
+  - node_id: "4086cb23ff80"
+    hostname: "Krailling-Baeckerei-Sickinger"
+    model: "D-Link DAP-X1860 A1"
+    image_name: "d-link-dap-x1860-a1"
+    branch: stable
+    clients: 2
+    addresses:
+      - "2001:678:ed0:108:4286:cbff:fe23:ff80"
+      - "2001:678:e68:108:4286:cbff:fe23:ff80"
+  - node_id: "20b39994cd4b"
+    hostname: "bwolf-17-1"
+    model: "Enterasys WS-AP3710i"
+    image_name: "enterasys-ws-ap3710i"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:e68:10c:22b3:99ff:fe94:cd4b"
+      - "2001:678:ed0:10c:22b3:99ff:fe94:cd4b"
+  - node_id: "b4b024de369e"
+    hostname: "EAP-Outdoor-Golierstr"
+    model: "TP-Link EAP225-Outdoor v1"
+    image_name: "tp-link-eap225-outdoor-v1"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:e68:100:b6b0:24ff:fede:369e"
+      - "2001:678:ed0:100:b6b0:24ff:fede:369e"
+  - node_id: "3431c49b29a8"
+    hostname: "Theresienstraße"
+    model: "AVM FRITZ!Box 4020"
+    image_name: "avm-fritz-box-4020"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:ed0:100:3631:c4ff:fe9b:29a8"
+      - "2001:678:e68:100:3631:c4ff:fe9b:29a8"
+  - node_id: "ac84c629576c"
+    hostname: "ffNoe-PointS-Lebedew"
+    model: "TP-Link TL-WR1043N v5"
+    image_name: "tp-link-tl-wr1043n-v5"
+    branch: stable
+    clients: 2
+    addresses:
+      - "2001:678:e68:191:ae84:c6ff:fe29:576c"
+      - "2001:678:ed0:191:ae84:c6ff:fe29:576c"
+  - node_id: "60b58d520fd1"
+    hostname: "FreifunkKarg"
+    model: "AVM FRITZ!Box 4040"
+    image_name: "avm-fritz-box-4040"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:ed0:107:62b5:8dff:fe52:fd1"
+      - "2001:678:e68:107:62b5:8dff:fe52:fd1"
+  - node_id: "18e829c63290"
+    hostname: "insec-18e829c63290"
+    model: "Ubiquiti UniFi AC Lite"
+    image_name: "ubiquiti-unifi-ac-lite"
+    branch: stable
+    clients: 4
+    addresses:
+      - "2001:678:e68:107:1ae8:29ff:fec6:3290"
+      - "2001:678:ed0:107:1ae8:29ff:fec6:3290"
+  - node_id: "4086cb23eef8"
+    hostname: "Sigl_01"
+    model: "D-Link DAP-X1860 A1"
+    image_name: "d-link-dap-x1860-a1"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:e68:104:4286:cbff:fe23:eef8"
+      - "2001:678:ed0:104:4286:cbff:fe23:eef8"
+  - node_id: "80afca4ef4b4"
+    hostname: "ffmuc-80afca4ef4b4"
+    model: "Cudy WR3000 v1"
+    image_name: "cudy-wr3000-v1"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:ed0:109:82af:caff:fe4e:f4b4"
+      - "2001:678:e68:109:82af:caff:fe4e:f4b4"
+  - node_id: "9cc9ebfa43eb"
+    hostname: "rhg-altenbuch"
+    model: "Netgear R6120"
+    image_name: "netgear-r6120"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:e68:106:9ec9:ebff:fefa:43eb"
+      - "2001:678:ed0:106:9ec9:ebff:fefa:43eb"
+  - node_id: "7c8bca51e6e8"
+    hostname: "ffmuc-toelz-badstrasse7"
+    model: "TP-Link TL-WR841N v13"
+    image_name: "tp-link-tl-wr841n-v13"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:e68:107:7e8b:caff:fe51:e6e8"
+      - "2001:678:ed0:107:7e8b:caff:fe51:e6e8"
+  - node_id: "d41ad1117ec0"
+    hostname: "ffNoe-GZ-St.Georg"
+    model: "Zyxel WSM20"
+    image_name: "zyxel-wsm20"
+    branch: stable
+    clients: 3
+    addresses:
+      - "2001:678:ed0:191:d61a:d1ff:fe11:7ec0"
+      - "2001:678:e68:191:d61a:d1ff:fe11:7ec0"
+  - node_id: "3894ed15d30f"
+    hostname: "ff-back-04"
+    model: "Netgear EX6150v2"
+    image_name: "netgear-ex6150v2"
+    branch: stable
+    clients: 3
+    addresses:
+      - "2001:678:e68:100:3a94:edff:fe15:d30f"
+      - "2001:678:ed0:100:3a94:edff:fe15:d30f"
+  - node_id: "9cc9ebf8eb17"
+    hostname: "ffmuc-9cc9ebf8eb17"
+    model: "Netgear R6120"
+    image_name: "netgear-r6120"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:ed0:106:9ec9:ebff:fef8:eb17"
+      - "2001:678:e68:106:9ec9:ebff:fef8:eb17"
+  - node_id: "18d6c75162f0"
+    hostname: "ffNoe-rvbankries-vrforum-og1"
+    model: "TP-Link TL-WR1043ND v4"
+    image_name: "tp-link-tl-wr1043nd-v4"
+    branch: stable
+    clients: 4
+    addresses:
+      - "2001:678:e68:191:1ad6:c7ff:fe51:62f0"
+      - "2001:678:ed0:191:1ad6:c7ff:fe51:62f0"
+  - node_id: "e89f80af789b"
+    hostname: "ffmuc-freifunkdings"
+    model: "Linksys MR8300 (Dallas)"
+    image_name: "linksys-mr8300-dallas"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:ed0:10c:ea9f:80ff:feaf:789b"
+      - "2001:678:e68:10c:ea9f:80ff:feaf:789b"
+  - node_id: "ac15a205b3de"
+    hostname: "Harras-Plinganserstr-Praxis"
+    model: "TP-Link TL-WR902AC v3"
+    image_name: "tp-link-tl-wr902ac-v3"
+    branch: stable
+    clients: 2
+    addresses:
+      - "2001:678:e68:100:ae15:a2ff:fe05:b3de"
+      - "2001:678:ed0:100:ae15:a2ff:fe05:b3de"
+  - node_id: "60b58d5201a7"
+    hostname: "FFFeWoPenz"
+    model: "AVM FRITZ!Box 4040"
+    image_name: "avm-fritz-box-4040"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:e68:107:62b5:8dff:fe52:1a7"
+      - "2001:678:ed0:107:62b5:8dff:fe52:1a7"
+  - node_id: "0896d7046db3"
+    hostname: "Anderwerk-Deutschkurse-Munich-West-2"
+    model: "AVM FRITZ!Box 7360 SL"
+    image_name: "avm-fritz-box-7360-sl"
+    branch: stable
+    clients: 6
+    addresses:
+      - "2001:678:ed0:104:a96:d7ff:fe04:6db3"
+      - "2001:678:e68:104:a96:d7ff:fe04:6db3"
+  - node_id: "20b399b5e9e8"
+    hostname: "自由Himmelsleiter"
+    model: "Enterasys WS-AP3710i"
+    image_name: "enterasys-ws-ap3710i"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:ed0:108:22b3:99ff:feb5:e9e8"
+      - "2001:678:e68:108:22b3:99ff:feb5:e9e8"
+  - node_id: "d88466332c00"
+    hostname: "maxl"
+    model: "Extreme Networks WS-AP3825i"
+    image_name: "extreme-networks-ws-ap3825i"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:e68:109:da84:66ff:fe33:2c00"
+      - "2001:678:ed0:109:da84:66ff:fe33:2c00"
+  - node_id: "78d294c1a1ce"
+    hostname: "ff-back-01"
+    model: "Netgear EX6150v2"
+    image_name: "netgear-ex6150v2"
+    branch: stable
+    clients: 3
+    addresses:
+      - "2001:678:e68:102:7ad2:94ff:fec1:a1ce"
+      - "2001:678:ed0:102:7ad2:94ff:fec1:a1ce"
+  - node_id: "788a20b3e06a"
+    hostname: "mauerstetten_mayr03"
+    model: "Ubiquiti UniFi AC Mesh"
+    image_name: "ubiquiti-unifi-ac-mesh"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:e68:108:7a8a:20ff:feb3:e06a"
+      - "2001:678:ed0:108:7a8a:20ff:feb3:e06a"
+  - node_id: "3ccd5772fcdf"
+    hostname: "ffmuc-3ccd5772fcdf"
+    model: "Xiaomi Mi Router 4A Gigabit Edition"
+    image_name: "xiaomi-mi-router-4a-gigabit-edition"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:e68:109:3ecd:57ff:fe72:fcdf"
+      - "2001:678:ed0:109:3ecd:57ff:fe72:fcdf"
+  - node_id: "1459c0cf8c2a"
+    hostname: "insec-1459c0cf8c2a"
+    model: "Netgear R6120"
+    image_name: "netgear-r6120"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:ed0:108:1659:c0ff:fecf:8c2a"
+      - "2001:678:e68:108:1659:c0ff:fecf:8c2a"
+  - node_id: "9cc9eb4fa8c7"
+    hostname: "ffmuc-9cc9eb4fa8c7"
+    model: "Netgear R6120"
+    image_name: "netgear-r6120"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:e68:104:9ec9:ebff:fe4f:a8c7"
+      - "2001:678:ed0:104:9ec9:ebff:fe4f:a8c7"
+  - node_id: "6c4f89fbabc1"
+    hostname: "ffmuc.opensource-it"
+    model: "Zyxel NWA55AXE"
+    image_name: "zyxel-nwa55axe"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:e68:108:6e4f:89ff:fefb:abc1"
+      - "2001:678:ed0:108:6e4f:89ff:fefb:abc1"
+  - node_id: "9483c419ebe0"
+    hostname: "ffmuc-kq-ZIRKA-ol"
+    model: "GL.iNet GL-AR750S (NOR)"
+    image_name: "gl.inet-gl-ar750s-nor"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:e68:101:9683:c4ff:fe19:ebe0"
+      - "2001:678:ed0:101:9683:c4ff:fe19:ebe0"
+  - node_id: "9483c411b403"
+    hostname: "ffmuc-qaweh"
+    model: "GL.iNet GL-AR150"
+    image_name: "gl.inet-gl-ar150"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:ed0:10c:9683:c4ff:fe11:b403"
+      - "2001:678:e68:10c:9683:c4ff:fe11:b403"
+  - node_id: "2c3afd29d962"
+    hostname: "ffmuc-forstory"
+    model: "AVM FRITZ!Box 4040"
+    image_name: "avm-fritz-box-4040"
+    branch: stable
+    clients: 4
+    addresses:
+      - "2001:678:ed0:100:2e3a:fdff:fe29:d962"
+      - "2001:678:e68:100:2e3a:fdff:fe29:d962"
+  - node_id: "b8eca3d68ca0"
+    hostname: "Schwabmuenchen-Stammel01"
+    model: "Zyxel NBG6617"
+    image_name: "zyxel-nbg6617"
+    branch: stable
+    clients: 4
+    addresses:
+      - "2001:678:ed0:108:baec:a3ff:fed6:8ca0"
+      - "2001:678:e68:108:baec:a3ff:fed6:8ca0"
+  - node_id: "5c4979849fb2"
+    hostname: "Anderwerk-Deutschkurse-Gneisenaustr-1"
+    model: "AVM FRITZ!Box 7360 SL"
+    image_name: "avm-fritz-box-7360-sl"
+    branch: stable
+    clients: 6
+    addresses:
+      - "2001:678:e68:101:5e49:79ff:fe84:9fb2"
+      - "2001:678:ed0:101:5e49:79ff:fe84:9fb2"
+  - node_id: "f0b0146158d5"
+    hostname: "Unterbrunn_SVUO"
+    model: "AVM FRITZ!Box 4040"
+    image_name: "avm-fritz-box-4040"
+    branch: stable
+    clients: 4
+    addresses:
+      - "2001:678:ed0:10a:f2b0:14ff:fe61:58d5"
+      - "2001:678:e68:10a:f2b0:14ff:fe61:58d5"
+  - node_id: "909a4a1adf11"
+    hostname: "ffmuc-Bamberg"
+    model: "TP-Link Archer C7 v5"
+    image_name: "tp-link-archer-c7-v5"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:e68:109:929a:4aff:fe1a:df11"
+      - "2001:678:ed0:109:929a:4aff:fe1a:df11"
+  - node_id: "20b399b5e9e1"
+    hostname: "Danielhof2"
+    model: "Enterasys WS-AP3710i"
+    image_name: "enterasys-ws-ap3710i"
+    branch: stable
+    clients: 5
+    addresses:
+      - "2001:678:ed0:106:22b3:99ff:feb5:e9e1"
+      - "2001:678:e68:106:22b3:99ff:feb5:e9e1"
+  - node_id: "b039567427f6"
+    hostname: "ffmuc-b039567427f6"
+    model: "Netgear EX6150v2"
+    image_name: "netgear-ex6150v2"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:ed0:102:b239:56ff:fe74:27f6"
+      - "2001:678:e68:102:b239:56ff:fe74:27f6"
+  - node_id: "d41ad116073c"
+    hostname: "ffmuc-Teningen"
+    model: "Zyxel WSM20"
+    image_name: "zyxel-wsm20"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:e68:109:d61a:d1ff:fe16:73c"
+      - "2001:678:ed0:109:d61a:d1ff:fe16:73c"
+  - node_id: "f0b0147295f8"
+    hostname: "Unterbrunn_Lampl_Up"
+    model: "AVM FRITZ!Box 4040"
+    image_name: "avm-fritz-box-4040"
+    branch: stable
+    clients: 2
+    addresses:
+      - "2001:678:ed0:10a:f2b0:14ff:fe72:95f8"
+      - "2001:678:e68:10a:f2b0:14ff:fe72:95f8"
+  - node_id: "a8637dc726f9"
+    hostname: "FFdon-RVB-GS25"
+    model: "D-Link COVR-X1860 A1"
+    image_name: "d-link-covr-x1860-a1"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:ed0:192:aa63:7dff:fec7:26f9"
+      - "2001:678:e68:192:aa63:7dff:fec7:26f9"
+  - node_id: "a8637da63a9d"
+    hostname: "ETKn-FreiFunk"
+    model: "D-Link COVR-X1860 A1"
+    image_name: "d-link-covr-x1860-a1"
+    branch: stable
+    clients: 6
+    addresses:
+      - "2001:678:ed0:41d6:aa63:7dff:fea6:3a9d"
+      - "2001:678:e68:4198:aa63:7dff:fea6:3a9d"
+      - "2001:678:e68:102:aa63:7dff:fea6:3a9d"
+      - "2001:678:ed0:102:aa63:7dff:fea6:3a9d"
+  - node_id: "9cc9eb4facb7"
+    hostname: "ffmuc-9cc9eb4facb7"
+    model: "Netgear R6120"
+    image_name: "netgear-r6120"
+    branch: stable
+    clients: 3
+    addresses:
+      - "2001:678:ed0:100:9ec9:ebff:fe4f:acb7"
+      - "2001:678:e68:100:9ec9:ebff:fe4f:acb7"
+  - node_id: "18d6c7fcf042"
+    hostname: "Dres. Schlömer - Langförden 3B"
+    model: "TP-Link Archer C7 v2"
+    image_name: "tp-link-archer-c7-v2"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:e68:109:1ad6:c7ff:fefc:f042"
+      - "2001:678:ed0:109:1ad6:c7ff:fefc:f042"
+  - node_id: "9c9d7e1679ca"
+    hostname: "freibier"
+    model: "Xiaomi Mi Router 4A Gigabit Edition"
+    image_name: "xiaomi-mi-router-4a-gigabit-edition"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:ed0:100:9e9d:7eff:fe16:79ca"
+      - "2001:678:e68:100:9e9d:7eff:fe16:79ca"
+  - node_id: "4086cbd78473"
+    hostname: "ffmuc-Freiraum-Rosenheim2"
+    model: "D-Link AQUILA PRO AI M30 A1"
+    image_name: "d-link-aquila-pro-ai-m30-a1"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:e68:107:4286:cbff:fed7:8473"
+      - "2001:678:ed0:107:4286:cbff:fed7:8473"
+  - node_id: "2c3afd25cbbe"
+    hostname: "FFMurnauFEWOSchaunik"
+    model: "AVM FRITZ!Box 4040"
+    image_name: "avm-fritz-box-4040"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:ed0:107:2e3a:fdff:fe25:cbbe"
+      - "2001:678:e68:107:2e3a:fdff:fe25:cbbe"
+  - node_id: "a0f3c1749d7e"
+    hostname: "Stockdorf_WirZhaus"
+    model: "TP-Link TL-WDR4300 v1"
+    image_name: "tp-link-tl-wdr4300-v1"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:e68:10a:a2f3:c1ff:fe74:9d7e"
+      - "2001:678:ed0:10a:a2f3:c1ff:fe74:9d7e"
+  - node_id: "9483c432703b"
+    hostname: "ffmuc-9483c432703b"
+    model: "GL-MT300N-V2"
+    image_name: "gl-mt300n-v2"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:e68:109:9683:c4ff:fe32:703b"
+      - "2001:678:ed0:109:9683:c4ff:fe32:703b"
+  - node_id: "7845584327e3"
+    hostname: "ffReim-rvbankries"
+    model: "Ubiquiti UniFi AC Lite"
+    image_name: "ubiquiti-unifi-ac-lite"
+    branch: stable
+    clients: 4
+    addresses:
+      - "2001:678:ed0:191:7a45:58ff:fe43:27e3"
+      - "2001:678:e68:191:7a45:58ff:fe43:27e3"
+  - node_id: "3894edf6030a"
+    hostname: "insec-3894edf6030a"
+    model: "Netgear R6120"
+    image_name: "netgear-r6120"
+    branch: stable
+    clients: 3
+    addresses:
+      - "2001:678:ed0:104:3a94:edff:fef6:30a"
+      - "2001:678:e68:104:3a94:edff:fef6:30a"
+  - node_id: "d41ad11367cc"
+    hostname: "ffWemLeinfelder"
+    model: "Zyxel WSM20"
+    image_name: "zyxel-wsm20"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:e68:190:d61a:d1ff:fe13:67cc"
+      - "2001:678:ed0:190:d61a:d1ff:fe13:67cc"
+  - node_id: "f4f26d3e6dc4"
+    hostname: "JIZ"
+    model: "TP-Link TL-WR1043ND v2"
+    image_name: "tp-link-tl-wr1043nd-v2"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:e68:100:f6f2:6dff:fe3e:6dc4"
+      - "2001:678:ed0:100:f6f2:6dff:fe3e:6dc4"
+  - node_id: "9cc9eb4fa82b"
+    hostname: "ffmuc-9cc9eb4fa82b"
+    model: "Netgear R6120"
+    image_name: "netgear-r6120"
+    branch: stable
+    clients: 4
+    addresses:
+      - "2001:678:e68:102:9ec9:ebff:fe4f:a82b"
+      - "2001:678:ed0:102:9ec9:ebff:fe4f:a82b"
+  - node_id: "fe2e08dc36f8"
+    hostname: "ffmuc-fe2e08dc36f8"
+    model: "FriendlyElec NanoPi R4S"
+    image_name: "friendlyelec-nanopi-r4s"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:e68:10b:fc2e:8ff:fedc:36f8"
+      - "2001:678:ed0:10b:fc2e:8ff:fedc:36f8"
+  - node_id: "8c3badebf2a6"
+    hostname: "FF_Roding_Ferienwohnung_Nausch"
+    model: "Netgear R6120"
+    image_name: "netgear-r6120"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:ed0:109:8e3b:adff:feeb:f2a6"
+      - "2001:678:e68:109:8e3b:adff:feeb:f2a6"
+  - node_id: "d41ad11004e4"
+    hostname: "ffdon-dai-Juhe"
+    model: "Zyxel WSM20"
+    image_name: "zyxel-wsm20"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:e68:190:d61a:d1ff:fe10:4e4"
+      - "2001:678:ed0:190:d61a:d1ff:fe10:4e4"
+  - node_id: "802aa8a027f7"
+    hostname: "ffmuc-museum"
+    model: "Ubiquiti UniFi AP Outdoor+"
+    image_name: "ubiquiti-unifi-ap-outdoor+"
+    branch: stable
+    clients: 2
+    addresses:
+      - "2001:678:ed0:101:822a:a8ff:fea0:27f7"
+      - "2001:678:e68:101:822a:a8ff:fea0:27f7"
+  - node_id: "2c3afd242cc6"
+    hostname: "FFMurnauTichelkampBäckereiHagebauWeilheim"
+    model: "AVM FRITZ!Box 4040"
+    image_name: "avm-fritz-box-4040"
+    branch: stable
+    clients: 2
+    addresses:
+      - "2001:678:e68:107:2e3a:fdff:fe24:2cc6"
+      - "2001:678:ed0:107:2e3a:fdff:fe24:2cc6"
+  - node_id: "d41ad1164804"
+    hostname: "ffmuc-d41ad1164804"
+    model: "Zyxel WSM20"
+    image_name: "zyxel-wsm20"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:e68:108:d61a:d1ff:fe16:4804"
+      - "2001:678:ed0:108:d61a:d1ff:fe16:4804"
+  - node_id: "f81a675ac610"
+    hostname: "Simpl_vorn"
+    model: "TP-Link TL-WDR4900 v1"
+    image_name: "tp-link-tl-wdr4900-v1"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:e68:100:fa1a:67ff:fe5a:c610"
+      - "2001:678:ed0:100:fa1a:67ff:fe5a:c610"
+  - node_id: "3894edf777ef"
+    hostname: "ffmuc-eisvogel-2"
+    model: "Netgear R6120"
+    image_name: "netgear-r6120"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:e68:10b:3a94:edff:fef7:77ef"
+      - "2001:678:ed0:10b:3a94:edff:fef7:77ef"
+  - node_id: "30b5c20e8532"
+    hostname: "ffHft-Mehrzweckhalle"
+    model: "TP-Link TL-WR1043ND v2"
+    image_name: "tp-link-tl-wr1043nd-v2"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:e68:191:32b5:c2ff:fe0e:8532"
+      - "2001:678:ed0:191:32b5:c2ff:fe0e:8532"
+  - node_id: "18e829e6ca0a"
+    hostname: "franziskus01"
+    model: "Ubiquiti UniFi AC Pro"
+    image_name: "ubiquiti-unifi-ac-pro"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:e68:103:1ae8:29ff:fee6:ca0a"
+      - "2001:678:ed0:103:1ae8:29ff:fee6:ca0a"
+  - node_id: "0c8063f710e8"
+    hostname: "ffmuc-zoeschingen01"
+    model: "TP-Link Archer C7 v5"
+    image_name: "tp-link-archer-c7-v5"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:ed0:192:e80:63ff:fef7:10e8"
+      - "2001:678:e68:192:e80:63ff:fef7:10e8"
+  - node_id: "94a67eb36691"
+    hostname: "ffmuc-94a67eb36691"
+    model: "Netgear R6120"
+    image_name: "netgear-r6120"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:ed0:103:96a6:7eff:feb3:6691"
+      - "2001:678:e68:103:96a6:7eff:feb3:6691"
+  - node_id: "c80e14b63988"
+    hostname: "Anderwerk-Fedkirchen-FO"
+    model: "AVM FRITZ!Box 4020"
+    image_name: "avm-fritz-box-4020"
+    branch: stable
+    clients: 3
+    addresses:
+      - "2001:678:ed0:102:ca0e:14ff:feb6:3988"
+      - "2001:678:e68:102:ca0e:14ff:feb6:3988"
+  - node_id: "c8787d93b8f0"
+    hostname: "insec-c8787d93b8f0"
+    model: "D-Link DAP-X1860 A1"
+    image_name: "d-link-dap-x1860-a1"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:ed0:104:ca78:7dff:fe93:b8f0"
+      - "2001:678:e68:104:ca78:7dff:fe93:b8f0"
+  - node_id: "1459c0d10e45"
+    hostname: "ffmuc-1459c0d10e45"
+    model: "Netgear R6120"
+    image_name: "netgear-r6120"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:e68:100:1659:c0ff:fed1:e45"
+      - "2001:678:ed0:100:1659:c0ff:fed1:e45"
+  - node_id: "a8637da62cf8"
+    hostname: "FFdon-RVB-GS58"
+    model: "D-Link COVR-X1860 A1"
+    image_name: "d-link-covr-x1860-a1"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:e68:192:aa63:7dff:fea6:2cf8"
+      - "2001:678:ed0:192:aa63:7dff:fea6:2cf8"
+  - node_id: "2887ba8fddf8"
+    hostname: "ffmuc-snet01"
+    model: "TP-Link TL-WR902AC v3"
+    image_name: "tp-link-tl-wr902ac-v3"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:e68:101:2a87:baff:fe8f:ddf8"
+      - "2001:678:ed0:101:2a87:baff:fe8f:ddf8"
+  - node_id: "6470029873d8"
+    hostname: "Wilder_Hirsch_1"
+    model: "TP-Link TL-WDR4300 v1"
+    image_name: "tp-link-tl-wdr4300-v1"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:ed0:104:6670:2ff:fe98:73d8"
+      - "2001:678:e68:104:6670:2ff:fe98:73d8"
+  - node_id: "246511b302ac"
+    hostname: "ffmuc-wg_schottenanger_dg"
+    model: "AVM FRITZ!WLAN Repeater 300E"
+    image_name: "avm-fritz-wlan-repeater-300e"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:e68:105:2665:11ff:feb3:2ac"
+      - "2001:678:ed0:105:2665:11ff:feb3:2ac"
+  - node_id: "1678fdc0d77e"
+    hostname: "ffmuc-Bachtal-Gemeindehalle_Bachhagel"
+    model: "FriendlyElec NanoPi R2S"
+    image_name: "friendlyelec-nanopi-r2s"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:e68:192:1478:fdff:fec0:d77e"
+      - "2001:678:ed0:192:1478:fdff:fec0:d77e"
+  - node_id: "2c91ab2e0cb4"
+    hostname: "ff-back-10"
+    model: "AVM FRITZ!Repeater 1200"
+    image_name: "avm-fritz-repeater-1200"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:ed0:100:2e91:abff:fe2e:cb4"
+      - "2001:678:e68:100:2e91:abff:fe2e:cb4"
+  - node_id: "d83add4077fe"
+    hostname: "ffmuc-d83add4077fe"
+    model: "Raspberry Pi 4 Model B Rev 1.5"
+    image_name: "raspberrypi-4-model-b"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:ed0:100:da3a:ddff:fe40:77fe"
+      - "2001:678:e68:100:da3a:ddff:fe40:77fe"
+  - node_id: "10feede60edc"
+    hostname: "Stockdorf_McF_1"
+    model: "TP-Link TL-WDR4300 v1"
+    image_name: "tp-link-tl-wdr4300-v1"
+    branch: stable
+    clients: 2
+    addresses:
+      - "2001:678:ed0:10a:12fe:edff:fee6:edc"
+      - "2001:678:e68:10a:12fe:edff:fee6:edc"
+  - node_id: "68d79a1c65e6"
+    hostname: "aindorferstr-4"
+    model: "Ubiquiti UniFi AC Lite"
+    image_name: "ubiquiti-unifi-ac-lite"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:e68:100:6ad7:9aff:fe1c:65e6"
+      - "2001:678:ed0:100:6ad7:9aff:fe1c:65e6"
+  - node_id: "e4956e456b69"
+    hostname: "ffmuc-cilenz3"
+    model: "GL.iNet GL-AR150"
+    image_name: "gl.inet-gl-ar150"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:e68:104:e695:6eff:fe45:6b69"
+      - "2001:678:ed0:104:e695:6eff:fe45:6b69"
+  - node_id: "e4956e456ca5"
+    hostname: "funky5M"
+    model: "GL.iNet GL-AR150"
+    image_name: "gl.inet-gl-ar150"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:e68:100:e695:6eff:fe45:6ca5"
+      - "2001:678:ed0:100:e695:6eff:fe45:6ca5"
+  - node_id: "9483c4113301"
+    hostname: "ffmuc-9483c4113301"
+    model: "GL.iNet GL-AR150"
+    image_name: "gl.inet-gl-ar150"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:e68:102:9683:c4ff:fe11:3301"
+      - "2001:678:ed0:102:9683:c4ff:fe11:3301"
+  - node_id: "e4956e456cc6"
+    hostname: "ffmuc-e456-puc-prx"
+    model: "GL.iNet GL-AR150"
+    image_name: "gl.inet-gl-ar150"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:ed0:108:e695:6eff:fe45:6cc6"
+      - "2001:678:e68:108:e695:6eff:fe45:6cc6"
+  - node_id: "e4956e40dffa"
+    hostname: "ffmuc-jaynet-wg"
+    model: "GL.iNet GL-AR150"
+    image_name: "gl.inet-gl-ar150"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:e68:101:e695:6eff:fe40:dffa"
+      - "2001:678:ed0:101:e695:6eff:fe40:dffa"
+  - node_id: "e4956e40884c"
+    hostname: "ffmuc-e4956e40884c"
+    model: "GL.iNet GL-AR150"
+    image_name: "gl.inet-gl-ar150"
+    branch: stable
+    clients: 2
+    addresses:
+      - "2001:678:e68:106:e695:6eff:fe40:884c"
+      - "2001:678:ed0:106:e695:6eff:fe40:884c"
+  - node_id: "e4956e4479cb"
+    hostname: "自由Invictus"
+    model: "GL.iNet GL-AR150"
+    image_name: "gl.inet-gl-ar150"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:ed0:108:e695:6eff:fe44:79cb"
+      - "2001:678:e68:108:e695:6eff:fe44:79cb"
+  - node_id: "9483c4059852"
+    hostname: "ffmuc-cvbnet"
+    model: "GL.iNet GL-AR150"
+    image_name: "gl.inet-gl-ar150"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:ed0:105:9683:c4ff:fe05:9852"
+      - "2001:678:e68:105:9683:c4ff:fe05:9852"
+  - node_id: "9483c40056c3"
+    hostname: "www.NEROTEC.solar 07"
+    model: "GL.iNet GL-AR150"
+    image_name: "gl.inet-gl-ar150"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:e68:108:9683:c4ff:fe00:56c3"
+      - "2001:678:ed0:108:9683:c4ff:fe00:56c3"
+  - node_id: "9483c4096b81"
+    hostname: "summertime"
+    model: "GL.iNet GL-AR300M-Lite"
+    image_name: "gl.inet-gl-ar300m-lite"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:ed0:100:9683:c4ff:fe09:6b81"
+      - "2001:678:e68:100:9683:c4ff:fe09:6b81"
+  - node_id: "a06391cb255e"
+    hostname: "ffmuc-UwU"
+    model: "Netgear EX3700/EX3800"
+    image_name: "netgear-ex3700-ex3800"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:ed0:109:a263:91ff:fecb:255e"
+      - "2001:678:e68:109:a263:91ff:fecb:255e"
+  - node_id: "9cc9ebf8e5ce"
+    hostname: "ffmuc-kraiburger45-2"
+    model: "Netgear R6120"
+    image_name: "netgear-r6120"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:ed0:41d6:9ec9:ebff:fef8:e5ce"
+      - "2001:678:e68:4198:9ec9:ebff:fef8:e5ce"
+      - "2001:678:ed0:102:9ec9:ebff:fef8:e5ce"
+      - "2001:678:e68:102:9ec9:ebff:fef8:e5ce"
+  - node_id: "1459c0cab24b"
+    hostname: "ffmuc-Everest"
+    model: "Netgear R6120"
+    image_name: "netgear-r6120"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:ed0:103:1659:c0ff:feca:b24b"
+      - "2001:678:e68:103:1659:c0ff:feca:b24b"
+  - node_id: "9cc9eb502f7f"
+    hostname: "rhg-ortenburg"
+    model: "Netgear R6120"
+    image_name: "netgear-r6120"
+    branch: stable
+    clients: 2
+    addresses:
+      - "2001:678:e68:106:9ec9:ebff:fe50:2f7f"
+      - "2001:678:ed0:106:9ec9:ebff:fe50:2f7f"
+  - node_id: "1459c0cac4ba"
+    hostname: "ffmuc-wPARK42"
+    model: "Netgear R6120"
+    image_name: "netgear-r6120"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:ed0:102:1659:c0ff:feca:c4ba"
+      - "2001:678:e68:102:1659:c0ff:feca:c4ba"
+  - node_id: "94a67eb49a8a"
+    hostname: "Wahrheitsministerium"
+    model: "Netgear R6120"
+    image_name: "netgear-r6120"
+    branch: stable
+    clients: 2
+    addresses:
+      - "2001:678:ed0:100:96a6:7eff:feb4:9a8a"
+      - "2001:678:e68:100:96a6:7eff:feb4:9a8a"
+  - node_id: "1459c0cf8ac5"
+    hostname: "ffmuc-treitschkestrasse-23"
+    model: "Netgear R6120"
+    image_name: "netgear-r6120"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:ed0:101:1659:c0ff:fecf:8ac5"
+      - "2001:678:e68:101:1659:c0ff:fecf:8ac5"
+  - node_id: "9cc9eb4fa822"
+    hostname: "ffmuc-Heidegaerten1"
+    model: "Netgear R6120"
+    image_name: "netgear-r6120"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:ed0:105:9ec9:ebff:fe4f:a822"
+      - "2001:678:e68:105:9ec9:ebff:fe4f:a822"
+  - node_id: "9cc9eb502efb"
+    hostname: "Albert-Teuto-Buecherei-Dießen"
+    model: "Netgear R6120"
+    image_name: "netgear-r6120"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:e68:108:9ec9:ebff:fe50:2efb"
+      - "2001:678:ed0:108:9ec9:ebff:fe50:2efb"
+  - node_id: "9cc9eb4fa9b4"
+    hostname: "Sonnenbichl-22"
+    model: "Netgear R6120"
+    image_name: "netgear-r6120"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:e68:105:9ec9:ebff:fe4f:a9b4"
+      - "2001:678:ed0:105:9ec9:ebff:fe4f:a9b4"
+  - node_id: "78d2947bfc99"
+    hostname: "ffmuc-denningerstr"
+    model: "Netgear R6120"
+    image_name: "netgear-r6120"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:ed0:100:7ad2:94ff:fe7b:fc99"
+      - "2001:678:e68:100:7ad2:94ff:fe7b:fc99"
+  - node_id: "1459c0cac4ab"
+    hostname: "ffmuc-wPARK44"
+    model: "Netgear R6120"
+    image_name: "netgear-r6120"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:ed0:41d6:1659:c0ff:feca:c4ab"
+      - "2001:678:e68:4198:1659:c0ff:feca:c4ab"
+      - "2001:678:e68:102:1659:c0ff:feca:c4ab"
+      - "2001:678:ed0:102:1659:c0ff:feca:c4ab"
+  - node_id: "44a56e70a27f"
+    hostname: "daki"
+    model: "Netgear R6120"
+    image_name: "netgear-r6120"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:e68:106:46a5:6eff:fe70:a27f"
+      - "2001:678:ed0:106:46a5:6eff:fe70:a27f"
+  - node_id: "94a67eb37a7d"
+    hostname: "ffmuc-isoldenstr-01"
+    model: "Netgear R6120"
+    image_name: "netgear-r6120"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:ed0:101:96a6:7eff:feb3:7a7d"
+      - "2001:678:e68:101:96a6:7eff:feb3:7a7d"
+  - node_id: "9cc9ebfad610"
+    hostname: "ff_karlsbader_str"
+    model: "Netgear R6120"
+    image_name: "netgear-r6120"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:ed0:102:9ec9:ebff:fefa:d610"
+      - "2001:678:e68:102:9ec9:ebff:fefa:d610"
+  - node_id: "94a67eb593e8"
+    hostname: "Buchloe-Stammel-next"
+    model: "Netgear R6120"
+    image_name: "netgear-r6120"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:e68:108:96a6:7eff:feb5:93e8"
+      - "2001:678:ed0:108:96a6:7eff:feb5:93e8"
+  - node_id: "9cc9eb4fa7f8"
+    hostname: "apexnationz-Freifunk"
+    model: "Netgear R6120"
+    image_name: "netgear-r6120"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:e68:105:9ec9:ebff:fe4f:a7f8"
+      - "2001:678:ed0:105:9ec9:ebff:fe4f:a7f8"
+  - node_id: "9cc9eb4fa7b9"
+    hostname: "ffmuc-cGxzZG9udGhhY2ttZWlmeW91cmVhZHRoaXM="
+    model: "Netgear R6120"
+    image_name: "netgear-r6120"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:e68:105:9ec9:ebff:fe4f:a7b9"
+      - "2001:678:ed0:105:9ec9:ebff:fe4f:a7b9"
+  - node_id: "9cc9eb4fa8e5"
+    hostname: "ffmuc-dorfen01"
+    model: "Netgear R6120"
+    image_name: "netgear-r6120"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:e68:106:9ec9:ebff:fe4f:a8e5"
+      - "2001:678:ed0:106:9ec9:ebff:fe4f:a8e5"
+  - node_id: "94a67eb293f8"
+    hostname: "ffmuc-rhg_penning4"
+    model: "Netgear R6120"
+    image_name: "netgear-r6120"
+    branch: stable
+    clients: 2
+    addresses:
+      - "2001:678:e68:102:96a6:7eff:feb2:93f8"
+      - "2001:678:ed0:102:96a6:7eff:feb2:93f8"
+  - node_id: "9cc9eb4fa7d7"
+    hostname: "ffmuc-9cc9eb4fa7d7"
+    model: "Netgear R6120"
+    image_name: "netgear-r6120"
+    branch: stable
+    clients: 4
+    addresses:
+      - "2001:678:e68:108:9ec9:ebff:fe4f:a7d7"
+      - "2001:678:ed0:108:9ec9:ebff:fe4f:a7d7"
+  - node_id: "9cc9ebf8dfd7"
+    hostname: "ffmuc-9cc9ebf8dfd7"
+    model: "Netgear R6120"
+    image_name: "netgear-r6120"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:ed0:107:9ec9:ebff:fef8:dfd7"
+      - "2001:678:e68:107:9ec9:ebff:fef8:dfd7"
+  - node_id: "9cc9eb51d00f"
+    hostname: "ffmuc-9cc9eb51d00f"
+    model: "Netgear R6120"
+    image_name: "netgear-r6120"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:e68:103:9ec9:ebff:fe51:d00f"
+      - "2001:678:ed0:103:9ec9:ebff:fe51:d00f"
+  - node_id: "9cc9eb4fa7ce"
+    hostname: "RestaurantÄhndlMurnau1"
+    model: "Netgear R6120"
+    image_name: "netgear-r6120"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:e68:107:9ec9:ebff:fe4f:a7ce"
+      - "2001:678:ed0:107:9ec9:ebff:fe4f:a7ce"
+  - node_id: "1459c0cd0b40"
+    hostname: "Imberg"
+    model: "Netgear R6120"
+    image_name: "netgear-r6120"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:ed0:108:1659:c0ff:fecd:b40"
+      - "2001:678:e68:108:1659:c0ff:fecd:b40"
+  - node_id: "9cc9ebfad5f5"
+    hostname: "EBERSBERG-Ausländerhilfe"
+    model: "Netgear R6120"
+    image_name: "netgear-r6120"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:ed0:106:9ec9:ebff:fefa:d5f5"
+      - "2001:678:e68:106:9ec9:ebff:fefa:d5f5"
+  - node_id: "9cc9ebfa43e5"
+    hostname: "rhg-penning"
+    model: "Netgear R6120"
+    image_name: "netgear-r6120"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:e68:102:9ec9:ebff:fefa:43e5"
+      - "2001:678:ed0:102:9ec9:ebff:fefa:43e5"
+  - node_id: "94a67eb286fc"
+    hostname: "EBERSBERG-Stadtbücherei-001"
+    model: "Netgear R6120"
+    image_name: "netgear-r6120"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:ed0:106:96a6:7eff:feb2:86fc"
+      - "2001:678:e68:106:96a6:7eff:feb2:86fc"
+  - node_id: "1459c0c70337"
+    hostname: "ffmuc-1459c0c70337"
+    model: "Netgear R6120"
+    image_name: "netgear-r6120"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:ed0:10c:1659:c0ff:fec7:337"
+      - "2001:678:e68:10c:1659:c0ff:fec7:337"
+  - node_id: "50c7bf3a86a3"
+    hostname: "WilderMann"
+    model: "TP-Link Archer C25 v1"
+    image_name: "tp-link-archer-c25-v1"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:ed0:182:52c7:bfff:fe3a:86a3"
+      - "2001:678:e68:182:52c7:bfff:fe3a:86a3"
+  - node_id: "ec086b4bdc48"
+    hostname: "ffBae-Verdi01"
+    model: "TP-Link CPE210 v1"
+    image_name: "tp-link-cpe210-v1"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:e68:192:ee08:6bff:fe4b:dc48"
+      - "2001:678:ed0:192:ee08:6bff:fe4b:dc48"
+  - node_id: "a42bb0b0f71a"
+    hostname: "Kellmuenz.Feuerwehr.Freifunk"
+    model: "TP-Link CPE210 v1"
+    image_name: "tp-link-cpe210-v1"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:e68:182:a62b:b0ff:feb0:f71a"
+      - "2001:678:ed0:182:a62b:b0ff:feb0:f71a"
+  - node_id: "ec086bdcf9ba"
+    hostname: "ffnoe-samocca-mitte"
+    model: "TP-Link CPE210 v1"
+    image_name: "tp-link-cpe210-v1"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:e68:191:ee08:6bff:fedc:f9ba"
+      - "2001:678:ed0:191:ee08:6bff:fedc:f9ba"
+  - node_id: "a42bb0b0eb40"
+    hostname: "Kellmuenz.Dorfplatz.Freifunk"
+    model: "TP-Link CPE210 v1"
+    image_name: "tp-link-cpe210-v1"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:e68:182:a62b:b0ff:feb0:eb40"
+      - "2001:678:ed0:182:a62b:b0ff:feb0:eb40"
+  - node_id: "18d6c778a9f2"
+    hostname: "ffmuc-18d6c778a9f2"
+    model: "TP-Link CPE210 v1"
+    image_name: "tp-link-cpe210-v1"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:ed0:108:1ad6:c7ff:fe78:a9f2"
+      - "2001:678:e68:108:1ad6:c7ff:fe78:a9f2"
+  - node_id: "98dac4f654ba"
+    hostname: "OpenWrt"
+    model: "TP-Link CPE210 v3"
+    image_name: "tp-link-cpe210-v3"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:ed0:107:9ada:c4ff:fef6:54ba"
+      - "2001:678:e68:107:9ada:c4ff:fef6:54ba"
+  - node_id: "74da8841e006"
+    hostname: "ffmuc-whkhp"
+    model: "TP-Link CPE210 v3"
+    image_name: "tp-link-cpe210-v3"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:e68:109:76da:88ff:fe41:e006"
+      - "2001:678:ed0:109:76da:88ff:fe41:e006"
+  - node_id: "f4f26dfffcc2"
+    hostname: "FFMurnauZufahrtBahnhof"
+    model: "TP-Link CPE510 v1"
+    image_name: "tp-link-cpe510-v1"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:ed0:107:f6f2:6dff:feff:fcc2"
+      - "2001:678:e68:107:f6f2:6dff:feff:fcc2"
+  - node_id: "d4d6df796212"
+    hostname: "ffmuc-d4d6df796212"
+    model: "TP-Link CPE510 v3"
+    image_name: "tp-link-cpe510-v3"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:e68:104:d6d6:dfff:fe79:6212"
+      - "2001:678:ed0:104:d6d6:dfff:fe79:6212"
+  - node_id: "1c3bf39bfed0"
+    hostname: "ffmuc-mittenwald-003"
+    model: "TP-Link TL-MR3020 v3"
+    image_name: "tp-link-tl-mr3020-v3"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:ed0:107:1e3b:f3ff:fe9b:fed0"
+      - "2001:678:e68:107:1e3b:f3ff:fe9b:fed0"
+  - node_id: "ac84c6295706"
+    hostname: "Feuerwehrhaus Hausen"
+    model: "TP-Link TL-WR1043N v5"
+    image_name: "tp-link-tl-wr1043n-v5"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:e68:108:ae84:c6ff:fe29:5706"
+      - "2001:678:ed0:108:ae84:c6ff:fe29:5706"
+  - node_id: "b04e26b077c8"
+    hostname: "ffnoe-Copy&Print"
+    model: "TP-Link TL-WR1043N v5"
+    image_name: "tp-link-tl-wr1043n-v5"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:ed0:191:b24e:26ff:feb0:77c8"
+      - "2001:678:e68:191:b24e:26ff:feb0:77c8"
+  - node_id: "ac84c6295864"
+    hostname: "ffNordendorfHauptstrasse"
+    model: "TP-Link TL-WR1043N v5"
+    image_name: "tp-link-tl-wr1043n-v5"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:e68:192:ae84:c6ff:fe29:5864"
+      - "2001:678:ed0:192:ae84:c6ff:fe29:5864"
+  - node_id: "b04e26b0ab16"
+    hostname: "experiment.2"
+    model: "TP-Link TL-WR1043N v5"
+    image_name: "tp-link-tl-wr1043n-v5"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:e68:109:b24e:26ff:feb0:ab16"
+      - "2001:678:ed0:109:b24e:26ff:feb0:ab16"
+  - node_id: "704f57d7d4a6"
+    hostname: "ffAuf-rvbankries"
+    model: "TP-Link TL-WR1043N v5"
+    image_name: "tp-link-tl-wr1043n-v5"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:ed0:191:724f:57ff:fed7:d4a6"
+      - "2001:678:e68:191:724f:57ff:fed7:d4a6"
+  - node_id: "704f5783aa96"
+    hostname: "ffNoe-rvbankries-vrforum-digital"
+    model: "TP-Link TL-WR1043N v5"
+    image_name: "tp-link-tl-wr1043n-v5"
+    branch: stable
+    clients: 4
+    addresses:
+      - "2001:678:e68:191:724f:57ff:fe83:aa96"
+      - "2001:678:ed0:191:724f:57ff:fe83:aa96"
+  - node_id: "14cc204d0c8e"
+    hostname: "Simpl_Buero_test"
+    model: "TP-Link TL-WR1043ND v2"
+    image_name: "tp-link-tl-wr1043nd-v2"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:e68:100:16cc:20ff:fe4d:c8e"
+      - "2001:678:ed0:100:16cc:20ff:fe4d:c8e"
+  - node_id: "c4e984c84c86"
+    hostname: "Günzburg2"
+    model: "TP-Link TL-WR1043ND v2"
+    image_name: "tp-link-tl-wr1043nd-v2"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:e68:182:c6e9:84ff:fec8:4c86"
+      - "2001:678:ed0:182:c6e9:84ff:fec8:4c86"
+  - node_id: "14cc20980ede"
+    hostname: "Nudin2_Wikimuc"
+    model: "TP-Link TL-WR1043ND v2"
+    image_name: "tp-link-tl-wr1043nd-v2"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:ed0:100:16cc:20ff:fe98:ede"
+      - "2001:678:e68:100:16cc:20ff:fe98:ede"
+  - node_id: "10feedc24c78"
+    hostname: "GenterStr01"
+    model: "TP-Link TL-WR1043ND v2"
+    image_name: "tp-link-tl-wr1043nd-v2"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:ed0:101:12fe:edff:fec2:4c78"
+      - "2001:678:e68:101:12fe:edff:fec2:4c78"
+  - node_id: "c4e984c8430c"
+    hostname: "Fallerstrasse"
+    model: "TP-Link TL-WR1043ND v2"
+    image_name: "tp-link-tl-wr1043nd-v2"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:e68:107:c6e9:84ff:fec8:430c"
+      - "2001:678:ed0:107:c6e9:84ff:fec8:430c"
+  - node_id: "14cc20980542"
+    hostname: "ff-isen-01"
+    model: "TP-Link TL-WR1043ND v2"
+    image_name: "tp-link-tl-wr1043nd-v2"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:e68:106:16cc:20ff:fe98:542"
+      - "2001:678:ed0:106:16cc:20ff:fe98:542"
+  - node_id: "14cc20e14480"
+    hostname: "Niemoe"
+    model: "TP-Link TL-WR1043ND v2"
+    image_name: "tp-link-tl-wr1043nd-v2"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:e68:103:16cc:20ff:fee1:4480"
+      - "2001:678:ed0:103:16cc:20ff:fee1:4480"
+  - node_id: "c46e1fb8fc0c"
+    hostname: "HofkaesereiLippUplink"
+    model: "TP-Link TL-WR1043ND v2"
+    image_name: "tp-link-tl-wr1043nd-v2"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:e68:108:c66e:1fff:feb8:fc0c"
+      - "2001:678:ed0:108:c66e:1fff:feb8:fc0c"
+  - node_id: "30b5c2e301a6"
+    hostname: "KNOTEN-1"
+    model: "TP-Link TL-WR1043ND v2"
+    image_name: "tp-link-tl-wr1043nd-v2"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:e68:182:32b5:c2ff:fee3:1a6"
+      - "2001:678:ed0:182:32b5:c2ff:fee3:1a6"
+  - node_id: "f4f26ddc3a44"
+    hostname: "ffmuc-Penne"
+    model: "TP-Link TL-WR1043ND v3"
+    image_name: "tp-link-tl-wr1043nd-v3"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:e68:105:f6f2:6dff:fedc:3a44"
+      - "2001:678:ed0:105:f6f2:6dff:fedc:3a44"
+  - node_id: "ec086b8ad104"
+    hostname: "ffmuc-ec086b8ad104"
+    model: "TP-Link TL-WR1043ND v3"
+    image_name: "tp-link-tl-wr1043nd-v3"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:ed0:192:ee08:6bff:fe8a:d104"
+      - "2001:678:e68:192:ee08:6bff:fe8a:d104"
+  - node_id: "f4f26d3e71d8"
+    hostname: "ffWemPraxisAlHalabi"
+    model: "TP-Link TL-WR1043ND v3"
+    image_name: "tp-link-tl-wr1043nd-v3"
+    branch: stable
+    clients: 3
+    addresses:
+      - "2001:678:e68:190:f6f2:6dff:fe3e:71d8"
+      - "2001:678:ed0:190:f6f2:6dff:fe3e:71d8"
+  - node_id: "ec086bb9f57a"
+    hostname: "Experimental_DL1PS_1"
+    model: "TP-Link TL-WR1043ND v3"
+    image_name: "tp-link-tl-wr1043nd-v3"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:ed0:109:ee08:6bff:feb9:f57a"
+      - "2001:678:e68:109:ee08:6bff:feb9:f57a"
+  - node_id: "f4f26d3e7046"
+    hostname: "ffRudRieserHof02"
+    model: "TP-Link TL-WR1043ND v3"
+    image_name: "tp-link-tl-wr1043nd-v3"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:ed0:191:f6f2:6dff:fe3e:7046"
+      - "2001:678:e68:191:f6f2:6dff:fe3e:7046"
+  - node_id: "ec086b787d6c"
+    hostname: "ffWemModehausBenedikter"
+    model: "TP-Link TL-WR1043ND v3"
+    image_name: "tp-link-tl-wr1043nd-v3"
+    branch: stable
+    clients: 4
+    addresses:
+      - "2001:678:ed0:190:ee08:6bff:fe78:7d6c"
+      - "2001:678:e68:190:ee08:6bff:fe78:7d6c"
+  - node_id: "18a6f70510d4"
+    hostname: "FF-ISEN-ZIM"
+    model: "TP-Link TL-WR1043ND v3"
+    image_name: "tp-link-tl-wr1043nd-v3"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:ed0:106:1aa6:f7ff:fe05:10d4"
+      - "2001:678:e68:106:1aa6:f7ff:fe05:10d4"
+  - node_id: "f4f26d3e9382"
+    hostname: "eschenhood_cp"
+    model: "TP-Link TL-WR1043ND v3"
+    image_name: "tp-link-tl-wr1043nd-v3"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:e68:103:f6f2:6dff:fe3e:9382"
+      - "2001:678:ed0:103:f6f2:6dff:fe3e:9382"
+  - node_id: "18d6c7516ef6"
+    hostname: "Willi-Burth-Schule"
+    model: "TP-Link TL-WR1043ND v4"
+    image_name: "tp-link-tl-wr1043nd-v4"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:e68:182:1ad6:c7ff:fe51:6ef6"
+      - "2001:678:ed0:182:1ad6:c7ff:fe51:6ef6"
+  - node_id: "8416f9663fd8"
+    hostname: "ffmuc-faber8d"
+    model: "TP-Link TL-WR1043ND v4"
+    image_name: "tp-link-tl-wr1043nd-v4"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:e68:100:8616:f9ff:fe66:3fd8"
+      - "2001:678:ed0:100:8616:f9ff:fe66:3fd8"
+  - node_id: "8416f9c87aae"
+    hostname: "EBERSBERG-KLOSTERBAUHOF-001"
+    model: "TP-Link TL-WR1043ND v4"
+    image_name: "tp-link-tl-wr1043nd-v4"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:ed0:106:8616:f9ff:fec8:7aae"
+      - "2001:678:e68:106:8616:f9ff:fec8:7aae"
+  - node_id: "98ded0c1e8aa"
+    hostname: "Freifunk-SteilerZahnClub"
+    model: "TP-Link TL-WR1043ND v4"
+    image_name: "tp-link-tl-wr1043nd-v4"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:e68:109:9ade:d0ff:fec1:e8aa"
+      - "2001:678:ed0:109:9ade:d0ff:fec1:e8aa"
+  - node_id: "98ded0a8a8b0"
+    hostname: "zurGrenz"
+    model: "TP-Link TL-WR1043ND v4"
+    image_name: "tp-link-tl-wr1043nd-v4"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:ed0:192:9ade:d0ff:fea8:a8b0"
+      - "2001:678:e68:192:9ade:d0ff:fea8:a8b0"
+  - node_id: "8416f99bb1d6"
+    hostname: "Foerg-1"
+    model: "TP-Link TL-WR1043ND v4"
+    image_name: "tp-link-tl-wr1043nd-v4"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:e68:109:8616:f9ff:fe9b:b1d6"
+      - "2001:678:ed0:109:8616:f9ff:fe9b:b1d6"
+  - node_id: "8416f99bceae"
+    hostname: "ffOET-Buecherei"
+    model: "TP-Link TL-WR1043ND v4"
+    image_name: "tp-link-tl-wr1043nd-v4"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:e68:191:8616:f9ff:fe9b:ceae"
+      - "2001:678:ed0:191:8616:f9ff:fe9b:ceae"
+  - node_id: "9ca2f44707a1"
+    hostname: "Rotkreuzplatz-Ruffinistr-28"
+    model: "TP-Link TL-WR902AC v3"
+    image_name: "tp-link-tl-wr902ac-v3"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:ed0:101:9ea2:f4ff:fe47:7a1"
+      - "2001:678:e68:101:9ea2:f4ff:fe47:7a1"
+  - node_id: "fcecda62636e"
+    hostname: "ffmuc-fcecda62636e"
+    model: "Ubiquiti Nanostation Loco M (XW)"
+    image_name: "ubiquiti-nanostation-loco-m-xw"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:e68:102:feec:daff:fe62:636e"
+      - "2001:678:ed0:102:feec:daff:fe62:636e"
+  - node_id: "802aa8b3ce4e"
+    hostname: "OpenWrt"
+    model: "Ubiquiti UniFi AP"
+    image_name: "ubiquiti-unifi-ap"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:e68:101:822a:a8ff:feb3:ce4e"
+      - "2001:678:ed0:101:822a:a8ff:feb3:ce4e"
+  - node_id: "8cdef9c375b5"
+    hostname: "FZAO"
+    model: "Xiaomi Mi Router 4A (100M Edition)"
+    image_name: "xiaomi-mi-router-4a-100m-edition"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:e68:100:8ede:f9ff:fec3:75b5"
+      - "2001:678:ed0:100:8ede:f9ff:fec3:75b5"
+  - node_id: "28d1270d9795"
+    hostname: "Ettringen_Salon_Holzmann"
+    model: "Xiaomi Mi Router 4A (100M Edition)"
+    image_name: "xiaomi-mi-router-4a-100m-edition"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:e68:108:2ad1:27ff:fe0d:9795"
+      - "2001:678:ed0:108:2ad1:27ff:fe0d:9795"
+  - node_id: "8cdef9dbd810"
+    hostname: "isenach"
+    model: "Xiaomi Mi Router 4C"
+    image_name: "xiaomi-mi-router-4c"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:ed0:103:8ede:f9ff:fedb:d810"
+      - "2001:678:e68:103:8ede:f9ff:fedb:d810"
+  - node_id: "8cdef9d39824"
+    hostname: "Buchendorf_Wolfi_1"
+    model: "Xiaomi Mi Router 4C"
+    image_name: "xiaomi-mi-router-4c"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:e68:10a:8ede:f9ff:fed3:9824"
+      - "2001:678:ed0:10a:8ede:f9ff:fed3:9824"
+  - node_id: "8cdef9dbe2a8"
+    hostname: "Ettringen_Feuerwehr_Traunried"
+    model: "Xiaomi Mi Router 4C"
+    image_name: "xiaomi-mi-router-4c"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:ed0:108:8ede:f9ff:fedb:e2a8"
+      - "2001:678:e68:108:8ede:f9ff:fedb:e2a8"
+  - node_id: "64644a25eb0e"
+    hostname: "btw-mietservice.de"
+    model: "Xiaomi Mi Router 4C"
+    image_name: "xiaomi-mi-router-4c"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:e68:107:6664:4aff:fe25:eb0e"
+      - "2001:678:ed0:107:6664:4aff:fe25:eb0e"
+  - node_id: "64644a25e352"
+    hostname: "Weißenburger"
+    model: "Xiaomi Mi Router 4C"
+    image_name: "xiaomi-mi-router-4c"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:ed0:100:6664:4aff:fe25:e352"
+      - "2001:678:e68:100:6664:4aff:fe25:e352"
+  - node_id: "8cdef9dda514"
+    hostname: "Ettringen_HMiller"
+    model: "Xiaomi Mi Router 4C"
+    image_name: "xiaomi-mi-router-4c"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:ed0:108:8ede:f9ff:fedd:a514"
+      - "2001:678:e68:108:8ede:f9ff:fedd:a514"
