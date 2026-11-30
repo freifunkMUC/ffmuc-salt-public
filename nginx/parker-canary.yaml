@@ -3806,3 +3806,30 @@ nodes:
     addresses:
       - "2001:678:e68:100:6ad7:9aff:fe1c:65e6"
       - "2001:678:ed0:100:6ad7:9aff:fe1c:65e6"
+  - node_id: "10feede5ebec"
+    hostname: "Winzerer Garage 24"
+    model: "TP-Link TL-WDR4300 v1"
+    image_name: "tp-link-tl-wdr4300-v1"
+    branch: testing
+    clients: 0
+    addresses:
+      - "2001:678:e68:101:12fe:edff:fee5:ebec"
+      - "2001:678:ed0:101:12fe:edff:fee5:ebec"
+  - node_id: "d46e0ed027f4"
+    hostname: "Winzerer Gemeinschaftsraum Büro"
+    model: "TP-Link TL-WR1043ND v4"
+    image_name: "tp-link-tl-wr1043nd-v4"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:e68:101:d66e:eff:fed0:27f4"
+      - "2001:678:ed0:101:d66e:eff:fed0:27f4"
+  - node_id: "a42bb0ada442"
+    hostname: "freifunk-winzerer135oben"
+    model: "TP-Link TL-WR1043ND v3"
+    image_name: "tp-link-tl-wr1043nd-v3"
+    branch: testing
+    clients: 2
+    addresses:
+      - "2001:678:ed0:106:a62b:b0ff:fead:a442"
+      - "2001:678:e68:106:a62b:b0ff:fead:a442"
