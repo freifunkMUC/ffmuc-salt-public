@@ -552,19 +552,18 @@ firewall:
     group: webfrontend
 {%- endif %}
 {%- if grains["id"] in ["docker04.in.ffmuc.net", "docker05.in.ffmuc.net", "docker06.in.ffmuc.net", "docker07.in.ffmuc.net"] %}
-  # VerneMQ (wgkex/vernemq): MQTT 1884 until the cutover, cluster 44053, epmd 4369, Erlang distribution 9100-9109
+  # VerneMQ (wgkex/vernemq): MQTT 1884 until the cutover; cluster 44053, epmd 4369 and Erlang distribution
+  # 9100-9109 only between the four docker hosts
   - port: 1884
     proto: tcp
     host: any
-  - port: 44053
+{%- for port in ["44053", "4369", "9100-9109"] %}
+{%- for ip in ["10.8.0.15", "10.8.0.16", "10.8.0.31", "10.8.0.34"] %}
+  - port: {{ port }}
     proto: tcp
-    host: any
-  - port: 4369
-    proto: tcp
-    host: any
-  - port: 9100-9109
-    proto: tcp
-    host: any
+    cidr: {{ ip }}/32
+{%- endfor %}
+{%- endfor %}
 {%- endif %}
 {%- if 'metrics.in.ffmuc.net' == grains["id"] %}
   # Allow stats access

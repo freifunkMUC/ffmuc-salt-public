@@ -101,20 +101,27 @@ services:
     profiles: [vernemq]
     network_mode: host
     restart: unless-stopped
+    stop_grace_period: 30s
     # Nebula address from nebula0 (start_vernemq takes cluster/ws from DOCKER_NET_INTERFACE); the node name must
-    # resolve to it. vm.args holds the cookie: render it from the template, start_vernemq edits it (a bind mount would be busy).
+    # resolve to it. vm.args is rendered from the template (start_vernemq edits it, a bind mount would be busy); the
+    # Erlang cookie goes to ~/.erlang.cookie (0400), not into vm.args: the node's command line stays clean. vmq-admin
+    # reads distributed_cookie from vernemq.conf and passes it as argument of its own short-lived process.
     entrypoint:
       - /bin/bash
       - -c
       - |-
         set -e
-        test -n "$$WGKEX_VERNEMQ_COOKIE"
+        export HOME=/vernemq
+        test -n "$$WGKEX_VERNEMQ_COOKIE" || { echo "WGKEX_VERNEMQ_COOKIE is empty" >&2; exit 1; }
         NEB=$$(ip -4 -o addr show dev nebula0 | awk '{sub("/.*", "", $$4); print $$4; exit}')
         test -n "$$NEB"
-        getent hosts "$$DOCKER_VERNEMQ_NODENAME" | grep -q "^$$NEB "
+        getent ahostsv4 "$$DOCKER_VERNEMQ_NODENAME" | grep -q "^$$NEB "
         export DOCKER_VERNEMQ_LISTENER__TCP__DEFAULT="$$NEB:1884"
         export ERL_EPMD_ADDRESS="$$NEB,127.0.0.1"
-        (umask 077 && sed -e "s|@COOKIE@|$$WGKEX_VERNEMQ_COOKIE|" -e "s|@NEBULA_TUPLE@|$$(echo "$$NEB" | tr . ,)|" /vernemq/etc/vm.args.tpl > /vernemq/etc/vm.args)
+        (umask 077 && sed -e "s|@NEBULA_TUPLE@|$$(echo "$$NEB" | tr . ,)|" /vernemq/etc/vm.args.tpl > /vernemq/etc/vm.args)
+        (umask 277 && printf %s "$$WGKEX_VERNEMQ_COOKIE" > /vernemq/.erlang.cookie.new) && mv -f /vernemq/.erlang.cookie.new /vernemq/.erlang.cookie
+        export DOCKER_VERNEMQ_DISTRIBUTED_COOKIE="$$WGKEX_VERNEMQ_COOKIE"
+        unset WGKEX_VERNEMQ_COOKIE
         exec start_vernemq
     environment:
       DOCKER_VERNEMQ_NODENAME: docker05.ov.ffmuc.net
@@ -132,9 +139,9 @@ services:
       DOCKER_VERNEMQ_PLUGINS__VMQ_DIVERSITY: "on"
       DOCKER_VERNEMQ_VMQ_DIVERSITY__WGKEX_ACL__FILE: /vernemq/etc/wgkex-acl.lua
       # users are rewritten at every start: rotation = redeploy
-      DOCKER_VERNEMQ_USER_WGKEX-BROKER: ${WGKEX_MQTT_BROKER_PASSWORD:-}
-      DOCKER_VERNEMQ_USER_WGKEX-WORKER: ${WGKEX_MQTT_WORKER_PASSWORD:-}
-      DOCKER_VERNEMQ_USER_PARKER: ${WGKEX_MQTT_PARKER_PASSWORD:-}
+      DOCKER_VERNEMQ_USER_WGKEX-BROKER: ${WGKEX_MQTT_BROKER_PASSWORD:?}
+      DOCKER_VERNEMQ_USER_WGKEX-WORKER: ${WGKEX_MQTT_WORKER_PASSWORD:?}
+      DOCKER_VERNEMQ_USER_PARKER: ${WGKEX_MQTT_PARKER_PASSWORD:?}
       WGKEX_VERNEMQ_COOKIE: ${WGKEX_VERNEMQ_COOKIE:-}
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8888/health"]
