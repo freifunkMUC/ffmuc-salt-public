@@ -67,6 +67,8 @@ COMMIT
 {%- if grains.id == 'gw04.in.ffmuc.net' %}
 -A INPUT -p tcp -m multiport --dports 80,443 -j ACCEPT
 {%- endif %}
+{#- log what the filter rejects (rate-limited) to spot missing services #}
+-A INPUT -m limit --limit 6/min --limit-burst 20 -j LOG --log-prefix "gw-input-reject: " --log-level 4
 -A INPUT -j REJECT --reject-with icmp-port-unreachable
 
 -A FORWARD -i br+ -o {{ uplink_iface }} -p tcp -m tcp --tcp-flags SYN,RST SYN -j TCPMSS --set-mss 1240
