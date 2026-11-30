@@ -8,7 +8,7 @@ services:
   clickhouse:
     image: clickhouse/clickhouse-server:26.8@sha256:0cf7c7f1d66943f0ca17062dd6e6a0f459eb58770e16d6957823837f3fe1bf66 # \d+\.[38]
   clickhouse-keeper:
-    image: clickhouse/clickhouse-keeper:26.8@sha256:65ef4cde01d195e4bd5b5f5819aca472f54bb06bdee02dc3451df5cae9172ce1 # \d+\.[38]
+    image: clickhouse/clickhouse-keeper:26.8@sha256:510ad6deb0b22510d49743b67ddf91bac3f16969ae050f5e28db0f2e76ea0384 # \d+\.[38]
   traefik:
     image: traefik:v3.8@sha256:00c9734983e74ae35a1fc18eaee9e9da13f3dde95c4e45b3b8c3b60e0dbd2d17 # v\d+\.\d+
   maxmind-geoipupdate:
