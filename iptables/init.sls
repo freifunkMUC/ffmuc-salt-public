@@ -90,7 +90,7 @@ netfilter_reload:
       - file: /etc/iptables/rules.v4
       - file: /etc/iptables/rules.v6
 
-{% if role == 'guardian' or jitsi_role %}
+{% if role in ('guardian', 'nextgen-gateway') or jitsi_role %}
 # The reload flushes the fail2ban chains; stop it before so actionstop does not log errors
 fail2ban_before_netfilter_reload:
   cmd.run:
