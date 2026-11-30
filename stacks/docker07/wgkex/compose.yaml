@@ -91,26 +91,37 @@ services:
     mem_limit: 1g
 
   # EMQX successor, not started by default (profile vernemq); plan: docs/plans/ffmuc-mqtt-vernemq.md.
-  # Listener 1884 until the cutover (EMQX holds 1883), then 1883 and EMQX removed.
+  # Host network: the cluster listener advertises its own address, so it must be the Nebula address of the host.
+  # Host ports: MQTT nebula0:1884 until the cutover (EMQX holds 1883), then 1883; cluster nebula0:44053, epmd and
+  # Erlang distribution (9100-9109) on nebula0, metrics/health 127.0.0.1:8888, ws 127.0.0.1:18080 (unused).
   vernemq:
     # freifunkMUC/vernemq-docker, built from source (Apache-2.0, no EULA image)
     image: ghcr.io/freifunkmuc/vernemq-docker:2.2.1@sha256:e2b8307822f5fd1f1adbddf1592b6bffe7c378d96702b2f371723c6346277a59
     container_name: mqtt_vernemq
     profiles: [vernemq]
+    network_mode: host
     restart: unless-stopped
-    # vm.args holds the cookie: render it from the template, start_vernemq edits it (a bind mount would be busy)
+    # Nebula address from nebula0 (start_vernemq takes cluster/ws from DOCKER_NET_INTERFACE); the node name must
+    # resolve to it. vm.args holds the cookie: render it from the template, start_vernemq edits it (a bind mount would be busy).
     entrypoint:
       - /bin/bash
       - -c
-      - >-
-        test -n "$$WGKEX_VERNEMQ_COOKIE" &&
-        (umask 077 && sed "s|@COOKIE@|$$WGKEX_VERNEMQ_COOKIE|" /vernemq/etc/vm.args.tpl > /vernemq/etc/vm.args) &&
+      - |-
+        set -e
+        test -n "$$WGKEX_VERNEMQ_COOKIE"
+        NEB=$$(ip -4 -o addr show dev nebula0 | awk '{sub("/.*", "", $$4); print $$4; exit}')
+        test -n "$$NEB"
+        getent hosts "$$DOCKER_VERNEMQ_NODENAME" | grep -q "^$$NEB "
+        export DOCKER_VERNEMQ_LISTENER__TCP__DEFAULT="$$NEB:1884"
+        export ERL_EPMD_ADDRESS="$$NEB,127.0.0.1"
+        (umask 077 && sed -e "s|@COOKIE@|$$WGKEX_VERNEMQ_COOKIE|" -e "s|@NEBULA_TUPLE@|$$(echo "$$NEB" | tr . ,)|" /vernemq/etc/vm.args.tpl > /vernemq/etc/vm.args)
         exec start_vernemq
     environment:
       DOCKER_VERNEMQ_NODENAME: docker07.ov.ffmuc.net
       DOCKER_VERNEMQ_DISCOVERY_NODE: docker04.ov.ffmuc.net
-      DOCKER_NET_INTERFACE: eth0
-      DOCKER_VERNEMQ_LISTENER__TCP__DEFAULT: 0.0.0.0:1884
+      DOCKER_NET_INTERFACE: nebula0
+      DOCKER_VERNEMQ_LISTENER__WS__DEFAULT: 127.0.0.1:18080
+      DOCKER_VERNEMQ_LISTENER__HTTP__METRICS: 127.0.0.1:8888
       DOCKER_VERNEMQ_ALLOW_ANONYMOUS: "off"
       DOCKER_VERNEMQ_ALLOW_REGISTER_DURING_NETSPLIT: "on"
       DOCKER_VERNEMQ_ALLOW_PUBLISH_DURING_NETSPLIT: "on"
@@ -131,11 +142,6 @@ services:
       timeout: 5s
       retries: 5
       start_period: 30s
-    ports:
-      - "1884:1884"
-      - "44053:44053"
-      - "4369:4369"
-      - "9100-9109:9100-9109"
     ulimits:
       nofile: 65536
     volumes:
