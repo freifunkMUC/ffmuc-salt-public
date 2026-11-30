@@ -16,6 +16,7 @@ services:
       - /tmp
     environment:
       TEMPLATE_NAME: cats
+      SEND_SAME_HTTP_CODE: "true"
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.error-pages.priority=10"
