@@ -49,6 +49,7 @@ COMMIT
 -A INPUT -i br+ -p tcp -m multiport --dports 53,80 -j ACCEPT -m comment --comment "DNS, node connectivity check"
 {#- VXLAN inside the WireGuard tunnels #}
 -A INPUT -i wg-+ -p udp -m udp --dport 8472 -j ACCEPT
+-A INPUT -i wg-+ -p tcp -m tcp --dport 80 -j ACCEPT -m comment --comment "node connectivity check over the tunnel (link-local)"
 {#- Public: WireGuard (wgkex), Nebula, BGP to the upstream only #}
 -A INPUT -p udp -m multiport --dports 40000:40200 -j ACCEPT
 -A INPUT -p udp -m udp --dport {{ nebula.listen.port }} -j ACCEPT
