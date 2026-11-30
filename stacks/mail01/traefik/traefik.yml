@@ -49,6 +49,7 @@ certificatesResolvers:
   cloudflare:
     acme:
       email: hilfe@ffmuc.bayern
+      keyType: EC256
       storage: acme.json
       dnsChallenge:
         provider: cloudflare
@@ -58,12 +59,14 @@ certificatesResolvers:
   http:
     acme:
       email: hilfe@ffmuc.bayern
+      keyType: EC256
       storage: acme.json
       httpChallenge:
         entryPoint: http
   ov:
     acme:
       email: hilfe@ffmuc.bayern
+      keyType: EC256
       storage: acme.json
       dnsChallenge:
         provider: exec

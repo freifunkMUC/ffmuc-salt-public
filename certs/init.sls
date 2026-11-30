@@ -332,6 +332,7 @@ ffmuc-wildcard-cert:
         --dns-gcore-credentials /var/lib/cache/salt/dns_gcore_credentials.ini
         --dns-gcore-propagation-seconds=80
         --preferred-challenges dns --expand
+        --key-type ecdsa --elliptic-curve secp256r1
         -d "ffmuc.net"
         -d "*.ffmuc.net"
         -d "*.ext.ffmuc.net"
