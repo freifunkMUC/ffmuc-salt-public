@@ -22,6 +22,10 @@ services:
     image: *zammad-image
     security_opt: ["no-new-privileges:true"]
     mem_limit: 512m
+    environment:
+      # tar of the live storage exits 1 ("file changed as we read it") and
+      # errexit skips pg_dump; rustic backs up /srv/docker/zammad-storage.
+      NO_FILE_BACKUP: "yes"
     volumes:
       - /srv/docker/zammad-backup:/var/tmp/zammad
       - /srv/docker/zammad-storage:/opt/zammad/storage
