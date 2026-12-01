@@ -12,15 +12,11 @@ setACL({'0.0.0.0/0', '::/0'})
       dnsdist:
         dns64:
           enabled: true
-          addresses: [<IPv6 anycast address per site>, ...]   # dedicated listen addresses (on dummy0 in NetBox, BIRD announces them)
-          name: dns64.ffmuc.net                               # DoT/DoQ server name (certificate SAN needed), default
+          name: dns64.ffmuc.net     # DoT/DoQ SNI and DoH Host, certificate SAN (certs/ddr_cert.jinja), default
+          addresses: [...]          # optional extra IPv6 listen addresses (on dummy0 in NetBox, BIRD announces them)
     The regular resolver addresses never select the pool. #}
-{%- set dns64 = salt['config.get']('netbox:config_context:dnsdist:dns64', {}) or {} %}
-{%- set dns64_enabled = dns64.get('enabled', False) is sameas true %}
-{%- set dns64_addresses = dns64.get('addresses', []) %}
-{%- set dns64_name = dns64.get('name', 'dns64.ffmuc.net') %}
-{%- set dns64_doh_path = '/dns64-query' %}
-{%- set doh_paths = '{"/dns-query", "' ~ dns64_doh_path ~ '"}' if dns64_enabled else '"/dns-query"' %}
+{%- from "certs/ddr_cert.jinja" import ddr_dns64_enabled as dns64_enabled, ddr_dns64_name as dns64_name with context %}
+{%- set dns64_addresses = (salt['config.get']('netbox:config_context:dnsdist:dns64', {}) or {}).get('addresses', []) %}
 
 -- Usage metrics with labels (prometheus only). Never use client addresses as labels.
 --   ddr-queries{proto, dst}            DDR discovery: _dns.resolver.arpa SVCB (RFC 9462)
@@ -122,18 +118,18 @@ addDOQLocal("[::]", {{ doq_cert_args }}, { reusePort=true })
 addDOQLocal("[::]", {{ doq_cert_args }}, { reusePort=true})
 
 -- listen for DoH on localhost for reverse proxy
-addDOHLocal("127.0.0.1:445", nil, nil, {{ doh_paths }}, { numberOfStoredSessions=0, reusePort=true, trustForwardedForHeader=true, keepIncomingHeaders=true })
-addDOHLocal("127.0.0.1:445", nil, nil, {{ doh_paths }}, { numberOfStoredSessions=0, reusePort=true, trustForwardedForHeader=true, keepIncomingHeaders=true })
-addDOHLocal("127.0.0.1:445", nil, nil, {{ doh_paths }}, { numberOfStoredSessions=0, reusePort=true, trustForwardedForHeader=true, keepIncomingHeaders=true })
-addDOHLocal("127.0.0.1:445", nil, nil, {{ doh_paths }}, { numberOfStoredSessions=0, reusePort=true, trustForwardedForHeader=true, keepIncomingHeaders=true })
-addDOHLocal("[::1]:445", nil, nil, {{ doh_paths }}, { numberOfStoredSessions=0, reusePort=true, trustForwardedForHeader=true, keepIncomingHeaders=true })
-addDOHLocal("[::1]:445", nil, nil, {{ doh_paths }}, { numberOfStoredSessions=0, reusePort=true, trustForwardedForHeader=true, keepIncomingHeaders=true })
-addDOHLocal("[::1]:445", nil, nil, {{ doh_paths }}, { numberOfStoredSessions=0, reusePort=true, trustForwardedForHeader=true, keepIncomingHeaders=true })
-addDOHLocal("[::1]:445", nil, nil, {{ doh_paths }}, { numberOfStoredSessions=0, reusePort=true, trustForwardedForHeader=true, keepIncomingHeaders=true })
+addDOHLocal("127.0.0.1:445", nil, nil, "/dns-query", { numberOfStoredSessions=0, reusePort=true, trustForwardedForHeader=true, keepIncomingHeaders=true })
+addDOHLocal("127.0.0.1:445", nil, nil, "/dns-query", { numberOfStoredSessions=0, reusePort=true, trustForwardedForHeader=true, keepIncomingHeaders=true })
+addDOHLocal("127.0.0.1:445", nil, nil, "/dns-query", { numberOfStoredSessions=0, reusePort=true, trustForwardedForHeader=true, keepIncomingHeaders=true })
+addDOHLocal("127.0.0.1:445", nil, nil, "/dns-query", { numberOfStoredSessions=0, reusePort=true, trustForwardedForHeader=true, keepIncomingHeaders=true })
+addDOHLocal("[::1]:445", nil, nil, "/dns-query", { numberOfStoredSessions=0, reusePort=true, trustForwardedForHeader=true, keepIncomingHeaders=true })
+addDOHLocal("[::1]:445", nil, nil, "/dns-query", { numberOfStoredSessions=0, reusePort=true, trustForwardedForHeader=true, keepIncomingHeaders=true })
+addDOHLocal("[::1]:445", nil, nil, "/dns-query", { numberOfStoredSessions=0, reusePort=true, trustForwardedForHeader=true, keepIncomingHeaders=true })
+addDOHLocal("[::1]:445", nil, nil, "/dns-query", { numberOfStoredSessions=0, reusePort=true, trustForwardedForHeader=true, keepIncomingHeaders=true })
 
 {%- set address = salt['pillar.get']('netbox:primary_ip4:address') | regex_replace('/\d+$','') %}
 -- listen for DoH on nebula for failover
-addDOHLocal("{{ address }}:445", nil, nil, {{ doh_paths }}, { numberOfStoredSessions=0, reusePort=true, trustForwardedForHeader=true, keepIncomingHeaders=true })
+addDOHLocal("{{ address }}:445", nil, nil, "/dns-query", { numberOfStoredSessions=0, reusePort=true, trustForwardedForHeader=true, keepIncomingHeaders=true })
 
 {#- DNSCrypt: identical resolver certificates on all webfrontends (anycast), from the pillar, see dnsdist/init.sls #}
 {%- set dnscrypt_certs = salt['pillar.get']('netbox:config_context:dnsdist:dnscrypt_certs', {}) %}
@@ -215,13 +211,21 @@ newServer({address="127.0.0.1:553", name="local-auth", pool="auth"}){# bind #}
 {%- endif %}{# authoritative #}
 
 {%- if dns64_enabled %}
--- DNS64 endpoint: dedicated listen addresses, SNI {{ dns64_name }} (DoT/DoQ) or DoH path {{ dns64_doh_path }}.
+-- DNS64 endpoint: SNI {{ dns64_name }} (DoT, DoQ), HTTP host {{ dns64_name }} (DoH, haproxy/nginx keep it) or optional own addresses.
 -- Before the auth redirects: this endpoint does not answer DDR (resolver.arpa) or the internal zones.
+local function isDNS64Name(dq)
+  local name = dq:getProtocol() == "DNS over HTTPS" and dq:getHTTPHost() or dq:getServerNameIndication()
+  return name ~= nil and name:gsub(":%d+$", ""):lower() == "{{ dns64_name }}"
+end
+{%- if dns64_addresses %}
 dns64Dst = newNMG()
 {%- for ip in dns64_addresses %}
 dns64Dst:addMask("{{ ip }}")
 {%- endfor %}
-addAction(OrRule({NetmaskGroupRule(dns64Dst, false), SNIRule("{{ dns64_name }}"), HTTPPathRule("{{ dns64_doh_path }}")}), PoolAction("dns64"), {name="Redirect-DNS64"})
+addAction(OrRule({NetmaskGroupRule(dns64Dst, false), LuaRule(isDNS64Name)}), PoolAction("dns64"), {name="Redirect-DNS64"})
+{%- else %}
+addAction(LuaRule(isDNS64Name), PoolAction("dns64"), {name="Redirect-DNS64"})
+{%- endif %}
 {%- endif %}
 
 -- only zones that bind hosts (dns-auth/init.sls); the rest of ffmuc.net and the externally hosted domains go to the recursors
