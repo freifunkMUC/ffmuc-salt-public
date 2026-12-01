@@ -46,6 +46,19 @@
   'anycast01.ffmuc.net',
   'anycast02.ffmuc.net',
 ] %}
+
+{#- Opt-in DNS64 endpoint (dnsdist/dnsdist.conf.j2, haproxy, nginx): its name joins the certificate only with the NetBox config context
+      dnsdist:
+        dns64:
+          enabled: true
+          name: dns64.ffmuc.net   # optional
+    Without it nothing changes. -#}
+{%- set ddr_dns64 = salt['config.get']('netbox:config_context:dnsdist:dns64', {}) or {} %}
+{%- set ddr_dns64_enabled = ddr_dns64.get('enabled', False) is sameas true %}
+{%- set ddr_dns64_name = ddr_dns64.get('name', 'dns64.ffmuc.net') %}
+{%- if ddr_dns64_enabled and ddr_dns64_name not in ddr_dns_names %}
+  {%- do ddr_dns_names.append(ddr_dns64_name) %}
+{%- endif %}
 {%- set ddr_cert_name = 'ffmuc-dns' %}
 {%- set ddr_cert_dir = '/etc/letsencrypt/live/' ~ ddr_cert_name %}
 
