@@ -136,11 +136,6 @@
       "allowedVersions": "<3"
     },
     {
-      "description": "EMQX 5.9 and later are BSL 1.1: free only as single nodes, and wgkex runs a four-node cluster (docker04-07). Stay on the last Apache-2.0 line until wgkex has another broker.",
-      "matchPackageNames": ["emqx/emqx", "ghcr.io/freifunkmuc/emqx-docker"],
-      "allowedVersions": "<5.9"
-    },
-    {
       "description": "MongoDB 8.0 is the LTS line and the newest UniFi Network supports (docker05); 8.1+ are rapid releases with a one-way featureCompatibilityVersion. Komodo (docker06) follows the same pin",
       "matchPackageNames": ["mongo"],
       "allowedVersions": "<8.1"

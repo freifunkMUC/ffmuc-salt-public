@@ -202,13 +202,6 @@ firewall:
   - port: 1883
     proto: tcp
     host: any
-  # Allow MQTT replicas
-  - port: 4370
-    proto: tcp
-    host: any
-  - port: 5369
-    proto: tcp
-    host: any
     # Allow pushing to graylog via filebeat
   - port: 5044
     proto: tcp
@@ -219,13 +212,6 @@ firewall:
     host: any
 {%- endif %}
 {%- if "docker04.in.ffmuc.net" == grains["id"] %}
-  # Allow MQTT replicas
-  - port: 4370
-    proto: tcp
-    host: any
-  - port: 5369
-    proto: tcp
-    host: any
   # Allow connections for draw
   - port: 5001
     proto: tcp
@@ -344,13 +330,6 @@ firewall:
     group: webfrontend
 {%- endif %}
 {%- if "docker05.in.ffmuc.net" == grains["id"] %}
-  # Allow MQTT replicas
-  - port: 4370
-    proto: tcp
-    host: any
-  - port: 5369
-    proto: tcp
-    host: any
   # Allow connections for mqtt backend of broker.ffmuc.net
   - port: 5000
     proto: tcp
@@ -511,13 +490,6 @@ firewall:
   - port: 1883
     proto: tcp
     host: any
-  # Allow MQTT replicas
-  - port: 4370
-    proto: tcp
-    host: any
-  - port: 5369
-    proto: tcp
-    host: any
   # Elastiflow Logstash
   - port: 2055
     proto: udp
@@ -552,11 +524,7 @@ firewall:
     group: webfrontend
 {%- endif %}
 {%- if grains["id"] in ["docker04.in.ffmuc.net", "docker05.in.ffmuc.net", "docker06.in.ffmuc.net", "docker07.in.ffmuc.net"] %}
-  # VerneMQ (wgkex/vernemq): MQTT 1884 until the cutover; cluster 44053, epmd 4369 and Erlang distribution
-  # 9100-9109 only between the four docker hosts
-  - port: 1884
-    proto: tcp
-    host: any
+  # VerneMQ (wgkex/vernemq): cluster 44053, epmd 4369 and Erlang distribution 9100-9109 only between the four docker hosts
 {%- for port in ["44053", "4369", "9100-9109"] %}
 {%- for ip in ["10.8.0.15", "10.8.0.16", "10.8.0.31", "10.8.0.34"] %}
   - port: {{ port }}
