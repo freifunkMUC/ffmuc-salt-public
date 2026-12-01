@@ -1,9 +1,11 @@
 {#- Weekly Trivy scan (weekday and hour per host from the minion ID, see the timer) of the images of running containers (role docker or NetBox tag docker).
     Opt in per host with the NetBox config context trivy: {enabled: true}; off by default.
+    java_db: false (default true) skips the 1.5 GB Java DB and archive scanning (jar/war/ear/par), for hosts without Java images.
     Summary in /var/lib/ffmuc-trivy/report.json, checked by the Icinga service ffmuc_trivy. #}
 {%- set role = salt['pillar.get']('netbox:role:name', '') or '' %}
 {%- set tags = salt['pillar.get']('netbox:tag_list', []) %}
 {%- set enabled = salt['config.get']('netbox:config_context:trivy:enabled', False) %}
+{%- set java_db = salt['config.get']('netbox:config_context:trivy:java_db', True) %}
 {%- set arch = {'amd64': '64bit', 'arm64': 'ARM64'}.get(grains.osarch) %}
 
 {%- if enabled and ('docker' in role or 'docker' in tags) and arch %}
@@ -55,6 +57,21 @@ trivy-jq:
     - mode: "0644"
     - require:
       - file: /var/lib/ffmuc-trivy
+
+# read by ffmuc-trivy-scan.sh: no Java DB download, Java archives skipped
+{%- if java_db %}
+/var/lib/ffmuc-trivy/no-java-db:
+  file.absent
+{%- else %}
+/var/lib/ffmuc-trivy/no-java-db:
+  file.managed:
+    - mode: "0644"
+    - require:
+      - file: /var/lib/ffmuc-trivy
+
+/var/cache/ffmuc-trivy/java-db:
+  file.absent
+{%- endif %}
 
 /etc/systemd/system/ffmuc-trivy-scan.service:
   file.managed:

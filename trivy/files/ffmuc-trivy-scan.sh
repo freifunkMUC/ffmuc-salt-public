@@ -4,7 +4,8 @@
 # Writes /var/lib/ffmuc-trivy/report.json (counts and fixable CRITICAL CVE IDs per image, last report only);
 # check_ffmuc_trivy reads it. "new" = number of (image, CVE) pairs of fixable CRITICALs that were not in the previous
 # report (0 without a usable previous report); image = Config.Image of a container using it (digest stripped).
-# Cache: vulnerability DB about 1 GB, Java DB about 700 MB. If docker or a DB download fails, the old report stays
+# Cache: vulnerability DB about 1 GB, Java DB about 1.5 GB (skipped where /var/lib/ffmuc-trivy/no-java-db exists:
+# no Java DB download, jar/war/ear/par files skipped (the jar analyzer needs the DB)). If docker or a DB download fails, the old report stays
 # and the script exits non-zero, so the report goes stale (WARNING after 9 days).
 set -uo pipefail
 D=/var/lib/ffmuc-trivy
@@ -15,12 +16,19 @@ mkdir -p "$TMPDIR"
 T=$(mktemp -d)
 trap 'rm -rf "$T"; rm -rf "${TMPDIR:?}"/*' EXIT
 docker info >/dev/null 2>&1 || { echo "docker not reachable" >&2; exit 1; }
-for o in --download-db-only --download-java-db-only; do
+opts=(--skip-java-db-update)
+dbs=(--download-db-only)
+if [ -e "$D/no-java-db" ]; then
+  opts+=(--skip-files '**/*.jar,**/*.war,**/*.ear,**/*.par')
+else
+  dbs+=(--download-java-db-only)
+fi
+for o in "${dbs[@]}"; do
   trivy image --quiet --no-progress --skip-version-check "$o" || { echo "trivy $o failed" >&2; exit 1; }
 done
 scan() {
   trivy image --quiet --no-progress --skip-version-check --scanners vuln --severity HIGH,CRITICAL \
-    --skip-db-update --skip-java-db-update --ignore-unfixed --ignore-policy "$D/ignore.rego" --format json --output "$T/r.json" "$1" 2>"$T/err" \
+    --skip-db-update "${opts[@]}" --ignore-unfixed --ignore-policy "$D/ignore.rego" --format json --output "$T/r.json" "$1" 2>"$T/err" \
     && jq -c --arg n "$2" '{image: $n,
       critical: ([.Results[]?.Vulnerabilities[]? | select(.Severity == "CRITICAL")] | length),
       cves: ([.Results[]?.Vulnerabilities[]? | select(.Severity == "CRITICAL") | .VulnerabilityID] | unique),
