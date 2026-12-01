@@ -48,18 +48,13 @@ pdns-recursor:
     - template: jinja
 
 {#-
-  Separate public DNS64 endpoint (pool "dns64" in dnsdist/dnsdist.conf.j2): a second recursor with its own
-  cache on port 1654, dns64_prefix 64:ff9b::/96, otherwise the settings of the main one. Opt in with the
-  NetBox config context dnsdist:dns64:enabled on every dnsdist node before dnsdist uses the pool.
-  The main recursor never synthesizes (except on the Parker gateways).
+  Separate public DNS64 endpoint (pool "dns64" in dnsdist/dnsdist.conf.j2): the packaged pdns-recursor@dns64 with its
+  own cache on port 1654, dns64_prefix 64:ff9b::/96 plus dns64.lua (no synthesis for non-global IPv4, RFC 6052).
+  Runs with dnsdist:dns64:prepare or :enabled (certs/ddr_cert.jinja); rec_control needs --config-name=dns64 --socket-dir=/run/pdns-recursor-dns64.
 #}
-{%- if 'dnsdist' in salt['pillar.get']('netbox:tag_list', []) and salt['config.get']('netbox:config_context:dnsdist:dns64:enabled', False) is sameas true %}
-/etc/systemd/system/pdns-recursor-dns64.service:
-  file.managed:
-    - source: salt://pdns-recursor/pdns-recursor-dns64.service
-    - require:
-      - pkg: pdns-recursor
-
+{%- from "certs/ddr_cert.jinja" import ddr_dns64_prepared with context %}
+{%- if 'dnsdist' in salt['pillar.get']('netbox:tag_list', []) %}
+{%- if ddr_dns64_prepared %}
 /etc/powerdns/recursor-dns64.yml:
   file.managed:
     - source: salt://pdns-recursor/recursor.conf
@@ -69,15 +64,39 @@ pdns-recursor:
     - require:
       - pkg: pdns-recursor
 
+/etc/powerdns/dns64.lua:
+  file.managed:
+    - source: salt://pdns-recursor/dns64.lua
+    - require:
+      - pkg: pdns-recursor
+
 pdns-recursor-dns64:
   service.running:
+    - name: pdns-recursor@dns64
     - enable: True
     - require:
-      - file: /etc/systemd/system/pdns-recursor-dns64.service
       - file: /etc/powerdns/recursor-dns64.yml
+      - file: /etc/powerdns/dns64.lua
     - watch:
-      - file: /etc/systemd/system/pdns-recursor-dns64.service
+      - pkg: pdns-recursor
       - file: /etc/powerdns/recursor-dns64.yml
+      - file: /etc/powerdns/dns64.lua
+{%- else %}
+pdns-recursor-dns64:
+  service.dead:
+    - name: pdns-recursor@dns64
+    - enable: False
+
+/etc/powerdns/recursor-dns64.yml:
+  file.absent:
+    - require:
+      - service: pdns-recursor-dns64
+
+/etc/powerdns/dns64.lua:
+  file.absent:
+    - require:
+      - service: pdns-recursor-dns64
+{%- endif %}
 {%- endif %}
 
 {% endif %}

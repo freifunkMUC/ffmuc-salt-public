@@ -53,7 +53,12 @@ class FakeSalt(dict):
     """Minimal salt[...] for the templates (config.get, mine.get, file.file_exists, pillar.get)."""
 
     def __init__(
-        self, ddr_cert=None, cert_exists=False, thumbprints=None, external=None
+        self,
+        ddr_cert=None,
+        cert_exists=False,
+        thumbprints=None,
+        external=None,
+        dns64=None,
     ):
         super().__init__()
         config = {
@@ -61,6 +66,7 @@ class FakeSalt(dict):
             "netbox:tag_list": [],
             "netbox:config_context:haproxy:cluster_secret": "secret",
             "netbox:config_context:ddr_cert": ddr_cert or {},
+            "netbox:config_context:dnsdist:dns64": dns64,
             "reverse_dns:zones": {},
             "netbox:primary_ip4:address": "10.0.0.1/24",
             "netbox:site:slug": "muc01",
@@ -116,6 +122,112 @@ ALL_ON = {
     "dot": True,
     "doq": True,
 }
+
+
+def dns_names(dns64):
+    """ddr_dns_names as rendered by certs/ddr_cert.jinja for a dnsdist:dns64 context."""
+    env = jinja2.Environment(
+        loader=jinja2.FileSystemLoader(REPO), extensions=["jinja2.ext.do"]
+    )
+    template = env.from_string(
+        '{% from "certs/ddr_cert.jinja" import ddr_dns_names, ddr_dns64_enabled'
+        " with context %}{{ ddr_dns64_enabled }} {{ ddr_dns_names | join(' ') }}"
+    )
+    out = template.render(
+        salt=FakeSalt(dns64=dns64), grains={"id": NODE, "num_cpus": 4}, pillar={}
+    )
+    enabled, names = out.split(" ", 1)
+    return enabled == "True", names.split()
+
+
+class Dns64NameTest(unittest.TestCase):
+    BASE = [
+        "doh.ffmuc.net", "dns.ffmuc.net", "dot.ffmuc.net", "doq.ffmuc.net",
+        "anycast.ffmuc.net", "anycast01.ffmuc.net", "anycast02.ffmuc.net",
+    ]  # fmt: skip
+
+    def test_off_by_default(self):
+        for context in (None, {}, {"enabled": False}, {"name": "dns64.ffmuc.net"}):
+            self.assertEqual(dns_names(context), (False, self.BASE))
+
+    def test_only_boolean_true_enables(self):
+        for value in ("true", "True", 1, "yes"):
+            self.assertEqual(dns_names({"enabled": value}), (False, self.BASE))
+
+    def test_enabled_default_name(self):
+        self.assertEqual(
+            dns_names({"enabled": True}), (True, self.BASE + ["dns64.ffmuc.net"])
+        )
+
+    def test_custom_name(self):
+        self.assertEqual(
+            dns_names({"enabled": True, "name": "nat64.ffmuc.net"}),
+            (True, self.BASE + ["nat64.ffmuc.net"]),
+        )
+
+    def test_duplicate_name_once(self):
+        _, names = dns_names({"enabled": True, "name": "doh.ffmuc.net"})
+        self.assertEqual(names, self.BASE)
+
+    def test_prepare_adds_name_only(self):
+        self.assertEqual(
+            dns_names({"prepare": True}), (False, self.BASE + ["dns64.ffmuc.net"])
+        )
+
+    def test_invalid_name_or_context_is_off(self):
+        for context in (
+            True,
+            ["enabled"],
+            {"enabled": True, "name": "dns64.example.org"},
+            {"enabled": True, "name": "ffmuc.net"},
+            {"enabled": True, "name": '"x.ffmuc.net'},
+            {"enabled": True, "name": "a..ffmuc.net"},
+            {"prepare": True, "name": 64},
+        ):
+            self.assertEqual(dns_names(context), (False, self.BASE), context)
+
+    def test_name_lowercased(self):
+        _, names = dns_names({"enabled": True, "name": "DNS64.ffmuc.net"})
+        self.assertEqual(names, self.BASE + ["dns64.ffmuc.net"])
+
+    def test_never_wildcard_or_apex(self):
+        _, names = dns_names({"enabled": True})
+        self.assertNotIn("ffmuc.net", names)
+        self.assertFalse([n for n in names if n.startswith("*")])
+
+
+class Dns64RenderTest(unittest.TestCase):
+    def test_haproxy_acl(self):
+        off = render("haproxy/haproxy.cfg", FakeSalt())
+        on = render("haproxy/haproxy.cfg", FakeSalt(dns64={"enabled": True}))
+        self.assertNotIn("dns64", off)
+        self.assertIn("acl is_doh hdr(host) -i dns64.ffmuc.net dns64.ffmuc.net:443", on)
+
+    def test_dnsdist_pool(self):
+        off = render("dnsdist/dnsdist.conf.j2", FakeSalt())
+        on = render("dnsdist/dnsdist.conf.j2", FakeSalt(dns64={"enabled": True}))
+        self.assertNotIn("dns64", off)
+        self.assertIn('name="Redirect-DNS64"', on)
+        self.assertIn('== "dns64.ffmuc.net"', on)
+        self.assertEqual(on.count('pool="dns64"'), 4)
+        self.assertIn('IncomingProtocolRule("DoT")', on)
+        prepared = render("dnsdist/dnsdist.conf.j2", FakeSalt(dns64={"prepare": True}))
+        self.assertNotIn("dns64", prepared)
+
+    def test_cert_state_has_san(self):
+        salt = FakeSalt({"responder": True, "issue": True}, dns64={"enabled": True})
+        salt["pillar.get"] = lambda key, default=None: {
+            "netbox:role:name": "webserver-external",
+            "netbox:config_context:gcore:api_token": "token",
+        }.get(key, default)
+        salt["ffmuc_acme.account_thumbprints"] = lambda: [TP_NODE]
+        salt["cmd.run"] = lambda cmd: ""
+        salt["network.ping"] = lambda *a, **k: False
+        sls = render("certs/init.sls", salt)
+        issue = sls.split("ffmuc-dns-cert:")[1]
+        self.assertEqual(issue.count('-d "dns64.ffmuc.net"'), 1)
+        # the "unless" check compares the SAN set too: a missing name re-issues
+        self.assertIn("dns64.ffmuc.net", issue.split("unless:")[1])
 
 
 class ThumbprintTest(unittest.TestCase):
