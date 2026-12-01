@@ -8,11 +8,11 @@
   `ghcr.io/freifunkmuc/wgkex`, same tag as the workers; Renovate bumps both in one PR). Their config is `stacks/docker0X/wgkex/wgkex.yaml` (in git, mounted read-only; no secrets, MQTT login via `WGKEX__MQTT__*` env).
   Requests reach them through haproxy (`broker_backend`), which overwrites `X-Forwarded-For`, so the brokers
   trust it from the webfrontends (`broker.trusted_proxies`).
-- **MQTT** (EMQX cluster `mqtt_cluster` in the same stacks, `broker.ov.ffmuc.net:1883`): the workers log in as
+- **MQTT** (VerneMQ cluster `mqtt_vernemq` in the same stacks, `broker.ov.ffmuc.net:1883`): the workers log in as
   pillar `wgkex:mqtt:username`/`password` (empty: anonymous), the brokers as `wgkex-broker` with the Periphery secret
   `WGKEX_MQTT_BROKER_PASSWORD` (`WGKEX__MQTT__*` env, needs wgkex with freifunkMUC/wgkex#324), the Parker gateways
   (`parker/wgkex`, pgw01-pgw04) also as `wgkex:mqtt` (the worker user). The master pillar file with
-  `wgkex:mqtt` must target the pgws too, not only `gw0[4-7]`. The user `parker` is only for the old pgw01 pilot. EMQX rejects anonymous clients; `emqx/acl.conf` next to
+  `wgkex:mqtt` must target the pgws too, not only `gw0[4-7]`. The user `parker` is only for the old pgw01 pilot. VerneMQ rejects anonymous clients; `vernemq/wgkex-acl.lua` next to
   each `compose.yaml` allows each user only its own topics, everything else is denied (see MQTT users below).
 - **Parker IPAM** is in the main NetBox `nb.ov.ffmuc.net` (the brokers write it, polld on the pgws reads it):
   - one /50 per site (`parker.sites.<pop>.netbox_filter.prefix` in the stack `wgkex.yaml`), status `container`,
@@ -46,14 +46,13 @@ salt 'gw0*' state.apply wgkex                     # or wait for the 18:00 highst
 
 Cancel a drain without rebooting with `rm /run/wgkex/drain`.
 
-## VerneMQ (EMQX successor, plan in the infra repo)
+## VerneMQ
 
 `vernemq` runs with `network_mode: host`: the cluster listener advertises its own address, so it is bound to the
-Nebula address of the host (`nebula0`, read at start; the node name must resolve to it). Host ports until the
-cutover: MQTT `nebula0:1884` (EMQX keeps 1883, 4370, 5369), cluster 44053, epmd 4369 and Erlang distribution
-9100-9109 on `nebula0` (epmd also on loopback), metrics and health `127.0.0.1:8888`, ws `127.0.0.1:18080` (unused).
-At the cutover the MQTT listener moves to 1883 and EMQX is removed; stop EMQX first, or the VerneMQ container
-retries until 1883 is free (`restart: unless-stopped`).
+Nebula address of the host (`nebula0`, read at start; the node name must resolve to it). Host ports: MQTT
+`nebula0:1883`, cluster 44053, epmd 4369 and Erlang distribution 9100-9109 on `nebula0` (epmd also on loopback),
+metrics and health `127.0.0.1:8888`, ws `127.0.0.1:18080` (unused). The broker container reaches it through the
+host's own FQDN (`mqtt.broker_url` in each `wgkex.yaml`, resolves to the Nebula address).
 
 The Erlang cookie (`WGKEX_VERNEMQ_COOKIE`, Periphery secret, required: the wrapper aborts on an empty value; kept as
 `:-` in compose so the stack still renders without the `vernemq` profile) is written to `~/.erlang.cookie` (0400) and
@@ -67,20 +66,14 @@ credentials to mosquitto through a 0600 options file (`-o`, temp dir, mounted re
 
 ## MQTT users
 
-EMQX creates the users `wgkex-broker`, `wgkex-worker` and `parker` from the Periphery secrets
-`WGKEX_MQTT_{BROKER,WORKER,PARKER}_PASSWORD` (hex only, `openssl rand -hex 24`; the gateways' pillar
-`wgkex:mqtt:password` is the worker password). It imports them only while its user table is empty, and the table
-lives in the anonymous volume `/opt/emqx/data` that survives restarts and redeploys. To change a password:
+VerneMQ takes the users `wgkex-broker`, `wgkex-worker` and `parker` from the Periphery secrets
+`WGKEX_MQTT_{BROKER,WORKER,PARKER}_PASSWORD` (`DOCKER_VERNEMQ_USER_*`, hex only, `openssl rand -hex 24`; the gateways'
+pillar `wgkex:mqtt:password` is the worker password) and rewrites `vmq_passwd` at every start. To change a password:
 
-1. Set the new value in the pillar, `state.apply komodo-periphery` on docker04–07 (and the gateways' highstate).
-2. Stop the four `mqtt_cluster` containers together (`docker compose down` of the stacks, without `-v` the old
-   volumes stay as orphans), then deploy the four stacks. The new containers start with empty volumes and import the
-   users. wgkex is down meanwhile, retained messages and sessions are gone; the workers republish their data within
-   five minutes. Clients still using the old password are locked out until they get the new one.
+1. Set the new value in the pillar, `state.apply komodo-periphery` on docker04-07 (and the gateways' highstate).
+2. Redeploy the four stacks (new password accepted, old one rejected after the container restart); clients still
+   using the old password are locked out until they get the new one.
 
-Every client needs its credentials before EMQX enforces them: the broker image must read `WGKEX__MQTT__*`
-(wgkex#324; v0.5.1 does not), the gateways and the pgws need the pillar from a highstate. Check on each
-node that no client is anonymous: `docker exec mqtt_cluster emqx ctl clients list | grep -c 'username=undefined'`.
-Denied publishes are dropped silently (`deny_action = ignore`, a disconnect would make clients reconnect in a loop);
-look for them with `docker exec mqtt_cluster emqx ctl broker metrics | grep authorization`.
-
+Every client needs its credentials: the broker image must read `WGKEX__MQTT__*` (wgkex#324), the gateways and the
+pgws need the pillar from a highstate. Denied publishes are not an error for the client; look for them in the
+container log (`docker logs mqtt_vernemq`).
