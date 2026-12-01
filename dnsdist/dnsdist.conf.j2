@@ -26,12 +26,23 @@ setACL({'0.0.0.0/0', '::/0'})
 -- dst: the anycast resolver address the client sent the query to, else "other".
 --      The names (doh/dot/doq.ffmuc.net) resolve to only one IPv4 and one IPv6 anycast address,
 --      so queries to the other two come from DDR clients or clients that use the IP address.
--- sni: "none" if the client sent no name (TLS SNI, for DoH the HTTP Host) or an IP address, else "set".
+-- sni: "none" if the client sent no name (TLS SNI, for DoH the HTTP host or Host header) or an IP address, else "set".
 {%- from "certs/ddr_cert.jinja" import ddr_anycast_ips with context %}
 local anycastAddresses = { {%- for ip in ddr_anycast_ips + (dns64_addresses if dns64_enabled else []) %}["{{ ip }}"]=true{{ ', ' if not loop.last }}{%- endfor %} }
 local function dstLabel(address)
   address = (address or ""):gsub("^::ffff:", "")
   return anycastAddresses[address] and address or "other"
+end
+-- TLS SNI, for DoH the HTTP host: :authority (h2/h3), else the Host header (haproxy forwards HTTP/1.1 clients without :authority)
+local function serverName(dq)
+  if dq:getProtocol() ~= "DNS over HTTPS" then
+    return dq:getServerNameIndication()
+  end
+  local name = dq:getHTTPHost()
+  if name == nil or name == "" then
+    name = dq:getHTTPHeaders()["host"]
+  end
+  return name
 end
 local function sniLabel(name)
   name = (name or ""):gsub(":%d+$", "")
@@ -50,14 +61,14 @@ addAction(AndRule({QNameRule("_dns.resolver.arpa"), QTypeRule(64)}), LuaAction(c
 declareMetric("encrypted-queries", "counter", "DoT, DoH and DoQ queries by protocol, destination address and presence of a server name", {withLabels=true})
 function countEncryptedQuery(dq)
   local proto = dq:getProtocol()
-  local dst, name
+  local dst
   if proto == "DNS over HTTPS" then
     -- haproxy terminates TLS and sets X-DNS-Dst (doh_backend_v4/v6)
-    dst, name = dq:getHTTPHeaders()["x-dns-dst"], dq:getHTTPHost()
+    dst = dq:getHTTPHeaders()["x-dns-dst"]
   else
-    dst, name = dq.localaddr:toString(), dq:getServerNameIndication()
+    dst = dq.localaddr:toString()
   end
-  incMetric("encrypted-queries", { labels = { proto = proto, dst = dstLabel(dst), sni = sniLabel(name) } })
+  incMetric("encrypted-queries", { labels = { proto = proto, dst = dstLabel(dst), sni = sniLabel(serverName(dq)) } })
   return DNSAction.None, ""
 end
 local encryptedRule = OrRule({IncomingProtocolRule("DoT"), IncomingProtocolRule("DoH"), IncomingProtocolRule("DoQ")})
@@ -215,17 +226,6 @@ newServer({address="127.0.0.1:553", name="local-auth", pool="auth"}){# bind #}
 {%- if dns64_enabled %}
 -- DNS64 endpoint: SNI {{ dns64_name }} (DoT, DoQ), HTTP host {{ dns64_name }} (DoH, haproxy/nginx keep it) or optional own addresses.
 -- Before the auth redirects: DDR and the internal zones are resolved by the DNS64 recursor (public view). RD=0 stays regular.
--- TLS SNI, for DoH the HTTP host: :authority (h2/h3), else the Host header (haproxy forwards HTTP/1.1 clients without :authority)
-local function serverName(dq)
-  if dq:getProtocol() ~= "DNS over HTTPS" then
-    return dq:getServerNameIndication()
-  end
-  local name = dq:getHTTPHost()
-  if name == nil or name == "" then
-    name = dq:getHTTPHeaders()["host"]
-  end
-  return name
-end
 local function isDNS64Name(dq)
   local name = serverName(dq)
   return name ~= nil and name:gsub(":%d+$", ""):gsub("%.$", ""):lower() == "{{ dns64_name }}"
