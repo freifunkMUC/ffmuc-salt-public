@@ -5,8 +5,6 @@
 # acme.json (certificates, also read by the mailserver) stays on the host. The dashboard is Nebula only (traefik-mail01.ov.ffmuc.net)
 # behind the Keycloak realm noc login, as on docker04-07.
 # Docker API only through the read-only socket-proxy, no socket mount in Traefik.
-# Deploy order: socket-proxy first (compose up -d socket-proxy), then recreate mailserver and
-# maintenance (their v3 rules also parse under v2), then traefik last (drops defaultRuleSyntax v2).
 services:
   traefik:
     # Traefik with nsupdate for the DNS-01 hook; source in stacks/build/traefik-nsupdate, built on deploy.
