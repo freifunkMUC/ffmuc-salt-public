@@ -65,6 +65,7 @@ base:
   'gw*':
     - nginx.gateway
     - dhcp-server
+    - iptables
     # fastd was replaced by wgkex; drop once all gateways are cleaned up
     - fastd.remove
     - knot-resolver.remove
