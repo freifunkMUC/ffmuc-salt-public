@@ -47,4 +47,56 @@ pdns-recursor:
     - source: salt://pdns-recursor/recursor.conf
     - template: jinja
 
+{#-
+  Separate public DNS64 endpoint (pool "dns64" in dnsdist/dnsdist.conf.j2): the packaged pdns-recursor@dns64 with its
+  own cache on port 1654, dns64_prefix 64:ff9b::/96 plus dns64.lua (no synthesis for non-global IPv4, RFC 6052).
+  Runs with dnsdist:dns64:prepare or :enabled (certs/ddr_cert.jinja); rec_control needs --config-name=dns64 --socket-dir=/run/pdns-recursor-dns64.
+#}
+{%- from "certs/ddr_cert.jinja" import ddr_dns64_prepared with context %}
+{%- if 'dnsdist' in salt['pillar.get']('netbox:tag_list', []) %}
+{%- if ddr_dns64_prepared %}
+/etc/powerdns/recursor-dns64.yml:
+  file.managed:
+    - source: salt://pdns-recursor/recursor.conf
+    - template: jinja
+    - context:
+        dns64_instance: True
+    - require:
+      - pkg: pdns-recursor
+
+/etc/powerdns/dns64.lua:
+  file.managed:
+    - source: salt://pdns-recursor/dns64.lua
+    - require:
+      - pkg: pdns-recursor
+
+pdns-recursor-dns64:
+  service.running:
+    - name: pdns-recursor@dns64
+    - enable: True
+    - require:
+      - file: /etc/powerdns/recursor-dns64.yml
+      - file: /etc/powerdns/dns64.lua
+    - watch:
+      - pkg: pdns-recursor
+      - file: /etc/powerdns/recursor-dns64.yml
+      - file: /etc/powerdns/dns64.lua
+{%- else %}
+pdns-recursor-dns64:
+  service.dead:
+    - name: pdns-recursor@dns64
+    - enable: False
+
+/etc/powerdns/recursor-dns64.yml:
+  file.absent:
+    - require:
+      - service: pdns-recursor-dns64
+
+/etc/powerdns/dns64.lua:
+  file.absent:
+    - require:
+      - service: pdns-recursor-dns64
+{%- endif %}
+{%- endif %}
+
 {% endif %}

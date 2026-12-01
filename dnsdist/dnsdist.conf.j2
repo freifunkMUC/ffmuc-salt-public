@@ -8,6 +8,18 @@ end
 
 setACL({'0.0.0.0/0', '::/0'})
 
+{#- Separate public DNS64 endpoint, off unless the NetBox config context says so (flags: certs/ddr_cert.jinja):
+      dnsdist:
+        dns64:
+          enabled: true
+          addresses: [...]          # optional extra IPv6 listen addresses (on dummy0 in NetBox, BIRD announces them), not for DoH
+    Any client may opt in by name (SNI/Host); plain DNS on the regular addresses never selects the pool. #}
+{%- from "certs/ddr_cert.jinja" import ddr_dns64 as dns64, ddr_dns64_enabled as dns64_enabled, ddr_dns64_name as dns64_name with context %}
+{%- set dns64_addresses = [] %}
+{%- for ip in dns64.get('addresses') or [] if ip is string and '"' not in ip %}
+  {%- do dns64_addresses.append(ip) %}
+{%- endfor %}
+
 -- Usage metrics with labels (prometheus only). Never use client addresses as labels.
 --   ddr-queries{proto, dst}            DDR discovery: _dns.resolver.arpa SVCB (RFC 9462)
 --   encrypted-queries{proto, dst, sni} DoT, DoH and DoQ queries
@@ -16,7 +28,7 @@ setACL({'0.0.0.0/0', '::/0'})
 --      so queries to the other two come from DDR clients or clients that use the IP address.
 -- sni: "none" if the client sent no name (TLS SNI, for DoH the HTTP Host) or an IP address, else "set".
 {%- from "certs/ddr_cert.jinja" import ddr_anycast_ips with context %}
-local anycastAddresses = { {%- for ip in ddr_anycast_ips %}["{{ ip }}"]=true{{ ', ' if not loop.last }}{%- endfor %} }
+local anycastAddresses = { {%- for ip in ddr_anycast_ips + (dns64_addresses if dns64_enabled else []) %}["{{ ip }}"]=true{{ ', ' if not loop.last }}{%- endfor %} }
 local function dstLabel(address)
   address = (address or ""):gsub("^::ffff:", "")
   return anycastAddresses[address] and address or "other"
@@ -176,6 +188,22 @@ newServer({address="10.80.248.40:1653", name="gw05", weight=500, retries=2, id="
 setWHashedPertubation(3962345)
 setServerPolicy(chashed)
 
+{%- if dns64_enabled %}
+
+-- DNS64 recursors (pdns-recursor/init.sls, port 1654), the pool is only selected by Redirect-DNS64 below
+{%- if 'muc01' in salt['pillar.get']('netbox:site:slug') %}
+newServer({address="10.80.248.73:1654", name="web05-dns64", pool="dns64", weight=500, retries=2, id="f25722ee-ad63-46ca-8e48-682542297fe8", sockets=8})
+newServer({address="10.80.248.74:1654", name="web06-dns64", pool="dns64", weight=500, retries=2, id="181f9685-888b-4336-9667-c6e175952a0e", sockets=8})
+newServer({address="10.80.248.68:1654", name="gw06-dns64", pool="dns64", weight=500, retries=2, id="35798307-9a38-4cea-8f73-21b0965cf494", sockets=8})
+newServer({address="10.80.248.69:1654", name="gw07-dns64", pool="dns64", weight=500, retries=2, id="d67f28bc-9711-48de-9a97-a6acbb7f9f81", sockets=8})
+{%- elif 'vie01' in salt['pillar.get']('netbox:site:slug') %}
+newServer({address="10.80.248.36:1654", name="web03-dns64", pool="dns64", weight=500, retries=2, id="eca894c7-8150-414b-bafb-005e5e8791d4", sockets=8})
+newServer({address="10.80.248.37:1654", name="web04-dns64", pool="dns64", weight=500, retries=2, id="327e2095-c93b-4340-8cdf-f70085a65957", sockets=8})
+newServer({address="10.80.248.39:1654", name="gw04-dns64", pool="dns64", weight=500, retries=2, id="fbc0cd59-20ed-415e-8e09-8ccda7ff84b5", sockets=8})
+newServer({address="10.80.248.40:1654", name="gw05-dns64", pool="dns64", weight=500, retries=2, id="9f4a1591-be69-4e7c-a5a3-eefcf9221c5b", sockets=8})
+{%- endif %}
+{%- endif %}{# dns64_enabled #}
+
 -- ask authorative servers for the zones they host directly
 {%- if 'authorative-dns' in salt['pillar.get']('netbox:tag_list', []) %}
 newServer({address="127.0.0.1:553", name="local-auth", pool="auth"}){# bind #}
@@ -183,6 +211,37 @@ newServer({address="127.0.0.1:553", name="local-auth", pool="auth"}){# bind #}
   newServer({address="185.150.99.255", name="anycast02", pool="auth"})
   newServer({address="5.1.66.255", name="anycast01", pool="auth"})
 {%- endif %}{# authoritative #}
+
+{%- if dns64_enabled %}
+-- DNS64 endpoint: SNI {{ dns64_name }} (DoT, DoQ), HTTP host {{ dns64_name }} (DoH, haproxy/nginx keep it) or optional own addresses.
+-- Before the auth redirects: DDR and the internal zones are resolved by the DNS64 recursor (public view). RD=0 stays regular.
+-- TLS SNI, for DoH the HTTP host: :authority (h2/h3), else the Host header (haproxy forwards HTTP/1.1 clients without :authority)
+local function serverName(dq)
+  if dq:getProtocol() ~= "DNS over HTTPS" then
+    return dq:getServerNameIndication()
+  end
+  local name = dq:getHTTPHost()
+  if name == nil or name == "" then
+    name = dq:getHTTPHeaders()["host"]
+  end
+  return name
+end
+local function isDNS64Name(dq)
+  local name = serverName(dq)
+  return name ~= nil and name:gsub(":%d+$", ""):gsub("%.$", ""):lower() == "{{ dns64_name }}"
+end
+-- the Lua rule only runs for encrypted queries (global Lua lock), never on the plain UDP hot path
+local dns64Name = AndRule({OrRule({IncomingProtocolRule("DoT"), IncomingProtocolRule("DoQ"), IncomingProtocolRule("DoH")}), LuaRule(isDNS64Name)})
+{%- if dns64_addresses %}
+local dns64Dst = newNMG()
+{%- for ip in dns64_addresses %}
+dns64Dst:addMask("{{ ip }}")
+{%- endfor %}
+addAction(AndRule({RDRule(), OrRule({NetmaskGroupRule(dns64Dst, false), dns64Name})}), PoolAction("dns64"), {name="Redirect-DNS64"})
+{%- else %}
+addAction(AndRule({RDRule(), dns64Name}), PoolAction("dns64"), {name="Redirect-DNS64"})
+{%- endif %}
+{%- endif %}
 
 -- only zones that bind hosts (dns-auth/init.sls); the rest of ffmuc.net and the externally hosted domains go to the recursors
 addAction({'in.ffmuc.net', 'ov.ffmuc.net', 'ext.ffmuc.net', 'in.meet.ffmuc.net'}, PoolAction("auth"), {name="Redirect-Auth"})
@@ -223,6 +282,10 @@ addAction({'bbs','chan','cyb','dns.opennic.glue','dyn','geek','gopher','indy','l
 pc = newPacketCache(4000000)
 getPool(""):setCache(pc)
 getPool("auth"):setCache(pc)
+{%- if dns64_enabled %}
+-- own cache: DNS64 answers must never be served for the regular addresses
+getPool("dns64"):setCache(newPacketCache(1000000))
+{%- endif %}
 
 {%- set dnsdist_webserver = salt["pillar.get"]("netbox:config_context:dnsdist:webserver", []) %}
 {%- if "bind" in dnsdist_webserver %}

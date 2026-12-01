@@ -46,6 +46,28 @@
   'anycast01.ffmuc.net',
   'anycast02.ffmuc.net',
 ] %}
+
+{#- Opt-in DNS64 endpoint (dnsdist/dnsdist.conf.j2, pdns-recursor/init.sls, haproxy, nginx), NetBox config context:
+      dnsdist:
+        dns64:
+          prepare: true           # step 1 on all dnsdist nodes: certificate name, DNS64 recursor; clients see nothing
+          enabled: true           # step 2: dnsdist/haproxy/nginx route the name to the DNS64 recursors (implies prepare)
+          name: dns64.ffmuc.net   # optional, must end in .ffmuc.net (DNS-01 in that zone); invalid = everything off
+    Without it nothing changes. -#}
+{%- set ddr_dns64 = salt['config.get']('netbox:config_context:dnsdist:dns64', {}) or {} %}
+{%- set ddr_dns64 = ddr_dns64 if ddr_dns64 is mapping else {} %}
+{%- set ddr_dns64_name = ddr_dns64.get('name', 'dns64.ffmuc.net') %}
+{%- set ddr_dns64_name = ddr_dns64_name | lower if ddr_dns64_name is string else '' %}
+{%- set ddr_dns64_bad = [] %}
+{%- for c in ddr_dns64_name if c not in 'abcdefghijklmnopqrstuvwxyz0123456789.-' %}
+  {%- do ddr_dns64_bad.append(c) %}
+{%- endfor %}
+{%- set ddr_dns64_valid = ddr_dns64_name.endswith('.ffmuc.net') and '..' not in ddr_dns64_name and not ddr_dns64_name.startswith('.') and not ddr_dns64_bad %}
+{%- set ddr_dns64_enabled = ddr_dns64_valid and ddr_dns64.get('enabled', False) is sameas true %}
+{%- set ddr_dns64_prepared = ddr_dns64_enabled or (ddr_dns64_valid and ddr_dns64.get('prepare', False) is sameas true) %}
+{%- if ddr_dns64_prepared and ddr_dns64_name not in ddr_dns_names %}
+  {%- do ddr_dns_names.append(ddr_dns64_name) %}
+{%- endif %}
 {%- set ddr_cert_name = 'ffmuc-dns' %}
 {%- set ddr_cert_dir = '/etc/letsencrypt/live/' ~ ddr_cert_name %}
 
