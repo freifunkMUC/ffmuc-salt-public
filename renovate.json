@@ -130,6 +130,18 @@
       "allowedVersions": "<3.8"
     },
     {
+      "description": "openwisp-monitoring talks InfluxDB 1.x only (2.x backend unreleased, openwisp-monitoring#868); the stack is configured for 1.x",
+      "matchFileNames": ["stacks/docker07/openwisp/**"],
+      "matchPackageNames": ["influxdb"],
+      "allowedVersions": "<2"
+    },
+    {
+      "description": "OpenWISP names no PostgreSQL beyond 15 (docker-openwisp ships 15); a major needs dump/restore, see the PG 19 plan",
+      "matchFileNames": ["stacks/docker07/openwisp/**"],
+      "matchPackageNames": ["postgis/postgis"],
+      "allowedVersions": "/^15-/"
+    },
+    {
       "description": "Mastodon does not officially support OpenSearch; stay on 2.x",
       "matchFileNames": ["stacks/docker06/mastodon/**"],
       "matchPackageNames": ["public.ecr.aws/opensearchproject/opensearch"],
