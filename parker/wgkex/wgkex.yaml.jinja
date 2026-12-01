@@ -47,7 +47,7 @@ metrics:
 # [worker] The external hostname of this worker
 externalName: {{ grains['id'] | regex_replace('in\.ffmuc\.net','ext.ffmuc.net') }}
 
-# MQTT connection. EMQX needs a login: same user as the classic workers.
+# MQTT connection. The broker needs a login: same user as the classic workers.
 {%- set mqtt_username = salt['pillar.get']('wgkex:mqtt:username', '') %}
 {%- set mqtt_password = salt['pillar.get']('wgkex:mqtt:password', '') %}
 mqtt:

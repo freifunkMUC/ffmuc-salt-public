@@ -1,4 +1,4 @@
--- wgkex MQTT ACL for VerneMQ (vmq_diversity). Same rules as the EMQX acl.conf:
+-- wgkex MQTT ACL for VerneMQ (vmq_diversity). Same rules as the former EMQX acl.conf:
 -- per-user rules, ${c} = the client's own client id, everything else is denied.
 -- vmq_passwd still authenticates; vmq_acl must be off.
 

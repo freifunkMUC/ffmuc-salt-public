@@ -63,7 +63,7 @@ workers:
     pop: vie01
 
 mqtt:
-  broker_url: mqtt_cluster
+  broker_url: docker06.ov.ffmuc.net
   username:
   password:
   tls: False

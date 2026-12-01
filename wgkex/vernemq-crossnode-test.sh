@@ -1,11 +1,11 @@
 #!/bin/bash
 # Cross-node publish test for the VerneMQ cluster (phase A, production nodes), one run per ordered node pair:
 # subscribe as wgkex-worker (client id gwtest) on node A, publish as wgkex-broker on node B, expect delivery.
-# Usage: WORKER_PW=... BROKER_PW=... [PORT=1884] [NET=host] ./vernemq-crossnode-test.sh <node> <node> [...]
+# Usage: WORKER_PW=... BROKER_PW=... [PORT=1883] [NET=host] ./vernemq-crossnode-test.sh <node> <node> [...]
 # <node> = the address the node listens on (its nebula0 IP). Needs docker. The credentials go to the clients through
 # 0600 mosquitto options files (-o) in a temp dir, mounted read-only and deleted on exit; never on a command line.
 set -u
-PORT=${PORT:-1884}
+PORT=${PORT:-1883}
 NET=${NET:-host}
 IMG=eclipse-mosquitto:2@sha256:fa12172a051310efe5bcb7a6a11b77bd5faacb82cbacd7742aa758bf024fd8e4
 topic=wireguard/ffmuc_test/gwtest
