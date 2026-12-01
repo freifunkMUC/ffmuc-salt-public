@@ -16,6 +16,7 @@ remove_duplicity_files:
         - /usr/local/sbin/backup.sh
         - /etc/systemd/system/ffmuc-backup.service
         - /etc/systemd/system/ffmuc-backup.timer
+        - /root/.cache/duplicity  # local index of the old duplicity archives, up to 3.5 GB
     - require:
       - service: ffmuc-backup-service-stop
       - pkg: duplicity
