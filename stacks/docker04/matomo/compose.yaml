@@ -17,7 +17,7 @@ x-matomo-files: &matomo-files
 services:
   db:
     image: mariadb:12.3.4-noble@sha256:7a6c5d2070f93bb2b233ca818e46dc5ae2f25dd655f794e5216e36dba2d114a3
-    command: --max-allowed-packet=64MB
+    command: [--max-allowed-packet=64MB, --character-set-collations=utf8mb4=utf8mb4_general_ci]
     restart: always
     # Data directory is already owned by uid 999; started as that user the entrypoint needs no capabilities.
     user: "999:999"
