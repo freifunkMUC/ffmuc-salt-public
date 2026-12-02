@@ -31,3 +31,35 @@ services:
       timeout: 5s
       retries: 3
       start_period: 30s
+
+  # deletes boards whose files were not written for 180 days; runs once a day
+  retention:
+    image: busybox:1.37.0@sha256:a7dbc319b1438115a207e11930dc4bb3e643dcb3ec0bdd694bb36cd8fad289ec
+    restart: unless-stopped
+    user: "1000:1000"
+    environment:
+      - RETENTION_DAYS=180
+    command:
+      - sh
+      - -c
+      - |
+        while true; do
+          cutoff=$$(( $$(date +%s) - RETENTION_DAYS * 86400 ))
+          ls /data | sed -nE 's/^(board-.*)[.](json|svg)$$/\1/p' | sort -u | {
+            d=0
+            while IFS= read -r b; do
+              n=$$(stat -c %Y -- "/data/$$b.json" "/data/$$b.svg" 2>/dev/null | sort -n | tail -1)
+              if [ -n "$$n" ] && [ "$$n" -lt "$$cutoff" ]; then rm -f -- "/data/$$b.json" "/data/$$b.svg"; d=$$((d+1)); fi
+            done
+            echo "retention: removed $$d boards older than $$RETENTION_DAYS days"
+          }
+          sleep 86400
+        done
+    volumes:
+      - /srv/docker/whitebophir/boards:/data:z
+    network_mode: none
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 32m
