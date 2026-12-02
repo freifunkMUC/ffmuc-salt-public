@@ -75,8 +75,14 @@ jitsi-meet-web-overlay:
     - require:
       - pkg: jitsi-meet-web-pkgs
 
+{%- if jitsi.dial_in.enabled %}
 /etc/jitsi/meet/numbers.json:
   file.managed:
     - source: salt://jitsi/meet/numbers.json
+{%- else %}
+# Dial-in off: no number is advertised (see jitsi.dial_in.enabled)
+/etc/jitsi/meet/numbers.json:
+  file.absent
+{%- endif %}
 
 {% endif %}
