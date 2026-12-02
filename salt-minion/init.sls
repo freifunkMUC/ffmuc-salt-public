@@ -2,7 +2,7 @@
     (stacks/docker05/salt-master) in one PR, group "Salt". Hosts without the package layout (Raspbian, guardians with an own
     unit until `guardian-trixie.sh pkgs`) are left alone. #}
 {#- renovate: datasource=docker depName=ghcr.io/cdalvaro/docker-salt-master #}
-{%- set salt_version = '3008.5' %}
+{%- set salt_version = '3008.6' %}
 {%- if grains.os != 'Raspbian' and not salt['file.file_exists']('/etc/systemd/system/salt-minion.service') %}
 /etc/apt/preferences.d/salt-pin-1001:
   file.managed:
