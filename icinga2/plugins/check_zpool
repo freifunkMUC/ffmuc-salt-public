@@ -1,5 +1,5 @@
 #!/bin/bash
-# ZFS pools: health and capacity. OK without zpool or pools.
+# ZFS pools: health, read/write/checksum errors, capacity. OK without zpool or pools.
 # Usage: check_zpool [warning %] [critical %]
 W=${1:-80}
 C=${2:-90}
@@ -13,6 +13,9 @@ while read -r name health cap; do
   cap=${cap%\%}
   s=0
   [ "$health" = "ONLINE" ] || s=2
+  # A pool can be ONLINE with errors: sum the READ/WRITE/CKSUM counters of all vdevs, plus data errors
+  errs=$(zpool status -p "$name" 2>/dev/null | awk '$2 ~ /^(ONLINE|DEGRADED|FAULTED|OFFLINE|UNAVAIL|REMOVED)$/ && NF >= 5 && $3 ~ /^[0-9]+$/ { n += $3 + $4 + $5 } /^errors:/ && !/No known data errors/ { n += 1 } END { print n + 0 }')
+  [ "$errs" -eq 0 ] || { s=2; msg+="$name $errs errors, "; }
   [ "$cap" -ge "$W" ] && s=$(( s > 1 ? s : 1 ))
   [ "$cap" -ge "$C" ] && s=2
   [ "$s" -gt "$state" ] && state=$s
