@@ -4,6 +4,7 @@ The test renders the Salt template and starts a local nginx on 127.0.0.1.
 It skips the nginx part if no nginx binary is installed.
 
 Run: python3 -m unittest discover -s nginx/tests
+Offline, without a local nginx: nginx/tests/run-offline.sh (pinned nginx image, --network none).
 """
 
 import http.client
@@ -22,7 +23,11 @@ import yaml
 HERE = os.path.dirname(os.path.abspath(__file__))
 TEMPLATE = os.path.join(os.path.dirname(HERE), "domains", "firmware.ffmuc.net.conf")
 CANARY_FILE = os.path.join(os.path.dirname(HERE), "parker-canary.yaml")
+ERX_CANARY_FILE = os.path.join(os.path.dirname(HERE), "erx-canary.yaml")
 CANARY_ADDRESS = "2001:db8:109::1"
+ERX_ADDRESS = "2001:db8:109::e1"
+# Set by run-offline.sh: run nginx and curl inside this container (started with --network none)
+DOCKER_IMAGE = os.environ.get("NGINX_TEST_IMAGE")
 NGINX = shutil.which("nginx") or (
     "/usr/sbin/nginx" if os.path.exists("/usr/sbin/nginx") else None
 )
@@ -32,8 +37,8 @@ BRANCHES = ["experimental", "testing", "stable"]
 CLASSIC = "gluon-v2025.1.x_v2023.1.x"
 
 
-def render(nodes=None):
-    """Render the template. nodes=None uses nginx/parker-canary.yaml."""
+def render(nodes=None, erx_nodes=None, mode=None, ka_directory=False):
+    """Render the template. nodes=None uses nginx/parker-canary.yaml, erx_nodes=None erx-canary.yaml."""
     with open(TEMPLATE) as f:
         text = f.read()
     if nodes is None:
@@ -41,7 +46,22 @@ def render(nodes=None):
             canary = yaml.safe_load(f)
     else:
         canary = {"nodes": nodes}
+    with open(ERX_CANARY_FILE) as f:
+        erx_canary = yaml.safe_load(f)
+    if erx_nodes is not None:
+        erx_canary["nodes"] = erx_nodes
+    if mode is not None:
+        erx_canary["mode"] = mode
+    if ka_directory is not False:  # None removes the key
+        if ka_directory is None:
+            erx_canary.pop("ka_directory", None)
+        else:
+            erx_canary["ka_directory"] = ka_directory
     # Salt provides import_yaml; plain jinja2 does not
+    text = text.replace(
+        '{%- import_yaml "nginx/erx-canary.yaml" as erx_canary %}',
+        "{%- set erx_canary = erx_canary_data %}",
+    )
     text = text.replace(
         '{%- import_yaml "nginx/parker-canary.yaml" as parker_canary %}',
         "{%- set parker_canary = canary %}",
@@ -51,6 +71,7 @@ def render(nodes=None):
         .from_string(text)
         .render(
             canary=canary,
+            erx_canary_data=erx_canary,
             domain="firmware.ffmuc.net",
             sslListen="SSL_LISTEN",
             sslListen6="SSL_LISTEN6",
@@ -78,20 +99,30 @@ class RenderTest(unittest.TestCase):
         self.assertIn("    2001:db8::1 1; # a\n    2001:db8::2 1; # a\n}", conf)
 
 
-@unittest.skipUnless(NGINX, "nginx not installed")
+@unittest.skipUnless(NGINX or DOCKER_IMAGE, "nginx not installed")
 class RedirectTest(unittest.TestCase):
     canary = None
+    erx_nodes = None
+    mode = None
+    ka_directory = False
+    files = []  # files below the web root that must exist (relative paths)
 
     @classmethod
     def setUpClass(cls):
         cls.tmp = tempfile.mkdtemp()
-        cls.port = free_port()
-        conf = render(cls.canary)
+        cls.port = 8080 if DOCKER_IMAGE else free_port()
+        conf = render(cls.canary, cls.erx_nodes, cls.mode, cls.ka_directory)
+        for name in cls.files:
+            path = os.path.join(cls.tmp, name)
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "w") as f:
+                f.write("x")
+        root = "/t" if DOCKER_IMAGE else cls.tmp
         conf = conf.replace("listen SSL_LISTEN6 ssl default_server;", "")
         conf = conf.replace("SSL_LISTEN ssl default_server", "127.0.0.1:%d" % cls.port)
         conf = re.sub(r"^\s*ssl_certificate.*$", "", conf, flags=re.M)
-        conf = conf.replace("/srv/www/firmware.ffmuc.net", cls.tmp)
-        conf = conf.replace("/var/log/nginx/", cls.tmp + "/")
+        conf = conf.replace("/srv/www/firmware.ffmuc.net", root)
+        conf = conf.replace("/var/log/nginx/", root + "/")
         with open(os.path.join(cls.tmp, "site.conf"), "w") as f:
             f.write(conf)
         with open(os.path.join(cls.tmp, "nginx.conf"), "w") as f:
@@ -102,17 +133,42 @@ class RedirectTest(unittest.TestCase):
                 "    set_real_ip_from 127.0.0.1;\n"
                 "    real_ip_header X-Forwarded-For;\n"
                 "    log_format json_normal '$remote_addr';\n"
-                "    include %(t)s/site.conf;\n}\n" % {"t": cls.tmp}
+                "    include %(t)s/site.conf;\n}\n" % {"t": root}
             )
-        cmd = [NGINX, "-p", cls.tmp, "-c", os.path.join(cls.tmp, "nginx.conf")]
-        subprocess.run(cmd + ["-t"], check=True)
-        subprocess.run(cmd + ["-g", "daemon on;"], check=True)
-        cls.stop = cmd + ["-s", "stop"]
-        time.sleep(0.3)
+        if DOCKER_IMAGE:
+            cls.container = subprocess.check_output(
+                [
+                    "docker",
+                    "run",
+                    "-d",
+                    "--rm",
+                    "--network",
+                    "none",
+                    "-v",
+                    cls.tmp + ":/t",
+                    "--entrypoint",
+                    "nginx",
+                    DOCKER_IMAGE,
+                    "-p",
+                    "/t",
+                    "-c",
+                    "/t/nginx.conf",
+                    "-g",
+                    "daemon off;",
+                ],
+                text=True,
+            ).strip()
+            cls.stop = ["docker", "stop", "-t", "1", cls.container]
+        else:
+            cmd = [NGINX, "-p", cls.tmp, "-c", os.path.join(cls.tmp, "nginx.conf")]
+            subprocess.run(cmd + ["-t"], check=True)
+            subprocess.run(cmd + ["-g", "daemon on;"], check=True)
+            cls.stop = cmd + ["-s", "stop"]
+        time.sleep(0.5)
 
     @classmethod
     def tearDownClass(cls):
-        subprocess.run(cls.stop, check=False)
+        subprocess.run(cls.stop, check=False, stdout=subprocess.DEVNULL)
         time.sleep(0.3)
         shutil.rmtree(cls.tmp, ignore_errors=True)
 
@@ -125,6 +181,29 @@ class RedirectTest(unittest.TestCase):
         }
         if version:
             headers["X-Firmware-Version"] = version
+        if DOCKER_IMAGE:
+            cmd = [
+                "docker",
+                "exec",
+                self.container,
+                "curl",
+                "-s",
+                "--path-as-is",
+                "-o",
+                "/dev/null",
+                "-D",
+                "-",
+            ]
+            for key, value in headers.items():
+                cmd += ["-H", "%s: %s" % (key, value)]
+            out = subprocess.check_output(
+                cmd + ["http://127.0.0.1:%d%s" % (self.port, path)], text=True
+            ).splitlines()
+            location = None
+            for line in out[1:]:
+                if line.lower().startswith("location:"):
+                    location = line.split(":", 1)[1].strip()
+            return int(out[0].split()[1]), location
         conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
         conn.request("GET", path, headers=headers)
         resp = conn.getresponse()
@@ -206,6 +285,7 @@ class RedirectCanaryTest(RedirectTest):
         )
 
 
+HARNESS = [RedirectTest]  # for other test modules, hidden from discovery
 del RedirectTest
 
 
