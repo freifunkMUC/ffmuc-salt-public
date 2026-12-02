@@ -67,7 +67,7 @@ services:
     image: quay.io/akvorado/ipinfo-geoipupdate:latest@sha256:c5142d58f822a622c3ef29da7eb2080945c93bf1d12bf41ed683a051859eef9a
     build: !reset null
   akvorado-orchestrator:
-    image: &akvorado quay.io/akvorado/akvorado:2026.10.1@sha256:6454527fcbe27a88f5031e6ad46b9b1514c285ef7548ae18ad95d69b114fc818
+    image: &akvorado quay.io/akvorado/akvorado:2026.12.0@sha256:fb25b67ad4945cf92744b9496ad592cd3dd7dd4f73ffb65ae544c3988b64a29e
     volumes: !override
       - ../config:/etc/akvorado:ro
       - /srv/docker/akvorado/snmp-credentials.yaml:/etc/akvorado/snmp-credentials.yaml:ro
