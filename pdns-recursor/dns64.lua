@@ -1,4 +1,4 @@
--- Salt managed (pdns-recursor/init.sls): DNS64 recursor instance only
+-- Salt managed (pdns-recursor/init.sls): DNS64 recursor instance and main instance on Parker gateways
 -- DNS64 policy for pdns-recursor (>= 5.x), use WITH recursor.dns64_prefix: 64:ff9b::/96.
 -- Built-in synthesis stays; postresolve drops synthesized (or real) AAAA in 64:ff9b::/96 whose
 -- embedded IPv4 is not global unicast (RFC 6052 3.1), PTR for the prefix is mapped via preresolve.
