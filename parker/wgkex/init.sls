@@ -78,6 +78,12 @@ python3-virtualenv:
   file.managed:
     - source: salt://parker/wgkex/wgkex.yaml.jinja
     - template: jinja
+    - user: root
+    - group: wgkex
+    - mode: "0640"
+    - show_changes: False
+    - require:
+      - group: group-wgkex
 
 wgkex-service-worker:
   service.running:

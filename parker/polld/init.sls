@@ -73,6 +73,12 @@ polld-python3-virtualenv:
   file.managed:
     - source: salt://parker/polld/polld.yaml.jinja
     - template: jinja
+    - user: root
+    - group: polld
+    - mode: "0640"
+    - show_changes: False
+    - require:
+      - group: group-polld
     - context:
         # Read token of the main NetBox (ipam.prefix view), NetBox context "parker".
         netbox_token: {{ salt['pillar.get']('netbox:config_context:parker:polld:netbox_token') }}
