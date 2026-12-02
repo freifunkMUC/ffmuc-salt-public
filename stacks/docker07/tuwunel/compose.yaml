@@ -17,18 +17,26 @@ services:
       TUWUNEL_MAX_REQUEST_SIZE: "52428800"
       TUWUNEL_ALLOW_REGISTRATION: "false"
       TUWUNEL_ALLOW_FEDERATION: "false"
-      TUWUNEL_TRUSTED_SERVERS: '["matrix.org", "tchncs.de"]'
+      TUWUNEL_FEDERATION__KEYS__TRUSTED_SERVERS: '["matrix.org"]'
       TUWUNEL_ALLOW_ENCRYPTION: "true"
       TUWUNEL_NEW_USER_DISPLAYNAME_SUFFIX: ""
       TUWUNEL_LOGIN_WITH_PASSWORD: "true"
       TUWUNEL_WELL_KNOWN__CLIENT: https://matrix.ffmuc.net
       TUWUNEL_WELL_KNOWN__SERVER: matrix.ffmuc.net:443
+      # HAProxy sets X-Forwarded-For (one value); per-client login rate limits, password logins need the header
+      TUWUNEL_HTTP__IP_SOURCE: rightmost_x_forwarded_for
+      # no presence or typing over federation (load, metadata); local presence stays
+      TUWUNEL_PRESENCE__ALLOW_INCOMING: "false"
+      TUWUNEL_PRESENCE__ALLOW_OUTGOING: "false"
+      TUWUNEL_TYPING__ALLOW_INCOMING: "false"
+      TUWUNEL_TYPING__ALLOW_OUTGOING: "false"
+      TUWUNEL_MEDIA__UPLOAD_MIN_FREE_SPACE: "10 GiB"
       TUWUNEL_IDENTITY_PROVIDER__0__BRAND: keycloak
       TUWUNEL_IDENTITY_PROVIDER__0__NAME: FFMUC
       TUWUNEL_IDENTITY_PROVIDER__0__CLIENT_ID: matrix
       TUWUNEL_IDENTITY_PROVIDER__0__CLIENT_SECRET: ${OIDC_CLIENT_SECRET:?}
       TUWUNEL_IDENTITY_PROVIDER__0__ISSUER_URL: https://keycloak.ffmuc.net/realms/chat
-      TUWUNEL_IDENTITY_PROVIDER__0__CALLBACK_URL: https://matrix.ffmuc.net/_matrix/client/unstable/login/sso/callback/matrix
+      TUWUNEL_IDENTITY_PROVIDER__0__CALLBACK_URL: https://matrix.ffmuc.net/_tuwunel/sso/callback/matrix
       TUWUNEL_IDENTITY_PROVIDER__0__TRUSTED: "true"
       TUWUNEL_IDENTITY_PROVIDER__0__USERID_CLAIMS: '["preferred_username"]'
       # POC: no import yet, the account is created at the first SSO login (realm ffmuc holds only the testers).
