@@ -44,8 +44,9 @@ def _generic(generic):
 
     ``generic`` maps a prefix to a domain, or to ``{'domain', 'zone'}`` when the
     domain is a label below the forward zone. IPv6 prefixes are skipped: SLAAC
-    /64s cannot be enumerated.
+    /64s cannot be enumerated. Overlapping prefixes: the first (sorted) wins.
     """
+    seen = set()
     for prefix, conf in sorted((generic or {}).items()):
         network = ipaddress.ip_network(prefix)
         if network.version != 4:
@@ -57,6 +58,9 @@ def _generic(generic):
         if domain != zone and not domain.endswith("." + zone):
             raise ValueError("generic domain %s is not inside zone %s" % (domain, zone))
         for address in network.hosts():
+            if address in seen:
+                continue
+            seen.add(address)
             yield address, "ip-%s.%s." % (str(address).replace(".", "-"), domain), zone
 
 
@@ -100,14 +104,18 @@ def ptr_records(candidates, zones, custom=None, generic=None):
     )
 
 
-def generic_forward(candidates, generic, custom=None):
+def generic_forward(candidates, generic, custom=None, zones=None):
     """
     A records matching the generic PTRs, so forward and reverse agree.
 
     Returns ``{'address', 'name', 'zone', 'present'}`` per host address of the
-    generic prefixes; ``present`` is False where a candidate or custom PTR wins,
-    so a generic A record left from before is removed.
+    generic prefixes inside ``zones`` (no A without PTR); ``present`` is False
+    where a candidate or custom PTR wins, so a generic A record left from before
+    is removed.
     """
+    networks = [
+        (ipaddress.ip_network(prefix), zone) for prefix, zone in (zones or {}).items()
+    ]
     selected = _selected(candidates, custom)
     return [
         {
@@ -117,4 +125,5 @@ def generic_forward(candidates, generic, custom=None):
             "present": address not in selected,
         }
         for address, name, zone in _generic(generic)
+        if _zone_for(address, networks)
     ]

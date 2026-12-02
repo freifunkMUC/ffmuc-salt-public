@@ -83,7 +83,7 @@ class GenericForward(unittest.TestCase):
     def test_present_and_absent(self):
         records = by_address(
             rdns.generic_forward(
-                CANDIDATES, {"192.0.2.192/29": GENERIC["192.0.2.192/30"]}, CUSTOM
+                CANDIDATES, {"192.0.2.192/29": GENERIC["192.0.2.192/30"]}, CUSTOM, ZONES
             )
         )
         self.assertEqual(sorted(records), ["192.0.2.%d" % i for i in range(193, 199)])
@@ -94,6 +94,18 @@ class GenericForward(unittest.TestCase):
             records["192.0.2.195"]["name"], "ip-192-0-2-195.member.ext.example.net."
         )
         self.assertEqual(records["192.0.2.195"]["zone"], "ext.example.net")
+
+    def test_outside_reverse_zones_skipped(self):
+        self.assertEqual(
+            rdns.generic_forward([], {"198.51.100.0/30": "x.example.net"}, {}, ZONES),
+            [],
+        )
+
+    def test_overlapping_prefixes_once(self):
+        generic = {"192.0.2.0/29": "a.example.net", "192.0.2.0/30": "b.example.net"}
+        records = rdns.generic_forward([], generic, {}, ZONES)
+        self.assertEqual(len(records), len({r["address"] for r in records}))
+        self.assertEqual(len(records), 6)
 
     def test_empty(self):
         self.assertEqual(rdns.generic_forward(CANDIDATES, {}, CUSTOM), [])

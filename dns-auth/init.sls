@@ -556,7 +556,7 @@ record-PTR-public-{{ record['address'] }}:
       - cmd: rndc-reload
 {%- endfor %}{# for record in ptr_records #}
 
-{%- for record in salt['ffmuc_rdns.generic_forward'](ptr_candidates, generic_ptrs, custom_ptrs) %}
+{%- for record in salt['ffmuc_rdns.generic_forward'](ptr_candidates, generic_ptrs, custom_ptrs, reverse_zones) %}
 record-A-generic-{{ record['address'] }}:
   {%- if record['present'] %}
   ddns.present:
