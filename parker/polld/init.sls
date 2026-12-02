@@ -40,7 +40,7 @@ polld-python3-virtualenv:
 /srv/polld/polld-git:
   git.latest:
     - name: https://github.com/freifunkMUC/polld.git
-    - rev: main
+    - rev: 6d83c099da5d91a078267cac3781936887e571bb  {# freifunkMUC/polld main, bump together with the review of the change #}
     - target: /srv/polld/polld-git
     - user: polld
     - force_reset: True
