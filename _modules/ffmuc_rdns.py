@@ -17,21 +17,9 @@ def _zone_for(address, networks):
     return max(matches, key=lambda match: match[0].prefixlen)[1]
 
 
-def ptr_records(candidates, zones, custom=None):
-    """
-    Build PTR records for addresses inside the configured reverse zones.
-
-    ``candidates`` is a list of ``{'address', 'target', 'priority'}`` dicts,
-    usually derived from A/AAAA records; for duplicate addresses the lowest
-    priority wins. ``zones`` maps prefixes to reverse zone names. ``custom``
-    maps a PTR target to one or more addresses and overrides candidates.
-    """
-    networks = [
-        (ipaddress.ip_network(prefix), zone.rstrip("."))
-        for prefix, zone in (zones or {}).items()
-    ]
+def _selected(candidates, custom):
+    """address -> PTR target from A/AAAA candidates (lowest priority wins) and custom PTRs (win)."""
     selected = {}
-
     for candidate in sorted(
         candidates or [],
         key=lambda c: (c.get("priority", 100), _fqdn(c["target"])),
@@ -47,6 +35,49 @@ def ptr_records(candidates, zones, custom=None):
             addresses = [addresses]
         for address in addresses:
             selected[ipaddress.ip_address(str(address))] = _fqdn(target)
+    return selected
+
+
+def _generic(generic):
+    """
+    Yield ``(address, name, zone)`` for every IPv4 host address of the generic prefixes.
+
+    ``generic`` maps a prefix to a domain, or to ``{'domain', 'zone'}`` when the
+    domain is a label below the forward zone. IPv6 prefixes are skipped: SLAAC
+    /64s cannot be enumerated.
+    """
+    for prefix, conf in sorted((generic or {}).items()):
+        network = ipaddress.ip_network(prefix)
+        if network.version != 4:
+            continue
+        if isinstance(conf, str):
+            conf = {"domain": conf}
+        domain = str(conf["domain"]).strip().rstrip(".")
+        zone = str(conf.get("zone", domain)).strip().rstrip(".")
+        if domain != zone and not domain.endswith("." + zone):
+            raise ValueError("generic domain %s is not inside zone %s" % (domain, zone))
+        for address in network.hosts():
+            yield address, "ip-%s.%s." % (str(address).replace(".", "-"), domain), zone
+
+
+def ptr_records(candidates, zones, custom=None, generic=None):
+    """
+    Build PTR records for addresses inside the configured reverse zones.
+
+    ``candidates`` is a list of ``{'address', 'target', 'priority'}`` dicts,
+    usually derived from A/AAAA records; for duplicate addresses the lowest
+    priority wins. ``zones`` maps prefixes to reverse zone names. ``custom``
+    maps a PTR target to one or more addresses and overrides candidates.
+    ``generic`` (see ``_generic``) names every remaining address of a prefix
+    ``ip-a-b-c-d.<domain>``.
+    """
+    networks = [
+        (ipaddress.ip_network(prefix), zone.rstrip("."))
+        for prefix, zone in (zones or {}).items()
+    ]
+    selected = _selected(candidates, custom)
+    for address, name, _zone in _generic(generic):
+        selected.setdefault(address, name)
 
     records = []
     for address, target in selected.items():
@@ -67,3 +98,23 @@ def ptr_records(candidates, zones, custom=None):
             ipaddress.ip_address(r["address"]),
         ),
     )
+
+
+def generic_forward(candidates, generic, custom=None):
+    """
+    A records matching the generic PTRs, so forward and reverse agree.
+
+    Returns ``{'address', 'name', 'zone', 'present'}`` per host address of the
+    generic prefixes; ``present`` is False where a candidate or custom PTR wins,
+    so a generic A record left from before is removed.
+    """
+    selected = _selected(candidates, custom)
+    return [
+        {
+            "address": str(address),
+            "name": name,
+            "zone": zone,
+            "present": address not in selected,
+        }
+        for address, name, zone in _generic(generic)
+    ]

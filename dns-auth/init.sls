@@ -526,11 +526,15 @@ record-{{ loop.index }}-{{ record.get('type') }}-{{ record.get('name') }}.{{ rec
       - file: dns-key
 {%- endfor %}{# for record in custom_records #}
 
-# PTR records for public prefixes, generated from the A/AAAA records above plus reverse_dns:ptr_records
+# PTR records for public prefixes, generated from the A/AAAA records above plus reverse_dns:ptr_records;
+# reverse_dns:generic names the rest of a prefix ip-a-b-c-d.<domain> (member VMs) with a matching A record
+{%- set custom_ptrs = salt['config.get']('reverse_dns:ptr_records', {}) %}
+{%- set generic_ptrs = salt['config.get']('reverse_dns:generic', {}) %}
 {%- set ptr_records = salt['ffmuc_rdns.ptr_records'](
   ptr_candidates,
   reverse_zones,
-  salt['config.get']('reverse_dns:ptr_records', {})
+  custom_ptrs,
+  generic_ptrs
 ) %}
 {%- for record in ptr_records %}
 record-PTR-public-{{ record['address'] }}:
@@ -551,6 +555,28 @@ record-PTR-public-{{ record['address'] }}:
       - file: /etc/bind/zones/db.{{ record['zone'] }}
       - cmd: rndc-reload
 {%- endfor %}{# for record in ptr_records #}
+
+{%- for record in salt['ffmuc_rdns.generic_forward'](ptr_candidates, generic_ptrs, custom_ptrs) %}
+record-A-generic-{{ record['address'] }}:
+  {%- if record['present'] %}
+  ddns.present:
+    - ttl: 3600
+    - data: {{ record['address'] }}
+    - replace_on_change: True
+  {%- else %}
+  ddns.absent:
+  {%- endif %}
+    - name: {{ record['name'] }}
+    - zone: {{ record['zone'] }}
+    - rdtype: A
+    - nameserver: 127.0.0.1
+    - port: {{ listening_port }}
+    - keyfile: /etc/bind/salt-master.key
+    - keyalgorithm: hmac-sha512
+    - require:
+      - pip: dnspython
+      - file: dns-key
+{%- endfor %}{# for record in generic_forward #}
 
 
 {%- endif %}{# if 'authorative-dns' in salt['pillar.get']('netbox:tag_list', []) #}
