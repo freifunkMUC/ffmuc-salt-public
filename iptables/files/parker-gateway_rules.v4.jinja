@@ -1,3 +1,5 @@
+{%- from 'iptables/files/input_common.jinja' import base, ssh, snmp, extra, reject with context %}
+{%- from 'nebula/map.jinja' import nebula with context %}
 {%- from 'iptables/nebula_map.jinja' import nebula_node_data_list with context %}
 # Managed with Salt
 
@@ -19,6 +21,37 @@ COMMIT
 {#- Block tunnel in tunnel to this gateway #}
 {%- set wireguard_port = salt['pillar.get']('netbox:config_context:wireguard:port') %}
 -A INPUT -i jool -d {{ nat_ip }} -p udp -m udp --dport {{ wireguard_port }} -j REJECT --reject-with icmp-port-unreachable -m comment --comment "Block tunnel in tunnel"
+
+{#- INPUT: accept what the gateway serves, reject the rest (policy stays ACCEPT so a failed load does not lock us out) #}
+{%- set uplink = salt['pillar.get']('netbox:config_context:network:uplink_vlan') %}
+{{ base(false) }}
+{#- NAT64 side: nothing here is for the gateway itself. ICMP is accepted above. #}
+-A INPUT -i jool -j DROP
+{#- Management: overlay and internal VLANs, the iBGP/BFD VLAN (interface with the primary IPv4, as in parker/bird2) #}
+{%- set mgmt_ifaces = [nebula.interface] + salt['pillar.get']('netbox:config_context:network:gateway', []) %}
+{%- set primary_ip4 = salt['pillar.get']('netbox:primary_ip4:address', '') %}
+{%- for iface, details in salt['pillar.get']('netbox:interfaces', {}).items() | sort if primary_ip4 and primary_ip4 in details['ipaddresses'] | map(attribute='address') | list %}
+{%- do mgmt_ifaces.append(iface) %}
+{%- endfor %}
+{%- for iface in mgmt_ifaces | unique if iface != uplink['interface'] %}
+-A INPUT -i {{ iface }} -j ACCEPT
+{%- endfor %}
+{#- Public (not from inside the tunnels): WireGuard (wgkex) and Nebula; BGP to the upstream only #}
+-A INPUT ! -i wg-nodes -p udp -m udp --dport {{ wireguard_port }} -j ACCEPT
+{%- if nebula.listen.port %}
+-A INPUT ! -i wg-nodes -p udp -m udp --dport {{ nebula.listen.port }} -j ACCEPT
+{%- endif %}
+{%- if uplink.get('neighbor_v4') %}
+-A INPUT -i {{ uplink['interface'] }} -p tcp -m tcp --dport 179 -s {{ uplink['neighbor_v4'] }} -j ACCEPT
+{%- endif %}
+{#- SNMP pollers from NetBox, extra ports from the NetBox context; SSH from anywhere, rate-limited per source.
+    HTTP 80 (map data) is for the webfrontends over Nebula only (covered above). #}
+{{ snmp(false) }}
+{{ extra(false) }}
+{{ ssh([], false) }}
+{#- log what the filter rejects (rate-limited) to spot missing services #}
+-A INPUT -m limit --limit 6/min --limit-burst 20 -j LOG --log-prefix "pgw-input-reject: " --log-level 4
+{{ reject(false) }}
 
 {#- Keep translated TCP packets at 1280 B IPv6, the minimum IPv6 MTU: MSS = 1280 - 40 B (IPv6 header) - 8 B (Fragment header) - 20 B (TCP header).
     Jool fragments only above lowest-ipv6-mtu (parker/plat), because the node CLAT drops IPv6 fragments. #}
