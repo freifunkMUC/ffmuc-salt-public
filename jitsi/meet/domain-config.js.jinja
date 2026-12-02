@@ -597,8 +597,15 @@ var config = {
 
     // Message to show the users. Example: 'The service will be down for
     // maintenance at 01:00 AM GMT,
-    // noticeMessage: 'The service will be down for maintenance starting at 23:30 CEST / Ab 23:30 wird der Dienst fuer eine Wartung heruntergefahren / El servicio estará fuera de servicio por mantenimiento a las 23:30 CEST.',
-    // noticeMessage: '',
+{%- set notice = salt['pillar.get']('jitsi:meet:notice', {}) %}
+{%- if notice.get('text') %}
+    // pillar jitsi:meet:notice {text, until (ISO 8601)}; the browser hides it after `until`
+    {%- if notice.get('until') %}
+    noticeMessage: Date.now() < Date.parse({{ notice.until | string | tojson }}) ? {{ notice.text | string | tojson }} : '',
+    {%- else %}
+    noticeMessage: {{ notice.text | string | tojson }},
+    {%- endif %}
+{%- endif %}
 
     // Enables calendar integration, depends on googleApiApplicationClientID
     // and microsoftApiApplicationClientID
