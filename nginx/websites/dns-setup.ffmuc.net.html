@@ -305,12 +305,16 @@
         .protocol-badge.doh { background: #dcfce7; color: #15803d; }
         .protocol-badge.doq { background: #fef3c7; color: #a16207; }
         .protocol-badge.dns { background: #f3e8ff; color: #7c3aed; }
+        .protocol-badge.dnscrypt { background: #fee2e2; color: #b91c1c; }
+        .protocol-badge.dns64 { background: #cffafe; color: #0e7490; }
 
         @media (prefers-color-scheme: dark) {
             .protocol-badge.dot { background: #1e3a5f; color: #93c5fd; }
             .protocol-badge.doh { background: #14532d; color: #86efac; }
             .protocol-badge.doq { background: #451a03; color: #fcd34d; }
             .protocol-badge.dns { background: #3b0764; color: #d8b4fe; }
+            .protocol-badge.dnscrypt { background: #450a0a; color: #fca5a5; }
+            .protocol-badge.dns64 { background: #083344; color: #67e8f9; }
         }
 
         .endpoint-row {
@@ -681,6 +685,25 @@
                 <div class="endpoint-row">
                     <div class="endpoint-value" onclick="copyText('doq.ffmuc.net', this)">doq.ffmuc.net</div>
                     <button class="copy-btn" onclick="copyText('doq.ffmuc.net', this)" title="Copy"><svg><use href="#icon-copy"/></svg></button>
+                </div>
+            </div>
+
+            <!-- DNSCrypt -->
+            <div class="endpoint-group">
+                <div class="endpoint-label"><span class="protocol-badge dnscrypt">DNSCrypt</span> DNSCrypt — Port 8443</div>
+                <div class="endpoint-row">
+                    <div class="endpoint-value" onclick="copyText('sdns://AQcAAAAAAAAADzUuMS42Ni4yNTU6ODQ0MyAH0Hrxz9xdmXadPwJmkKcESWXCdCdseRyu9a7zuQxG-hkyLmRuc2NyeXB0LWNlcnQuZmZtdWMubmV0', this)" style="word-break:break-all;">sdns://AQcAAAAAAAAADzUuMS42Ni4yNTU6ODQ0MyAH0Hrxz9xdmXadPwJmkKcESWXCdCdseRyu9a7zuQxG-hkyLmRuc2NyeXB0LWNlcnQuZmZtdWMubmV0</div>
+                    <button class="copy-btn" onclick="copyText('sdns://AQcAAAAAAAAADzUuMS42Ni4yNTU6ODQ0MyAH0Hrxz9xdmXadPwJmkKcESWXCdCdseRyu9a7zuQxG-hkyLmRuc2NyeXB0LWNlcnQuZmZtdWMubmV0', this)" title="Copy"><svg><use href="#icon-copy"/></svg></button>
+                </div>
+                <p style="font-size:12px;margin-top:6px;"><span data-lang="en" class="visible">DNS stamp (IPv4). More stamps below under "DNS64 &amp; DNSCrypt".</span><span data-lang="de">DNS-Stamp (IPv4). Weitere Stamps unten unter "DNS64 &amp; DNSCrypt".</span></p>
+            </div>
+
+            <!-- DNS64 -->
+            <div class="endpoint-group">
+                <div class="endpoint-label"><span class="protocol-badge dns64">DNS64</span> <span data-lang="en" class="visible">Optional, for IPv6-only networks with NAT64 — encrypted only</span><span data-lang="de">Optional, für IPv6-only-Netze mit NAT64 — nur verschlüsselt</span></div>
+                <div class="endpoint-row">
+                    <div class="endpoint-value" onclick="copyText('dns64.ffmuc.net', this)">dns64.ffmuc.net</div>
+                    <button class="copy-btn" onclick="copyText('dns64.ffmuc.net', this)" title="Copy"><svg><use href="#icon-copy"/></svg></button>
                 </div>
             </div>
 
@@ -1251,6 +1274,66 @@ bootstrapDns:
                     <svg><use href="#icon-info"/></svg>
                     <span data-lang="en" class="visible"><a href="https://0xerr0r.github.io/blocky/latest/" target="_blank" rel="noopener">Blocky</a> is a lightweight DNS proxy and ad-blocker written in Go. It natively supports DoH and DoT upstreams. See the <a href="https://0xerr0r.github.io/blocky/latest/configuration/" target="_blank" rel="noopener">configuration docs</a> for more options.</span>
                     <span data-lang="de"><a href="https://0xerr0r.github.io/blocky/latest/" target="_blank" rel="noopener">Blocky</a> ist ein leichtgewichtiger DNS-Proxy und Werbeblocker in Go. Er unterstützt DoH- und DoT-Upstreams nativ. Weitere Optionen findest du in der <a href="https://0xerr0r.github.io/blocky/latest/configuration/" target="_blank" rel="noopener">Konfigurationsdokumentation</a>.</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DNS64 & DNSCrypt -->
+    <div class="section" id="sec-special">
+        <div class="section-header" onclick="toggleSection(this)">
+            <div class="icon"><svg style="color:var(--primary)"><use href="#icon-lock"/></svg></div>
+            <div class="label">
+                <h3>DNS64 &amp; DNSCrypt</h3>
+                <p data-lang="en" class="visible">Optional: IPv6-only networks with NAT64, DNSCrypt clients</p>
+                <p data-lang="de">Optional: IPv6-only-Netze mit NAT64, DNSCrypt-Clients</p>
+            </div>
+            <svg class="chevron"><use href="#icon-chevron"/></svg>
+        </div>
+        <div class="section-body">
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab(this, 'dns64')">DNS64</button>
+                <button class="tab" onclick="switchTab(this, 'dnscrypt')">DNSCrypt</button>
+            </div>
+            <div class="tab-content active" id="tab-dns64">
+                <p data-lang="en" class="visible" style="font-size:14px;margin-bottom:8px;">The DNS64 resolver <code>dns64.ffmuc.net</code> adds synthetic <code>64:ff9b::/96</code> AAAA records for names that only have an IPv4 address. It is <strong>only useful if your network has a NAT64 gateway for <code>64:ff9b::/96</code></strong> (typically an IPv6-only network). Everyone else should use the normal endpoints above: with DNS64 you would get AAAA records that lead nowhere. No synthesis happens for non-global IPv4 addresses. Encrypted transports only:</p>
+                <p data-lang="de" style="font-size:14px;margin-bottom:8px;">Der DNS64-Resolver <code>dns64.ffmuc.net</code> ergänzt synthetische <code>64:ff9b::/96</code>-AAAA-Einträge für Namen, die nur eine IPv4-Adresse haben. Er ist <strong>nur sinnvoll, wenn dein Netz ein NAT64-Gateway für <code>64:ff9b::/96</code> hat</strong> (typischerweise ein IPv6-only-Netz). Alle anderen nutzen die normalen Endpunkte oben: mit DNS64 bekämst du AAAA-Einträge, die ins Leere führen. Für nicht-globale IPv4-Adressen wird nichts synthetisiert. Nur verschlüsselte Transporte:</p>
+                <div class="code-block" id="code-dns64">tls://dns64.ffmuc.net
+https://dns64.ffmuc.net/dns-query
+quic://dns64.ffmuc.net</div>
+                <button class="copy-btn" onclick="copyBlock('code-dns64')" title="Copy" style="margin:8px 0;width:auto;padding:6px 12px;height:auto;font-size:12px;display:inline-flex;gap:4px;"><svg style="width:14px;height:14px"><use href="#icon-copy"/></svg> <span data-lang="en" class="visible">Copy</span><span data-lang="de">Kopieren</span></button>
+                <p style="font-size:14px;margin:8px 0;">Unbound:</p>
+                <div class="code-block" id="code-dns64-unbound">forward-zone:
+    name: "."
+    forward-tls-upstream: yes
+    forward-addr: 5.1.66.255@853#dns64.ffmuc.net
+    forward-addr: 185.150.99.255@853#dns64.ffmuc.net
+    forward-addr: 2001:678:e68:f000::@853#dns64.ffmuc.net
+    forward-addr: 2001:678:ed0:f000::@853#dns64.ffmuc.net</div>
+                <button class="copy-btn" onclick="copyBlock('code-dns64-unbound')" title="Copy" style="margin:8px 0;width:auto;padding:6px 12px;height:auto;font-size:12px;display:inline-flex;gap:4px;"><svg style="width:14px;height:14px"><use href="#icon-copy"/></svg> <span data-lang="en" class="visible">Copy</span><span data-lang="de">Kopieren</span></button>
+                <div class="info-box">
+                    <svg><use href="#icon-info"/></svg>
+                    <span data-lang="en" class="visible">The resolver is selected by the TLS server name (SNI) or HTTP host, so the client must use the name <code>dns64.ffmuc.net</code>, not just an IP address. Test: <code>ipv4only.arpa</code> must return the AAAA records <code>64:ff9b::c000:aa</code> and <code>64:ff9b::c000:ab</code>. Plain DNS on port 53 is not offered for DNS64.</span>
+                    <span data-lang="de">Der Resolver wird über den TLS-Servernamen (SNI) bzw. den HTTP-Host gewählt, der Client muss also den Namen <code>dns64.ffmuc.net</code> verwenden, nicht nur eine IP-Adresse. Test: <code>ipv4only.arpa</code> muss die AAAA-Einträge <code>64:ff9b::c000:aa</code> und <code>64:ff9b::c000:ab</code> liefern. Unverschlüsseltes DNS auf Port 53 gibt es für DNS64 nicht.</span>
+                </div>
+            </div>
+            <div class="tab-content" id="tab-dnscrypt">
+                <p data-lang="en" class="visible" style="font-size:14px;margin-bottom:8px;">DNSCrypt is available on port 8443 for clients that support it, for example <a href="https://github.com/DNSCrypt/dnscrypt-proxy" target="_blank" rel="noopener">dnscrypt-proxy</a>. Add a stamp as a static server in <code>dnscrypt-proxy.toml</code> (provider name <code>2.dnscrypt-cert.ffmuc.net</code>):</p>
+                <p data-lang="de" style="font-size:14px;margin-bottom:8px;">DNSCrypt gibt es auf Port 8443 für Clients, die es unterstützen, z. B. <a href="https://github.com/DNSCrypt/dnscrypt-proxy" target="_blank" rel="noopener">dnscrypt-proxy</a>. Trage einen Stamp als statischen Server in <code>dnscrypt-proxy.toml</code> ein (Provider-Name <code>2.dnscrypt-cert.ffmuc.net</code>):</p>
+                <div class="code-block" id="code-dnscrypt">server_names = ['ffmuc']
+
+[static.'ffmuc']
+stamp = 'sdns://AQcAAAAAAAAADzUuMS42Ni4yNTU6ODQ0MyAH0Hrxz9xdmXadPwJmkKcESWXCdCdseRyu9a7zuQxG-hkyLmRuc2NyeXB0LWNlcnQuZmZtdWMubmV0'
+
+# Other anycast addresses (same provider key):
+# 185.150.99.255:      sdns://AQcAAAAAAAAAEzE4NS4xNTAuOTkuMjU1Ojg0NDMgB9B68c_cXZl2nT8CZpCnBEllwnQnbHkcrvWu87kMRvoZMi5kbnNjcnlwdC1jZXJ0LmZmbXVjLm5ldA
+# [2001:678:e68:f000::]: sdns://AQcAAAAAAAAAGlsyMDAxOjY3ODplNjg6ZjAwMDo6XTo4NDQzIAfQevHP3F2Zdp0_AmaQpwRJZcJ0J2x5HK71rvO5DEb6GTIuZG5zY3J5cHQtY2VydC5mZm11Yy5uZXQ
+# [2001:678:ed0:f000::]: sdns://AQcAAAAAAAAAGlsyMDAxOjY3ODplZDA6ZjAwMDo6XTo4NDQzIAfQevHP3F2Zdp0_AmaQpwRJZcJ0J2x5HK71rvO5DEb6GTIuZG5zY3J5cHQtY2VydC5mZm11Yy5uZXQ</div>
+                <button class="copy-btn" onclick="copyBlock('code-dnscrypt')" title="Copy" style="margin:8px 0;width:auto;padding:6px 12px;height:auto;font-size:12px;display:inline-flex;gap:4px;"><svg style="width:14px;height:14px"><use href="#icon-copy"/></svg> <span data-lang="en" class="visible">Copy</span><span data-lang="de">Kopieren</span></button>
+                <div class="info-box">
+                    <svg><use href="#icon-info"/></svg>
+                    <span data-lang="en" class="visible">All FFMUC resolvers answer with the same DNSCrypt certificate set, so any of the stamps works. DoH, DoT and DoQ remain the recommended protocols.</span>
+                    <span data-lang="de">Alle FFMUC-Resolver liefern denselben DNSCrypt-Zertifikatssatz, jeder der Stamps funktioniert. DoH, DoT und DoQ bleiben die empfohlenen Protokolle.</span>
                 </div>
             </div>
         </div>
