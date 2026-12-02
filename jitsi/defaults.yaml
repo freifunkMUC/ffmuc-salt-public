@@ -156,6 +156,7 @@ jitsi:
   # Transcription through jigasi (transcriber) + vosk, see jitsi/vosk
   transcription:
     enabled: false
+    moderators_only: true               # client config transcription.disableStartForAll
     transcriber_username: transcriber   # logs in at recorder.<public_domain>
     transcriber_password: "THIS_IS_SUPER_SECRET_TRANSCRIBER"
     brewery_room: JigasiBrewery
