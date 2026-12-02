@@ -116,9 +116,9 @@ class RedirectTest(unittest.TestCase):
         time.sleep(0.3)
         shutil.rmtree(cls.tmp, ignore_errors=True)
 
-    def get(self, path, version=None, agent=USER_AGENT, client="192.0.2.1"):
+    def get(self, path, version=None, agent=USER_AGENT, client="192.0.2.1", host=None):
         headers = {
-            "Host": "firmware.ffmuc.net",
+            "Host": "firmware.ffmuc.net" if host is None else host,
             "User-Agent": agent,
             "X-Forwarded-Proto": "https",
             "X-Forwarded-For": client,
@@ -177,6 +177,49 @@ class RedirectDefaultTest(RedirectTest):
             ]:
                 status, _ = self.get(path, version)
                 self.assertNotEqual(status, 302, (path, version))
+
+
+class UnknownHostTest(RedirectTest):
+    def test_unknown_ffmuc_names_go_to_homepage(self):
+        for host in ["excalidraw.ffmuc.net", "A.FFMUC.NET", "a.b.ffmuc.net:80"]:
+            for path in ["/", "/stable/", "/x/y.bin"]:
+                status, location = self.get(path, host=host)
+                self.assertEqual((status, location), (302, "https://ffmuc.net/"), host)
+
+    def test_firmware_and_literals_are_served(self):
+        for host in [
+            "firmware.ffmuc.net",
+            "firmware.ffmuc.net:80",
+            "FIRMWARE.ffmuc.net",
+            "5.1.66.255",
+            "185.150.99.255",
+            "[2001:678:e68:f000::]",
+            "[2001:678:ed0:f000::]",
+            "[fdef:ffc0:4fff::130]",
+            "example.org",
+            "ffmuc.net.evil.example",
+        ]:
+            status, _ = self.get("/", host=host)
+            self.assertEqual(status, 200, host)
+
+    def test_missing_host_is_served(self):
+        with socket.create_connection(("127.0.0.1", self.port), timeout=5) as c:
+            c.sendall(b"GET / HTTP/1.0\r\n\r\n")
+            self.assertTrue(c.recv(64).startswith(b"HTTP/1.1 200"))
+
+    def test_infrastructure_zones_and_acme_are_served(self):
+        for host in ["webfrontend05.ext.ffmuc.net", "x.in.ffmuc.net", "y.ov.ffmuc.net"]:
+            status, _ = self.get("/", host=host)
+            self.assertEqual(status, 200, host)
+        status, _ = self.get("/.well-known/acme-challenge/tok", host="a.ffmuc.net")
+        self.assertEqual(status, 404)
+
+    def test_autoupdater_on_literal_is_still_redirected_to_branch(self):
+        status, location = self.get(
+            "/stable/sysupgrade/stable.manifest", "v2026.11.3", host="5.1.66.255"
+        )
+        self.assertEqual(status, 302)
+        self.assertTrue(location.startswith("https://5.1.66.255/gluon-"))
 
 
 class RedirectCanaryTest(RedirectTest):
