@@ -29,6 +29,10 @@ pdns-repo-legacy-key:
 {#- repo.powerdns.com only serves the latest build: bump on each release #}
 {%- set pdns_suffix = '1pdns.' ~ (grains.os | lower) ~ (grains.osrelease if grains.os == 'Ubuntu' else grains.osmajorrelease | string) %}
 {%- set pdns_recursor_version = salt['config.get']('netbox:config_context:pdns-recursor:version', '5.4.9-' ~ pdns_suffix) %}
+{#- Parker gateways: the main instance synthesizes AAAA (dns64_prefix), so it also needs dns64.lua (recursor.conf) #}
+{%- set parker_gw = 'parker-gateway' in salt['pillar.get']('netbox:role:name', '') %}
+{%- from "certs/ddr_cert.jinja" import ddr_dns64_prepared with context %}
+{%- set dnsdist = 'dnsdist' in salt['pillar.get']('netbox:tag_list', []) %}
 pdns-recursor:
   pkg.installed:
     - version: '{{ pdns_recursor_version }}'
@@ -41,19 +45,30 @@ pdns-recursor:
       - file: /etc/powerdns/recursor.conf
     - watch:
       - file: /etc/powerdns/recursor.conf
+{%- if parker_gw %}
+      - file: /etc/powerdns/dns64.lua
+{%- endif %}
 
 /etc/powerdns/recursor.conf:
   file.managed:
     - source: salt://pdns-recursor/recursor.conf
     - template: jinja
 
+{#- DNS64 policy (no synthesis for non-global IPv4, RFC 6052 3.1) for every instance with dns64_prefix #}
+{%- if parker_gw or (dnsdist and ddr_dns64_prepared) %}
+/etc/powerdns/dns64.lua:
+  file.managed:
+    - source: salt://pdns-recursor/dns64.lua
+    - require:
+      - pkg: pdns-recursor
+{%- endif %}
+
 {#-
   Separate public DNS64 endpoint (pool "dns64" in dnsdist/dnsdist.conf.j2): the packaged pdns-recursor@dns64 with its
   own cache on port 1654, dns64_prefix 64:ff9b::/96 plus dns64.lua (no synthesis for non-global IPv4, RFC 6052).
   Runs with dnsdist:dns64:prepare or :enabled (certs/ddr_cert.jinja); rec_control needs --config-name=dns64 --socket-dir=/run/pdns-recursor-dns64.
 #}
-{%- from "certs/ddr_cert.jinja" import ddr_dns64_prepared with context %}
-{%- if 'dnsdist' in salt['pillar.get']('netbox:tag_list', []) %}
+{%- if dnsdist %}
 {%- if ddr_dns64_prepared %}
 /etc/powerdns/recursor-dns64.yml:
   file.managed:
@@ -61,12 +76,6 @@ pdns-recursor:
     - template: jinja
     - context:
         dns64_instance: True
-    - require:
-      - pkg: pdns-recursor
-
-/etc/powerdns/dns64.lua:
-  file.managed:
-    - source: salt://pdns-recursor/dns64.lua
     - require:
       - pkg: pdns-recursor
 
@@ -92,10 +101,12 @@ pdns-recursor-dns64:
     - require:
       - service: pdns-recursor-dns64
 
+{%- if not parker_gw %}
 /etc/powerdns/dns64.lua:
   file.absent:
     - require:
       - service: pdns-recursor-dns64
+{%- endif %}
 {%- endif %}
 {%- endif %}
 
