@@ -29,9 +29,11 @@ dnsdist-repo-legacy-key:
     - require:
       - pkgrepo: dnsdist-repo
 
-{#- repo.powerdns.com only serves the latest build: bump on each release; an override has to be a 2.1 build #}
+{#- repo.powerdns.com only serves the latest build: Renovate bumps on each release; an override has to be a 2.1 build #}
+{#- renovate: datasource=deb depName=dnsdist registryUrl=https://repo.powerdns.com/ubuntu?suite=noble-dnsdist-21&components=main&binaryArch=amd64 extractVersion=^(?<version>\d+\.\d+\.\d+)-1pdns #}
+{%- set dnsdist_base_version = '2.1.4' %}
 {%- set pdns_suffix = '1pdns.' ~ (grains.os | lower) ~ (grains.osrelease if grains.os == 'Ubuntu' else grains.osmajorrelease | string) %}
-{%- set dnsdist_version = salt['config.get']('netbox:config_context:dnsdist:version', '2.1.4-' ~ pdns_suffix) %}
+{%- set dnsdist_version = salt['config.get']('netbox:config_context:dnsdist:version', dnsdist_base_version ~ '-' ~ pdns_suffix) %}
 dnsdist:
   pkg.installed:
     - version: '{{ dnsdist_version }}'

@@ -25,6 +25,7 @@ update-repo:
 haproxy:
   pkg.installed:
     - name: haproxy-awslc
+    {# renovate: datasource=deb depName=haproxy-awslc registryUrl=https://www.haproxy.com/download/haproxy/performance/ubuntu/ha34?suite=noble&components=main&binaryArch=amd64 versioning=deb #}
     - version: 3.4.9-0+ha34+ubuntu24.04u1
 
 {# haproxy runs chrooted and logs to /dev/log; haproxy.service bind-mounts the journal socket to
