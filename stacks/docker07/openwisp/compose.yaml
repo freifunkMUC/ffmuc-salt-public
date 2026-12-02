@@ -248,7 +248,7 @@ services:
     logging: *logging
 
   postgres:
-    image: postgis/postgis:15-3.7-alpine@sha256:7f7b453e0bde9dd7aa874585e5cea15704ed6e4d9fd9a1f48976267be99710a5
+    image: postgis/postgis:15-3.7-alpine@sha256:99b72d3156b7d09c68674fe8881a50c5a3d2cede25e593c8b76eda73014ec011
     restart: unless-stopped
     user: "70:70"
     environment:
