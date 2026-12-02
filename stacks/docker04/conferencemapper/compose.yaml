@@ -1,7 +1,7 @@
 ---
 services:
   conferencemapper:
-    image: ghcr.io/freifunkmuc/conferencemapper:latest@sha256:fbca29a56edb988ead3d02b9d256ab415073288c485d5a0f3c0086b144847e01
+    image: ghcr.io/freifunkmuc/conferencemapper:latest@sha256:fefc30f0351d70f3990fba849f9c3e83e0742264e822083fcc0f929961593642
     user: "10001:10001"
     restart: unless-stopped
     ports:
