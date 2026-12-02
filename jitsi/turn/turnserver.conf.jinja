@@ -1,40 +1,53 @@
-{% from "jitsi/map.jinja" import jitsi with context -%}
-# Managed by SaltStack
-
+{%- from "jitsi/turn/map.jinja" import turn with context -%}
+{%- from "jitsi/turn/ranges.jinja" import cidr_range with context -%}
+{%- from "iptables/jitsi_map.jinja" import own_v4, own_v6 with context -%}
+# Managed by SaltStack (jitsi/turn)
 use-auth-secret
 keep-address-family
-static-auth-secret={{ jitsi.turn.secret }}
-realm=default-realm
+static-auth-secret={{ turn.secret }}
+realm={{ turn.realm }}
 
-cert=/etc/letsencrypt/live/{{ grains.id }}/fullchain.pem
-pkey=/etc/letsencrypt/live/{{ grains.id }}/privkey.pem
+cert=/etc/coturn/tls/fullchain.pem
+pkey=/etc/coturn/tls/privkey.pem
 
-listening-port=3478
-tls-listening-port=443
-
-dh2066
-no-tlsv1
-no-tlsv1_1
+listening-port={{ turn.listening_port }}
+tls-listening-port={{ turn.tls_listening_port }}
 
 syslog
 
-# disable relaying to unintended networks
+# never relay to private or special ranges
 no-multicast-peers
-no-cli
 no-loopback-peers
 no-tcp-relay
-denied-peer-ip=0.0.0.0-0.255.255.255
-denied-peer-ip=10.0.0.0-10.255.255.255
-denied-peer-ip=100.64.0.0-100.127.255.255
-denied-peer-ip=127.0.0.0-127.255.255.255
-denied-peer-ip=169.254.0.0-169.254.255.255
-denied-peer-ip=127.0.0.0-127.255.255.255
-denied-peer-ip=172.16.0.0-172.31.255.255
-denied-peer-ip=192.0.0.0-192.0.0.255
-denied-peer-ip=192.0.2.0-192.0.2.255
-denied-peer-ip=192.88.99.0-192.88.99.255
-denied-peer-ip=192.168.0.0-192.168.255.255
-denied-peer-ip=198.18.0.0-198.19.255.255
-denied-peer-ip=198.51.100.0-198.51.100.255
-denied-peer-ip=203.0.113.0-203.0.113.255
-denied-peer-ip=240.0.0.0-255.255.255.255
+{#- own prefixes as ranges (coturn has no CIDR); private entries are covered above #}
+{%- set own = [] %}
+{%- if turn.deny_own_prefixes and not turn.allowed_peers %}
+{{ salt['test.exception']('jitsi/turn: allowed_peers (the bridges) must be set while own prefixes are denied') }}
+{%- endif %}
+{%- if turn.deny_own_prefixes %}
+{%- for c in own_v4 + own_v6 if not c.startswith(('10.', '172.', '192.168.')) %}
+{%- do own.append(cidr_range(c)) %}
+{%- endfor %}
+{%- endif %}
+{%- for r in turn.denied_peers_v4 + turn.denied_peers_v6 + own + turn.extra_denied_peers %}
+denied-peer-ip={{ r }}
+{%- endfor %}
+{%- for r in turn.allowed_peers %}
+allowed-peer-ip={{ r }}
+{%- endfor %}
+
+min-port={{ turn.min_port }}
+max-port={{ turn.max_port }}
+user-quota={{ turn.user_quota }}
+total-quota={{ turn.total_quota }}
+max-bps={{ turn.max_bps }}
+{%- if turn.bps_capacity | int > 0 %}
+bps-capacity={{ turn.bps_capacity }}
+{%- endif %}
+stale-nonce={{ turn.stale_nonce }}
+{%- if turn.secure_stun %}
+secure-stun
+{%- endif %}
+{%- for o in turn.extra_options %}
+{{ o }}
+{%- endfor %}

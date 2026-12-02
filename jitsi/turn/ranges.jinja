@@ -1,0 +1,16 @@
+{#- CIDR to the "first-last" range coturn accepts; prefix lengths in whole octets (v4) or groups (v6) only. #}
+{%- macro cidr_range(cidr) -%}
+{%- set addr, plen = cidr.split('/') -%}
+{%- set plen = plen | int -%}
+{%- if ':' in addr -%}
+{%- if plen % 16 != 0 or plen == 0 or '::' not in addr %}{{ salt['test.exception']('jitsi/turn: unsupported IPv6 prefix ' ~ cidr) }}{% endif -%}
+{%- set keep = addr.split('::')[0].split(':') -%}
+{%- if keep | length != plen // 16 %}{{ salt['test.exception']('jitsi/turn: unsupported IPv6 prefix ' ~ cidr) }}{% endif -%}
+{{ keep | join(':') }}::-{{ keep | join(':') }}{{ ':ffff' * (8 - keep | length) }}
+{%- else -%}
+{%- if plen % 8 != 0 or plen == 0 %}{{ salt['test.exception']('jitsi/turn: unsupported IPv4 prefix ' ~ cidr) }}{% endif -%}
+{%- set o = addr.split('.') -%}
+{%- set n = plen // 8 -%}
+{{ (o[:n] + ['0'] * (4 - n)) | join('.') }}-{{ (o[:n] + ['255'] * (4 - n)) | join('.') }}
+{%- endif -%}
+{%- endmacro -%}
