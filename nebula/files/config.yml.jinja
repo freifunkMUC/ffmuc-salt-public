@@ -236,6 +236,10 @@ firewall:
   - port: 1883
     proto: tcp
     host: any
+  # Allow connections for meetpad.ffmuc.net (stacks/docker04/meet-pad)
+  - port: 8099
+    proto: tcp
+    group: webfrontend
   # Allow connections for etherpad
   - port: 8081
     proto: tcp

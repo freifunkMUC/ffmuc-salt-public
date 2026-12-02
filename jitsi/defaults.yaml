@@ -115,6 +115,11 @@ jitsi:
       password: sip-password
       host: sip.example.com
 
+  # Shared document (Etherpad) in Meet; base is the pad URL up to the room name, e.g. https://meetpad.ffmuc.net/p/
+  etherpad:
+    enabled: false
+    base: https://meetpad.ffmuc.net/p/
+
   # Phone dial-in (jigasi SIP gateway and the dial-in info in the web app); false while the SIP trunk is down
   dial_in:
     enabled: true
