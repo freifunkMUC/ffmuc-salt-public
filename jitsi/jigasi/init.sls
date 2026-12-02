@@ -38,6 +38,19 @@ systemd-reload-jigasi:
     - onchanges:
       - file: /etc/systemd/system/jigasi.service.d/after-asterisk.conf
 
+# jigasi.log was never rotated; it holds room JIDs and participant nicknames.
+/etc/logrotate.d/jigasi:
+  file.managed:
+    - contents: |
+        /var/log/jitsi/jigasi.log {
+          daily
+          rotate 7
+          compress
+          delaycompress
+          copytruncate
+          missingok
+        }
+
 /etc/jitsi/jigasi/config:
   file.managed:
     - source: salt://jitsi/jigasi/config.jinja

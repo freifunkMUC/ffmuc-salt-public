@@ -38,6 +38,33 @@ jicofo:
     - source: salt://jitsi/jicofo/sip-communicator.properties.jinja
     - template: jinja
 
+# Conference, MUC and Jingle classes log room and participant JIDs at INFO. Read at the next jicofo start;
+# no watch, so a highstate does not restart it.
+{%- for logger in ["org.jitsi.jicofo.conference", "org.jitsi.jicofo.xmpp.ConferenceIqHandler", "org.jitsi.jicofo.xmpp.XmppProvider", "org.jitsi.jicofo.xmpp.muc", "org.jitsi.jicofo.xmpp.jingle", "org.jitsi.jicofo.bridge.colibri"] %}
+
+jicofo-logging-{{ logger }}:
+  file.append:
+    - name: /etc/jitsi/jicofo/logging.properties
+    - text: {{ logger }}.level=WARNING
+    - require:
+      - pkg: jicofo
+{%- endfor %}
+
+# Log lines carry room JIDs: keep three days.
+/etc/logrotate.d/jicofo:
+  file.managed:
+    - contents: |
+        /var/log/jitsi/jicofo.log {
+          daily
+          rotate 3
+          compress
+          delaycompress
+          copytruncate
+          missingok
+        }
+    - require:
+      - pkg: jicofo
+
 /var/log/jitsi:
   file.directory:
     - user: jicofo
