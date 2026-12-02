@@ -370,8 +370,8 @@ var config = {
         useAppLanguage: false,
         preferredLanguage: '{{ jitsi.transcription.preferred_language }}',
 
-    //     // Disable start transcription for all participants.
-    //     disableStartForAll: false,
+        // Only moderators may start transcription.
+        disableStartForAll: {{ 'true' if jitsi.transcription.moderators_only else 'false' }},
 
     //     // Enables automatic turning on captions when recording is started
     //     autoCaptionOnRecord: false,
