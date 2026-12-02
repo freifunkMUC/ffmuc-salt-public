@@ -597,7 +597,7 @@ var config = {
 
     // Message to show the users. Example: 'The service will be down for
     // maintenance at 01:00 AM GMT,
-{%- set notice = salt['pillar.get']('jitsi:meet:notice', {}) %}
+{%- set notice = salt['pillar.get']('jitsi:meet:notice', {}) or {} %}
 {%- if notice.get('text') %}
     // pillar jitsi:meet:notice {text, until (ISO 8601)}; the browser hides it after `until`
     {%- if notice.get('until') %}
