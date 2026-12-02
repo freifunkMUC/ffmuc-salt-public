@@ -31,7 +31,7 @@ dnsdist-repo-legacy-key:
 
 {#- repo.powerdns.com only serves the latest build: bump on each release; an override has to be a 2.1 build #}
 {%- set pdns_suffix = '1pdns.' ~ (grains.os | lower) ~ (grains.osrelease if grains.os == 'Ubuntu' else grains.osmajorrelease | string) %}
-{%- set dnsdist_version = salt['config.get']('netbox:config_context:dnsdist:version', '2.1.3-' ~ pdns_suffix) %}
+{%- set dnsdist_version = salt['config.get']('netbox:config_context:dnsdist:version', '2.1.4-' ~ pdns_suffix) %}
 dnsdist:
   pkg.installed:
     - version: '{{ dnsdist_version }}'
