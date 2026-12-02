@@ -8,6 +8,10 @@ if ( $host = wiki.ffmuc.net ) {
 }
 root /srv/www/ffmuc.net/_site/;
 
+# nosniff comes from HAProxy, Referrer-Policy from the backends (a second one would be appended).
+add_header X-Frame-Options "SAMEORIGIN" always;
+add_header Permissions-Policy "geolocation=(), microphone=(), camera=(), payment=()" always;
+
 index index.html;
 
 location /favicon.ico {
