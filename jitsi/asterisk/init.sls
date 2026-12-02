@@ -37,8 +37,8 @@ asterisk_german_sounds_core:
     - name: /usr/share/asterisk/sounds/de
 {% endif %}
     - source: https://apt.ffmuc.net/asterisk-sounds-core-de-2.11.19.zip
+    - source_hash: sha256=cbdef15430478270ff67f0f18ca7123630975df8953be3d650531bc90a5a14b6
     - enforce_toplevel: False
-    - skip_verify: True
     - user: asterisk
     - group: asterisk
 
@@ -50,8 +50,8 @@ asterisk_german_sounds_extra:
     - name: /usr/share/asterisk/sounds/de
 {% endif %}
     - source: https://apt.ffmuc.net/asterisk-sounds-extra-de-2.11.19.zip
+    - source_hash: sha256=2a416b1d8d1b661d1aab29b020280f181b880909a06c30769612e96423f39aa7
     - enforce_toplevel: False
-    - skip_verify: True
     - user: asterisk
     - group: asterisk
 
