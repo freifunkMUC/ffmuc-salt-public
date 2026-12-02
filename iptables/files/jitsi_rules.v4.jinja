@@ -1,4 +1,4 @@
-{%- from 'iptables/jitsi_map.jinja' import ssh_sources, web_public, sip_peers, meet_net, own_v4, cf_v4, nebula_dport with context %}
+{%- from 'iptables/jitsi_map.jinja' import ssh_sources, web_public, sip_peers, sip_enabled, jicofo_hosts, meet_net, own_v4, cf_v4, nebula_dport with context %}
 # Managed with Salt
 {#- Only raw and filter: nat belongs to Docker on call01 and stays untouched #}
 
@@ -37,13 +37,22 @@ COMMIT
 -A INPUT -p udp -m udp --dport 60001:60010 -j ACCEPT
 {%- endif %}
 {#- BGP to the site gateways (no listener on jvb33) #}
--A INPUT -s 172.31.0.0/16 -p tcp -m tcp --dport 179 -j ACCEPT
+-A INPUT {% if jitsi_role == 'call' %}-i vlan101 {% endif %}-s 172.31.0.0/16 -p tcp -m tcp --dport 179 -j ACCEPT
+{%- if jitsi_role == 'call' and nebula_dport is string %}
+{#- Random Nebula port, and Jigasi/Asterisk media ports sit in the same range: only the own prefixes may reach it (pin nebula-meet.listen.port to open one port to all) #}
+{%- for src in own_v4 %}
+-A INPUT -s {{ src }} -p udp -m udp --dport {{ nebula_dport }} -j ACCEPT
+{%- endfor %}
+{%- else %}
 -A INPUT -p udp -m udp --dport {{ nebula_dport }} -j ACCEPT
+{%- endif %}
 {#- Icinga agent API for icinga-vie01 #}
 -A INPUT -i nebula1 -s {{ meet_net }} -p tcp -m tcp --dport 5665 -j ACCEPT
 {%- if jitsi_role == 'jvb' %}
 {#- colibri websocket, proxied by the jicofo nginx #}
--A INPUT -i nebula1 -s {{ meet_net }} -p tcp -m tcp --dport 9090 -j ACCEPT
+{%- for host in jicofo_hosts %}
+-A INPUT -i nebula1 -s {{ host }} -p tcp -m tcp --dport 9090 -j ACCEPT
+{%- endfor %}
 {%- elif jitsi_role == 'jicofo' %}
 -A INPUT -i nebula1 -s {{ meet_net }} -p tcp -m multiport --dports 443,5222,5280 -j ACCEPT
 {%- if web_public %}
@@ -55,9 +64,15 @@ COMMIT
 {%- endif %}
 {%- elif jitsi_role == 'call' %}
 -A INPUT -i docker0 -j ACCEPT
+{#- The bridges answer Jigasi's media from their port 10000 #}
+{%- for src in own_v4 + [meet_net] %}
+-A INPUT -s {{ src }} -p udp -m udp --sport 10000 -j ACCEPT
+{%- endfor %}
+{%- if sip_enabled %}
 {%- for peer in sip_peers if ':' not in peer %}
 -A INPUT -s {{ peer }} -j ACCEPT
 {%- endfor %}
+{%- endif %}
 {%- endif %}
 -A INPUT -j REJECT --reject-with icmp-port-unreachable
 

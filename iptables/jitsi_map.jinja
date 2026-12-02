@@ -1,11 +1,15 @@
 {#- Settings for the Jitsi host firewall (jitsi_rules.v4/v6.jinja); NetBox config context `jitsi_firewall` overrides #}
 {%- set cfg = salt['pillar.get']('netbox:config_context:jitsi_firewall', {}) %}
-{#- Operator addresses for SSH/mosh beyond the nebula-meet overlay and the own prefixes; empty keeps SSH open to everyone #}
-{%- set ssh_sources = cfg.get('ssh_sources', []) %}
+{#- Operator addresses for SSH/mosh beyond the nebula-meet overlay and the own prefixes; empty keeps SSH open to everyone.
+    The call host defaults to the two Nebula overlays (a context list replaces them). #}
+{%- set ssh_sources = cfg.get('ssh_sources', ['10.8.0.0/23', '10.111.0.0/24'] if jitsi_role == 'call' else []) %}
 {#- Web (80/443 on jicofo): own prefixes (webfrontends) and Cloudflare; web_public opens it to everyone #}
 {%- set web_public = cfg.get('web_public', false) %}
-{#- SIP trunk peers on call01 (everything from them is accepted) #}
+{#- SIP trunk peers on call01 (everything from them is accepted) and the switch for it: closed while dial-in is off #}
 {%- set sip_peers = cfg.get('sip_peers', ['185.232.100.76']) %}
+{%- set sip_enabled = cfg.get('sip_enabled', false) %}
+{#- Overlay addresses of the Jicofo hosts: the only clients of the bridges' colibri websocket (9090) #}
+{%- set jicofo_hosts = cfg.get('jicofo_hosts', ['10.111.0.100', '10.111.0.102']) %}
 {%- set meet_net = '10.111.0.0/24' %}
 {%- set own_v4 = ['5.1.66.0/24', '185.150.99.0/24', '172.31.0.0/16'] %}
 {%- set own_v6 = ['2001:678:e68::/48', '2001:678:ed0::/48'] %}
