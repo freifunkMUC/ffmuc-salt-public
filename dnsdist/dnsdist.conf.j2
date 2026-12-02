@@ -172,11 +172,15 @@ setDefaultBPFFilter(bpf)
 
 -- set number of queries to be allowed per second from an IP but exclude localhost
 dbr = dynBlockRulesGroup()
+-- count and block IPv6 clients per /64 (one subscriber or VM owns a whole /64, so /128 rules are trivially rotated)
+dbr:setMasks(32, 64, 0)
 dbr:excludeRange({"127.0.0.1/32", "::1/128", "10.8.0.0/23", "5.1.66.0/24", "185.150.99.0/24", "2001:678:e68:f000::/64", "2001:678:e68:ff00::/64", "2001:678:ed0:f000::/64", "2001:678:ed0:ff00::/64"})
 dbr:setRCodeRate(DNSRCode.NXDOMAIN, 100, 10, "Exceeded NXD rate", 60, DNSAction.Drop)
 dbr:setRCodeRate(DNSRCode.SERVFAIL, 50, 10, "Exceeded SERVFAIL rate", 60, DNSAction.Drop)
 dbr:setQTypeRate(DNSQType.PTR, 100, 10, "Exceeded PTR rate", 60, DNSAction.Drop)
 dbr:setQueryRate(1000, 1, "Exceeded query rate", 60, DNSAction.Drop)
+-- response volume: caps what a spoofed-source flood can reflect from this node (~800 q/s of 1.2 kB answers sustained for 10 s)
+dbr:setResponseByteRate(1000000, 10, "Exceeded response byte rate", 60, DNSAction.Drop)
 function maintenance()
    dbr:apply()
 end
@@ -299,6 +303,9 @@ setKey("{{ dnsdist_console["key"] }}")
 {%- endif %}
 
 setMaxUDPOutstanding(65535)
+-- no healthy backend: answer SERVFAIL (clients retry another resolver) instead of silent drops; serve expired cache entries for up to 1 h meanwhile
+setServFailWhenNoServer(true)
+setStaleCacheEntriesTTL(3600)
 -- TCP/DoT worker threads: ~2 per core is plenty (each thread multiplexes many connections)
 setMaxTCPClientThreads({{ [grains.num_cpus * 2, 8] | max }})
 setMaxTCPConnectionDuration(120)    -- set X(int) for tcp connection duaration from a connected client. X is number of seconds.
