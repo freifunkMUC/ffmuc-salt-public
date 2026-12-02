@@ -82,6 +82,9 @@ prosody:
       - file: /etc/prosody/prosody.cfg.lua
       - file: /etc/prosody/conf.d/{{ jitsi.public_domain }}.cfg.lua
       - file: /usr/local/share/ffmuc-prosody-plugins/mod_ffmuc_signed_rooms.lua
+      {%- if jitsi.lobby_enabled and jitsi.default_lobby.enabled %}
+      - file: /usr/local/share/ffmuc-prosody-plugins/mod_ffmuc_default_lobby.lua
+      {%- endif %}
 
 {# download and extract prosody plugins of jitsi #}
 download-jitsi-meet-prosody:
@@ -122,6 +125,14 @@ remove-temporary-files:
     - source: salt://jitsi/prosody/files/mod_ffmuc_signed_rooms.lua
     - makedirs: True
     - mode: "0644"
+
+{%- if jitsi.lobby_enabled and jitsi.default_lobby.enabled %}
+/usr/local/share/ffmuc-prosody-plugins/mod_ffmuc_default_lobby.lua:
+  file.managed:
+    - source: salt://jitsi/prosody/files/mod_ffmuc_default_lobby.lua
+    - makedirs: True
+    - mode: "0644"
+{%- endif %}
 
 /etc/prosody/prosody.cfg.lua:
   file.managed:

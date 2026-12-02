@@ -53,6 +53,9 @@ VirtualHost "{{ jitsi.xmpp.xmpp_domain }}"
         {%- if jitsi.visitors.enabled and jitsi.signed_rooms.enabled %}
         "ffmuc_signed_rooms";
         {%- endif %}
+        {%- if jitsi.lobby_enabled and jitsi.default_lobby.enabled %}
+        "ffmuc_default_lobby"; -- lobby on in every new room, moderators may turn it off
+        {%- endif %}
     }
     {%- if jitsi.lobby_enabled %}
     lobby_muc = "lobby.{{ jitsi.public_domain }}"
