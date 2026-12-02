@@ -1,0 +1,8 @@
+{
+  "name": "ep_ffmuc_expire",
+  "version": "1.0.0",
+  "description": "Removes pads a set time after their last edit; nothing is archived or logged by name",
+  "license": "Apache-2.0",
+  "private": true,
+  "peerDependencies": {"ep_etherpad-lite": ">=3.0.0"}
+}

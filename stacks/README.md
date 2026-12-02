@@ -91,6 +91,7 @@ bcrypt hash), put the reference in single quotes: `NAME = '[[NAME]]'`.
 | Stack | Secrets |
 |---|---|
 | `docker04/etherpad` | `ETHERPAD_ADMIN_PASSWORD`, `ETHERPAD_DB_PASS`, `ETHERPAD_MYSQL_ROOT_PASSWORD` from `/srv/docker/etherpad/.env`; the other keys there are plain settings (now literal in `compose.yaml`) or unused |
+| `docker04/meet-pad` | none; ephemeral: `/srv/docker/meet-pad/data` (owner `5001:0`) holds a `.nobackup` file so rustic skips it, pads are removed 24 h after the last edit |
 | `docker04/hedgedoc` | `HEDGEDOC_DB_PASS` (also the MariaDB user password), `HEDGEDOC_CMD_OAUTH2_CLIENT_SECRET`, `HEDGEDOC_CMD_SESSION_SECRET`, from `/srv/docker/hedgedoc/docker-compose.yaml` |
 | `docker04/dokuwiki` | none; `ldap.conf` is in git |
 | `docker04/whitebophir` | none |

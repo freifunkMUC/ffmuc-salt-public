@@ -48,6 +48,7 @@ executions = [
   { execution.type = "DeployStackIfChanged", execution.params.stack = "docker04-conferencemapper" },
   { execution.type = "DeployStackIfChanged", execution.params.stack = "docker04-diun" },
   { execution.type = "DeployStackIfChanged", execution.params.stack = "docker04-excalidraw-backend" },
+  { execution.type = "DeployStackIfChanged", execution.params.stack = "docker04-meet-pad" },
   { execution.type = "DeployStackIfChanged", execution.params.stack = "docker04-meet-reserve" },
   { execution.type = "DeployStackIfChanged", execution.params.stack = "docker04-owncast" },
   { execution.type = "DeployStackIfChanged", execution.params.stack = "docker04-packetyeeter-analyzer" },
