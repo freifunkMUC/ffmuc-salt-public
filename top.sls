@@ -109,3 +109,5 @@ base:
     - iptables
   'vpn0*.in.ffmuc.net':
     - wireguard
+  'lighthouse01.in.ffmuc.net':
+    - iptables

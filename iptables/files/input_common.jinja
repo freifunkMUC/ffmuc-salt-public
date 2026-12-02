@@ -1,0 +1,73 @@
+{#- Building blocks for the INPUT filter of host roles (import with context). Each macro prints rules for one concern;
+    a role template picks what it serves, then ends with the REJECT. The policy stays ACCEPT so a failed load does not lock us out. #}
+
+{#- Loopback, replies, ICMP #}
+{%- macro base(v6=false) %}
+-A INPUT -i lo -j ACCEPT
+-A INPUT -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+{%- if v6 %}
+-A INPUT -p ipv6-icmp -j ACCEPT
+{%- else %}
+-A INPUT -p icmp -j ACCEPT
+{%- endif %}
+{%- endmacro %}
+
+{#- SSH: from the overlay interfaces, plus either the NetBox context iptables:ssh_sources (restricts SSH to those prefixes)
+    or the break-glass rule from anywhere, rate-limited per source (iptables:ssh_public=false turns it off) #}
+{%- macro ssh(ifaces, v6=false) %}
+{%- for iface in ifaces %}
+-A INPUT -i {{ iface }} -p tcp -m tcp --dport 22 -j ACCEPT
+{%- endfor %}
+{%- set sources = salt['pillar.get']('netbox:config_context:iptables:ssh_sources', []) %}
+{%- if sources %}
+{%- for src in sources if (':' in src) == v6 %}
+-A INPUT -s {{ src }} -p tcp -m tcp --dport 22 -j ACCEPT
+{%- endfor %}
+{%- elif salt['pillar.get']('netbox:config_context:iptables:ssh_public', True) %}
+{%- if v6 %}
+-A INPUT -p tcp -m tcp --dport 22 -m conntrack --ctstate NEW -m hashlimit --hashlimit-name ssh6 --hashlimit-mode srcip --hashlimit-srcmask 64 --hashlimit-above 10/minute --hashlimit-burst 20 -j DROP
+{%- else %}
+-A INPUT -p tcp -m tcp --dport 22 -m conntrack --ctstate NEW -m hashlimit --hashlimit-name ssh4 --hashlimit-mode srcip --hashlimit-above 10/minute --hashlimit-burst 20 -j DROP
+{%- endif %}
+-A INPUT -p tcp -m tcp --dport 22 -j ACCEPT
+{%- endif %}
+{%- endmacro %}
+
+{#- Icinga agent API (5665/tcp, IPv4 over the overlay): from the Icinga master(s), found by the NetBox tag icinga2_server
+    in the mine. Without an answer from the mine (empty mine after a NetBox outage) the whole overlay interface is allowed. #}
+{%- macro icinga_agent(ifaces) %}
+{%- set masters = salt['mine.get']('netbox:tag_list:icinga2_server', 'minion_overlay_address', tgt_type='pillar') %}
+{%- set addrs = [] %}
+{%- for m, a in masters.items() | sort if a and a is string and '/' in a %}{% do addrs.append(a.split('/')[0]) %}{% endfor %}
+{%- for iface in ifaces %}
+{%- if addrs %}
+{%- for a in addrs %}
+-A INPUT -i {{ iface }} -s {{ a }} -p tcp -m tcp --dport 5665 -j ACCEPT
+{%- endfor %}
+{%- else %}
+-A INPUT -i {{ iface }} -p tcp -m tcp --dport 5665 -j ACCEPT
+{%- endif %}
+{%- endfor %}
+{%- endmacro %}
+
+{#- SNMP (161/udp): from the pollers snmpd.conf trusts (NetBox service `snmp`, same list as its rocommunity/rocommunity6 lines) #}
+{%- macro snmp(v6=false) %}
+{%- for ip in salt['pillar.get']('netbox:services:snmp:ipaddresses', []) if ip['family']['value'] == (6 if v6 else 4) %}
+-A INPUT -s {{ ip['address'].split('/')[0] }} -p udp -m udp --dport 161 -j ACCEPT
+{%- endfor %}
+{%- endmacro %}
+
+{#- Extra ports per host from the NetBox context iptables:allow, a list of {proto: tcp|udp, port: 9100 or '10000:10010', from: [prefixes], iface: name}.
+    Meant for exporters and the like; `from` and `iface` are optional, an entry without both opens the port to everyone. #}
+{%- macro extra(v6=false) %}
+{%- for e in salt['pillar.get']('netbox:config_context:iptables:allow', []) %}
+{%- set from_ = e.get('from') or [None] %}
+{%- for src in ([from_] if from_ is string else from_) if src is none or (':' in src) == v6 %}
+-A INPUT {% if e.get('iface') %}-i {{ e['iface'] }} {% endif %}{% if src %}-s {{ src }} {% endif %}-p {{ e['proto'] }} -m {{ e['proto'] }} --dport {{ e['port'] }} -j ACCEPT
+{%- endfor %}
+{%- endfor %}
+{%- endmacro %}
+
+{%- macro reject(v6=false) %}
+-A INPUT -j REJECT --reject-with {{ 'icmp6-port-unreachable' if v6 else 'icmp-port-unreachable' }}
+{%- endmacro %}

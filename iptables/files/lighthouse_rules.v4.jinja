@@ -1,0 +1,21 @@
+{%- from 'iptables/files/input_common.jinja' import base, ssh, snmp, extra, reject with context %}
+{%- from 'nebula/map.jinja' import nebula with context %}
+{%- from 'nebula-meet/map.jinja' import nebula as nebula_meet with context %}
+# Managed with Salt
+
+*filter
+:INPUT ACCEPT
+:FORWARD ACCEPT
+:OUTPUT ACCEPT
+
+{{ base() }}
+-A INPUT -p udp -m udp --sport 67 --dport 68 -j ACCEPT
+{{ ssh([nebula.interface, nebula_meet.interface]) }}
+{{ snmp() }}
+{#- Public: the lighthouse role (nebula and nebula-meet handshakes) #}
+-A INPUT -p udp -m udp --dport {{ nebula.listen.port }} -j ACCEPT
+-A INPUT -p udp -m udp --dport {{ nebula_meet.listen.port }} -j ACCEPT
+{{ extra() }}
+{{ reject() }}
+
+COMMIT
