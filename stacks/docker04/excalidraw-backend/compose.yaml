@@ -10,7 +10,10 @@ services:
       - ALL
     security_opt:
       - no-new-privileges:true
-    mem_limit: 256m
+    # large whiteboards exceeded 256m (OOM loop 02.12.2026); heap cap below the limit so GC runs first
+    mem_limit: 768m
+    environment:
+      NODE_OPTIONS: --max-old-space-size=512
     healthcheck:
       test: ["CMD", "node", "-e", "require(\"http\").get(\"http://127.0.0.1:80/\", r => process.exit(r.statusCode < 500 ? 0 : 1)).on(\"error\", () => process.exit(1))"]
       interval: 30s
