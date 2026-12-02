@@ -1,4 +1,4 @@
-{%- from 'iptables/files/input_common.jinja' import base, ssh, extra, reject with context %}
+{%- from 'iptables/files/input_common.jinja' import base, ssh, snmp, extra, reject with context %}
 {%- from 'nebula/map.jinja' import nebula with context %}
 {%- from 'nebula-meet/map.jinja' import nebula as nebula_meet with context %}
 # Managed with Salt
@@ -11,6 +11,7 @@
 {{ base(true) }}
 -A INPUT -p udp -m udp --sport 547 --dport 546 -j ACCEPT
 {{ ssh([], true) }}
+{{ snmp(true) }}
 -A INPUT -p udp -m udp --dport {{ nebula.listen.port }} -j ACCEPT
 -A INPUT -p udp -m udp --dport {{ nebula_meet.listen.port }} -j ACCEPT
 {{ extra(true) }}

@@ -50,9 +50,9 @@
 {%- endfor %}
 {%- endmacro %}
 
-{#- SNMP (161/udp, IPv4): from the pollers snmpd.conf trusts (NetBox service `snmp`, same list as its rocommunity lines) #}
-{%- macro snmp() %}
-{%- for ip in salt['pillar.get']('netbox:services:snmp:ipaddresses', []) if ip['family']['value'] == 4 %}
+{#- SNMP (161/udp): from the pollers snmpd.conf trusts (NetBox service `snmp`, same list as its rocommunity/rocommunity6 lines) #}
+{%- macro snmp(v6=false) %}
+{%- for ip in salt['pillar.get']('netbox:services:snmp:ipaddresses', []) if ip['family']['value'] == (6 if v6 else 4) %}
 -A INPUT -s {{ ip['address'].split('/')[0] }} -p udp -m udp --dport 161 -j ACCEPT
 {%- endfor %}
 {%- endmacro %}
@@ -61,7 +61,8 @@
     Meant for exporters and the like; `from` and `iface` are optional, an entry without both opens the port to everyone. #}
 {%- macro extra(v6=false) %}
 {%- for e in salt['pillar.get']('netbox:config_context:iptables:allow', []) %}
-{%- for src in (e.get('from') or [None]) if src is none or (':' in src) == v6 %}
+{%- set from_ = e.get('from') or [None] %}
+{%- for src in ([from_] if from_ is string else from_) if src is none or (':' in src) == v6 %}
 -A INPUT {% if e.get('iface') %}-i {{ e['iface'] }} {% endif %}{% if src %}-s {{ src }} {% endif %}-p {{ e['proto'] }} -m {{ e['proto'] }} --dport {{ e['port'] }} -j ACCEPT
 {%- endfor %}
 {%- endfor %}
