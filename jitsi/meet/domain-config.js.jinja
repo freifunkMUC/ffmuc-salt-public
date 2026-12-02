@@ -708,7 +708,7 @@ var config = {
     toolbarButtons: [
         'microphone', 'camera', 'closedcaptions', 'desktop', 'embedmeeting', 'fullscreen',
         'hangup', 'profile', 'chat', 'participants-pane', 'recording',
-        'livestreaming', 'etherpad', 'sharedvideo', 'shareaudio', 'settings', 'raisehand', 'reactions',
+        'livestreaming', 'sharedvideo', 'shareaudio', 'settings', 'raisehand', 'reactions',
         'polls', 'videoquality', 'invite', 'feedback', 'stats', 'shortcuts', 'noisesuppression',
         'tileview', 'toggle-camera', 'toggle-pip', 'select-background', 'download', 'help',
         'mute-everyone', 'mute-video-everyone', 'security', 'whiteboard'
@@ -1319,11 +1319,7 @@ var config = {
     // is not persisting the local storage inside the iframe.
     // useHostPageLocalStorage: true,
 
-    // Etherpad ("shared document") integration.
-    //
-    // If set, add a "Open shared document" link to the bottom right menu that
-    // will open an etherpad document.
-    etherpad_base: 'https://{{ domain }}/pad/p/',
+    // Etherpad ("shared document") integration is disabled on purpose: etherpad_base unset.
 
     // To enable information about dial-in access to meetings you need to provide
     // dialInNumbersUrl and dialInConfCodeUrl.
