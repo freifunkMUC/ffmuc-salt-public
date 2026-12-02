@@ -80,4 +80,9 @@ grains.id not in node %}
 -A FORWARD -i jool -o {{ internal_vlan_if }} -j REJECT --reject-with icmp-port-unreachable
 {%- endfor %}{# internal_vlan_if #}
 
+{#- NAT64 must not reach non-global IPv4 (RFC 6052 3.1); after the Nebula exceptions above. Jool (NAT64) has no denylist4, that is SIIT only. #}
+{%- for prefix in ['0.0.0.0/8', '10.0.0.0/8', '100.64.0.0/10', '127.0.0.0/8', '169.254.0.0/16', '172.16.0.0/12', '192.0.0.0/24', '192.168.0.0/16', '198.18.0.0/15', '224.0.0.0/4', '240.0.0.0/4'] %}
+-A FORWARD -i jool -d {{ prefix }} -j REJECT --reject-with icmp-net-prohibited -m comment --comment "NAT64: non-global IPv4"
+{%- endfor %}
+
 COMMIT
