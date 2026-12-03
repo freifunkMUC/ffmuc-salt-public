@@ -56,6 +56,8 @@ VirtualHost "{{ jitsi.xmpp.xmpp_domain }}"
         {%- if jitsi.lobby_enabled and jitsi.default_lobby.enabled %}
         "ffmuc_default_lobby"; -- lobby on in every new room, moderators may turn it off
         {%- endif %}
+        "filter_iq_rayo"; -- only room owners may start transcription/dial
+        "filter_direct_messages"; -- no client-to-client messages that bypass lobby and chat rules
     }
     {%- if jitsi.lobby_enabled %}
     lobby_muc = "lobby.{{ jitsi.public_domain }}"
@@ -100,6 +102,7 @@ Component "conference.{{ jitsi.public_domain }}" "muc"
         "muc_rate_limit";
         "muc_password_whitelist";
         "muc_message_moderation";
+        "muc_resource_validate";
     }
     admins = { "{{ jitsi.jicofo.username }}@{{ jitsi.xmpp.auth_domain }}" }
     muc_password_whitelist = { "{{ jitsi.jicofo.username }}@{{ jitsi.xmpp.auth_domain }}"{% if jitsi.transcription.enabled %}, "{{ jitsi.transcription.transcriber_username }}@recorder.{{ jitsi.public_domain }}"{% endif %} }
@@ -118,6 +121,7 @@ Component "conference.{{ domain }}.{{ jitsi.public_domain }}" "muc"
         "muc_rate_limit";
         "muc_password_whitelist";
         "muc_message_moderation";
+        "muc_resource_validate";
     }
     admins = { "{{ jitsi.jicofo.username }}@{{ jitsi.xmpp.auth_domain }}" }
     muc_password_whitelist = { "{{ jitsi.jicofo.username }}@{{ jitsi.xmpp.auth_domain }}"{% if jitsi.transcription.enabled %}, "{{ jitsi.transcription.transcriber_username }}@recorder.{{ jitsi.public_domain }}"{% endif %} }
@@ -136,6 +140,7 @@ Component "breakout.{{ jitsi.public_domain }}" "muc"
         "muc_domain_mapper";
         "muc_rate_limit";
         "muc_message_moderation";
+        "muc_resource_validate";
     }
     admins = { "{{ jitsi.jicofo.username }}@{{ jitsi.xmpp.auth_domain }}", "{{ jitsi.videobridge.username }}@{{ jitsi.xmpp.auth_domain }}" }
     muc_room_locking = false

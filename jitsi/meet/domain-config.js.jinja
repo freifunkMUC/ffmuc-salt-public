@@ -1,4 +1,5 @@
 {%- from "jitsi/map.jinja" import jitsi with context -%}
+{%- set etherpad_on = jitsi.etherpad.enabled and domain == 'meet.ffmuc.net' %}
 /* eslint-disable comma-dangle, no-unused-vars, no-var, prefer-template, vars-on-top */
 
 /*
@@ -596,8 +597,15 @@ var config = {
 
     // Message to show the users. Example: 'The service will be down for
     // maintenance at 01:00 AM GMT,
-    // noticeMessage: 'The service will be down for maintenance starting at 23:30 CEST / Ab 23:30 wird der Dienst fuer eine Wartung heruntergefahren / El servicio estará fuera de servicio por mantenimiento a las 23:30 CEST.',
-    // noticeMessage: '',
+{%- set notice = salt['pillar.get']('jitsi:meet:notice', {}) or {} %}
+{%- if notice.get('text') %}
+    // pillar jitsi:meet:notice {text, until (ISO 8601)}; the browser hides it after `until`
+    {%- if notice.get('until') %}
+    noticeMessage: Date.now() < Date.parse({{ notice.until | string | tojson }}) ? {{ notice.text | string | tojson }} : '',
+    {%- else %}
+    noticeMessage: {{ notice.text | string | tojson }},
+    {%- endif %}
+{%- endif %}
 
     // Enables calendar integration, depends on googleApiApplicationClientID
     // and microsoftApiApplicationClientID
@@ -708,7 +716,7 @@ var config = {
     toolbarButtons: [
         'microphone', 'camera', 'closedcaptions', 'desktop', 'embedmeeting', 'fullscreen',
         'hangup', 'profile', 'chat', 'participants-pane', 'recording',
-        'livestreaming', 'sharedvideo', 'shareaudio', 'settings', 'raisehand', 'reactions',
+        'livestreaming', {%- if etherpad_on %} 'etherpad',{%- endif %} 'sharedvideo', 'shareaudio', 'settings', 'raisehand', 'reactions',
         'polls', 'videoquality', 'invite', 'feedback', 'stats', 'shortcuts', 'noisesuppression',
         'tileview', 'toggle-camera', 'toggle-pip', 'select-background', 'download', 'help',
         'mute-everyone', 'mute-video-everyone', 'security', 'whiteboard'
@@ -1319,7 +1327,11 @@ var config = {
     // is not persisting the local storage inside the iframe.
     // useHostPageLocalStorage: true,
 
-    // Etherpad ("shared document") integration is disabled on purpose: etherpad_base unset.
+    // Etherpad ("shared document") integration, only with the pillar jitsi:etherpad:enabled.
+    // The pad runs on its own host (stacks/docker04/meet-pad), not on the Meet origin.
+{%- if etherpad_on %}
+    etherpad_base: '{{ jitsi.etherpad.base }}',
+{%- endif %}
 
     // To enable information about dial-in access to meetings you need to provide
     // dialInNumbersUrl and dialInConfCodeUrl.

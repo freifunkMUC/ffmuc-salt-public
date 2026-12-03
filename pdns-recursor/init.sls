@@ -26,9 +26,11 @@ pdns-repo-legacy-key:
     - require:
       - pkgrepo: pdns-repo
 
-{#- repo.powerdns.com only serves the latest build: bump on each release #}
+{#- repo.powerdns.com only serves the latest build: Renovate bumps on each release #}
+{#- renovate: datasource=deb depName=pdns-recursor registryUrl=https://repo.powerdns.com/ubuntu?suite=noble-rec-54&components=main&binaryArch=amd64 extractVersion=^(?<version>\d+\.\d+\.\d+)-1pdns #}
+{%- set pdns_recursor_base_version = '5.4.9' %}
 {%- set pdns_suffix = '1pdns.' ~ (grains.os | lower) ~ (grains.osrelease if grains.os == 'Ubuntu' else grains.osmajorrelease | string) %}
-{%- set pdns_recursor_version = salt['config.get']('netbox:config_context:pdns-recursor:version', '5.4.9-' ~ pdns_suffix) %}
+{%- set pdns_recursor_version = salt['config.get']('netbox:config_context:pdns-recursor:version', pdns_recursor_base_version ~ '-' ~ pdns_suffix) %}
 {#- Parker gateways: the main instance synthesizes AAAA (dns64_prefix), so it also needs dns64.lua (recursor.conf) #}
 {%- set parker_gw = 'parker-gateway' in salt['pillar.get']('netbox:role:name', '') %}
 {%- from "certs/ddr_cert.jinja" import ddr_dns64_prepared with context %}

@@ -250,6 +250,15 @@
       "matchStrings": [
         "renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: registryUrl=(?<registryUrl>\\S+))?(?: extractVersion=(?<extractVersion>\\S+))?(?: versioning=(?<versioning>\\S+))?[^\\n]*\\n[^\\n]*?(?:version: |_(?:version|release) = ['\"])(?<currentValue>[^'\"\\s]+)"
       ]
+    },
+    {
+      "customType": "regex",
+      "description": "Git commit pins in Salt states (`rev:`), marked with `renovate: datasource=git-refs depName=<repo URL> branch=<branch>` on the line above",
+      "managerFilePatterns": ["/(^|/)init\\.sls$/"],
+      "matchStrings": [
+        "renovate: datasource=git-refs depName=(?<depName>\\S+) branch=(?<currentValue>\\S+)[^\\n]*\\n[^\\n]*?rev: (?<currentDigest>[0-9a-f]{40})"
+      ],
+      "datasourceTemplate": "git-refs"
     }
   ]
 }

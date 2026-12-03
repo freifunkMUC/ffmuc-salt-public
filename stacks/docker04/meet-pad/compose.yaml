@@ -1,0 +1,34 @@
+---
+services:
+  meet-pad:
+    # Shared document for meet.ffmuc.net, https://meetpad.ffmuc.net.
+    # Ephemeral by design: pads go 24 h after the last edit, the data directory is never backed up.
+    build: .
+    image: local/meet-pad:3.3.22
+    pull_policy: build
+    restart: unless-stopped
+    user: "5001:0"
+    # API key: random, in tmpfs, unused (/api is blocked at HAProxy)
+    command: ["sh", "-c", "cd src && exec node --require tsx/cjs node/server.ts --apikey /tmp/APIKEY.txt"]
+    environment:
+      NODE_ENV: production
+    volumes:
+      - ./settings.json:/opt/etherpad-lite/settings.json:ro
+      # owned by 5001:0; keep the .nobackup file in it (rustic skips the directory)
+      - /srv/docker/meet-pad/data:/data
+    ports:
+      - "10.8.0.31:8099:9001"
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    # no read_only: Etherpad re-checks its plugins at start and writes plugin_packages/install.lock
+    tmpfs:
+      - /tmp
+    mem_limit: 768m
+    cpus: 1
+    logging:
+      driver: json-file
+      options:
+        max-size: 5m
+        max-file: "2"

@@ -34,6 +34,9 @@ stats.in.ffmuc.net:
 
 /etc/jitsi/videobridge/config:
   file.managed:
+    - user: jvb
+    - group: jitsi
+    - mode: "0640"
     - source: salt://jitsi/videobridge/config.jinja
     - template: jinja
     - require:
@@ -43,6 +46,9 @@ stats.in.ffmuc.net:
 
 /etc/jitsi/videobridge/jvb.conf:
   file.managed:
+    - user: jvb
+    - group: jitsi
+    - mode: "0640"
     - source: salt://jitsi/videobridge/jvb.conf.jinja
     - template: jinja
     - show_changes: False
@@ -79,6 +85,33 @@ jvb-logging-bandwidthallocator:
       - pkg: jitsi-videobridge2 # only start if this version got installed
     - watch_in:
       - service: jitsi-videobridge2
+
+# ICE pair lines carry client addresses and the BWE classes are most of the volume. The files are read at
+# the next JVB start; deliberately no watch_in, so a highstate never drops running meetings.
+{%- for logger in ["org.ice4j", "org.jitsi.nlj.rtp.bandwidthestimation2"] %}
+
+jvb-logging-{{ logger }}:
+  file.append:
+    - name: /etc/jitsi/videobridge/logging.properties
+    - text: {{ logger }}.level=WARNING
+    - require:
+      - pkg: jitsi-videobridge2
+{%- endfor %}
+
+# Log lines carry room names and client addresses: keep three days.
+/etc/logrotate.d/jitsi-videobridge:
+  file.managed:
+    - contents: |
+        /var/log/jitsi/jvb.log {
+          daily
+          rotate 3
+          compress
+          delaycompress
+          copytruncate
+          missingok
+        }
+    - require:
+      - pkg: jitsi-videobridge2
 
 /etc/systemd/system/jitsi-videobridge2.service.d/override.conf:
   file.managed:
