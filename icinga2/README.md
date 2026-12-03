@@ -55,6 +55,11 @@ nothing until the host has the NetBox tag `icinga2_client`.
 - `parker-dns64` (`plugins/check_parker_dns64`): CRITICAL when the dummy interface `dns64` has no global IPv6
   address, or when the recursor on that address gives no `64:ff9b::/96` AAAA answer for `ipv4only.arpa`.
   Role `parker-gateway`.
+- Parker gateways (`services/parker.conf`, role `parker-gateway`): `bgp_sessions` (as above), `parker-daemons` (bird,
+  wgkex-worker, polld, yanic, parker-respondd, nginx, jool, parker-xpgw-counters active), `parker-nat64` (ping to
+  `64:ff9b::1.1.1.1`/`8.8.8.8` through jool), `parker-wireguard` (peers on `wg-nodes` with a handshake < 180 s; WARNING
+  below 150, CRITICAL below 30), `parker-wgkex` (metrics on 127.0.0.1:9101, established MQTT session, queue depth),
+  `parker-yanic-state` (`/srv/yanic/state.json` age; polld has no status endpoint, its unit is in `parker-daemons`).
 - Both run `birdc show protocols` / `wg show all latest-handshakes` through sudo (`icinga2.sudoers`).
 - Sessions or tunnels that are down on purpose go into `known_down.yaml` (per host, fnmatch patterns); they are
   still listed in the check output but keep the service OK.

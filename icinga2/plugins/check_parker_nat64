@@ -1,0 +1,54 @@
+#!/usr/bin/python3
+#
+# Icinga plugin: NAT64 on a Parker gateway works end to end. The packet goes
+# through the host route 64:ff9b::/96 (dev jool) into Jool and out again, so
+# one ping to a well-known IPv4 address in the NAT64 prefix covers the jool
+# namespace, the Jool instance and the upstream path. OK as soon as one of
+# the targets answers; CRITICAL when none does.
+#
+
+import argparse
+import ipaddress
+import subprocess
+import sys
+
+OK, CRITICAL, UNKNOWN = 0, 2, 3
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("--target", action="append", default=[], help="IPv4 address; repeatable")
+    p.add_argument("--prefix", default="64:ff9b::")
+    p.add_argument("--count", type=int, default=3)
+    args = p.parse_args()
+    targets = args.target or ["1.1.1.1", "8.8.8.8"]
+    prefix = int(ipaddress.IPv6Address(args.prefix))
+
+    results = []
+    for t in targets:
+        addr = ipaddress.IPv6Address(prefix | int(ipaddress.IPv4Address(t)))
+        try:
+            proc = subprocess.run(
+                ["/bin/ping", "-6", "-n", "-q", "-c", str(args.count), "-W", "2", str(addr)],
+                capture_output=True, text=True, timeout=args.count * 3 + 5, check=False,
+            )
+        except (OSError, subprocess.SubprocessError) as err:
+            print(f"UNKNOWN - ping failed: {err}")
+            return UNKNOWN
+        rtt = None
+        for line in proc.stdout.splitlines():
+            if line.startswith("rtt") and "=" in line:
+                rtt = float(line.split("=")[1].split("/")[1])
+        results.append((t, proc.returncode == 0, rtt))
+
+    good = [(t, rtt) for t, ok, rtt in results if ok]
+    if good:
+        t, rtt = good[0]
+        print(f"OK - {len(good)}/{len(results)} NAT64 probes answered ({t} via {args.prefix}/96, {rtt} ms) | rtt={rtt}ms")
+        return OK
+    print(f"CRITICAL - no answer through {args.prefix}/96 from " + ", ".join(t for t, _, _ in results))
+    return CRITICAL
+
+
+if __name__ == "__main__":
+    sys.exit(main())
