@@ -1,7 +1,7 @@
 #
 # journald
 #
-# Limit the persistent journal size. Without a limit, journald may use up to
+# Persistent journal on every host, size limited. Without a limit, journald may use up to
 # 10% of the filesystem (max 4G), which fills small root disks.
 #
 
