@@ -68,6 +68,9 @@ ssh-{{ user }}:
     {%- if 'admins' in group %}
     - groups:
       - sudo
+    # keep admins in libvirt where it exists (vm-hosts); remove_groups would drop it otherwise
+    - optional_groups:
+      - libvirt
     {%- endif %}
     {%- if 'system_users' not in group %}
     - require:
