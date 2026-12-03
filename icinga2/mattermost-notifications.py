@@ -24,6 +24,8 @@
 
 import argparse
 import json
+import sys
+import time
 
 try:
     import urllib.request as urllib_request
@@ -35,6 +37,8 @@ except ImportError:
     import urllib as urllib_parse
 
 VERSION = "1.2.0"
+
+RETRY_DELAYS = (5, 15)  # seconds before the 2nd and 3rd try; 3 x 10 s + 20 s stays below the 60 s command timeout
 
 TEMPLATE_HOST = (
     "__{notificationtype}__ {hostalias} is {hoststate} - {hostoutput}"  # noqa
@@ -111,12 +115,27 @@ def make_data(args):
 def request(url, data):
     rawdata = urllib_parse.urlencode(data).encode("utf-8")
     req = urllib_request.Request(url, rawdata)
-    response = urllib_request.urlopen(req)
+    response = urllib_request.urlopen(req, timeout=10)
     return response.read()
+
+
+def request_with_retry(url, data):
+    for attempt in range(len(RETRY_DELAYS) + 1):
+        try:
+            return request(url, data)
+        except Exception as e:  # URLError, HTTPError, timeouts, resets
+            # never print the URL: it contains the webhook token
+            print("try %d failed: %s" % (attempt + 1, type(e).__name__), file=sys.stderr)
+            if attempt == len(RETRY_DELAYS):
+                raise
+            time.sleep(RETRY_DELAYS[attempt])
 
 
 if __name__ == "__main__":
     args = parse()
     data = make_data(args)
-    response = request(args.url, data)
+    try:
+        response = request_with_retry(args.url, data)
+    except Exception:
+        sys.exit(1)
     print(response.decode("utf-8"))
