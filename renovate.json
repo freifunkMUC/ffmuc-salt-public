@@ -136,10 +136,10 @@
       "allowedVersions": "<2"
     },
     {
-      "description": "OpenWISP names no PostgreSQL beyond 15 (docker-openwisp ships 15); a major needs dump/restore, see the PG 19 plan",
+      "description": "OpenWISP names no PostgreSQL beyond 15 (docker-openwisp ships 15), Django has no upper bound; moved to 19, a further major needs dump/restore",
       "matchFileNames": ["stacks/docker07/openwisp/**"],
       "matchPackageNames": ["postgis/postgis"],
-      "allowedVersions": "/^15-/"
+      "allowedVersions": "/^19-/"
     },
     {
       "description": "Mastodon does not officially support OpenSearch; stay on 2.x",
