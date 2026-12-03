@@ -1,5 +1,5 @@
 ---
-# ADMIN_TOKEN and SSO_CLIENT_SECRET come from Komodo; /srv/docker/vaultwarden/data is owned by 1000:1000.
+# ADMIN_TOKEN, SSO_CLIENT_SECRET and SMTP_PASSWORD come from Komodo; /srv/docker/vaultwarden/data is owned by 1000:1000.
 services:
   vaultwarden:
     image: vaultwarden/server:1.37.5@sha256:4fe17f415f90087377d37c755e0ea3cf189dcc6794e49cdd2a9adbb4937d9e1f
@@ -10,6 +10,7 @@ services:
       DOMAIN: "https://vault.ffmuc.net"
       ROCKET_PORT: "8080"
       SIGNUPS_ALLOWED: false
+      INVITATIONS_ALLOWED: false
       ICON_SERVICE: duckduckgo  # clients load icons from DuckDuckGo, no server-side fetches
       ADMIN_TOKEN: ${ADMIN_TOKEN}
       SSO_ENABLED: true
@@ -17,6 +18,15 @@ services:
       SSO_AUTHORITY: "https://keycloak.ffmuc.net/realms/ffmuc"
       SSO_CLIENT_ID: "vault"
       SSO_CLIENT_SECRET: ${SSO_CLIENT_SECRET}
+      SSO_SIGNUPS_MATCH_EMAIL: true  # an SSO login takes over the existing account with the same email
+      SSO_SCOPES: "email profile offline_access"
+      SMTP_HOST: mail01.fnmuc.net
+      SMTP_PORT: "587"
+      SMTP_SECURITY: starttls
+      SMTP_FROM: no-reply@ffmuc.net
+      SMTP_FROM_NAME: FFMUC Vaultwarden
+      SMTP_USERNAME: no-reply@ffmuc.net
+      SMTP_PASSWORD: ${SMTP_PASSWORD}
     volumes:
       - /srv/docker/vaultwarden/data:/data
     ports:

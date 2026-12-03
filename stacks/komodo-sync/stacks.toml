@@ -766,6 +766,7 @@ file_paths = ["compose.yaml"]
 environment = """
 ADMIN_TOKEN = '[[VAULTWARDEN_ADMIN_TOKEN]]'
 SSO_CLIENT_SECRET = [[VAULTWARDEN_SSO_CLIENT_SECRET]]
+SMTP_PASSWORD = [[VAULTWARDEN_SMTP_PASSWORD]]
 """
 
 [[stack]]
