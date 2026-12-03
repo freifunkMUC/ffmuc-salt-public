@@ -59,6 +59,15 @@ nothing until the host has the NetBox tag `icinga2_client`.
 - Sessions or tunnels that are down on purpose go into `known_down.yaml` (per host, fnmatch patterns); they are
   still listed in the check output but keep the service OK.
 
+## Regular gateways (gw04-gw07, role `nextgen-gateway`)
+
+Beyond `gateway-interfaces`/`gateway-daemons` (`services/gateway-extra.conf`, `commands.d/gateway-extra.conf`):
+
+- `gateway-drain` (`check_gateway_drain`): `/run/wgkex/drain` older than 3 h WARNING, 12 h CRITICAL (forgotten drain).
+- `gateway-batman` (`check_gateway_batman`, through sudo): every `bat-<domain>` in gw_mode `server` and with neighbours; CRITICAL on none, WARNING below 3.
+- `gateway-wg-peers` (`check_gateway_wg_peers`): share of `wg-*` peers with a handshake in 300 s; WARNING below 80 %, CRITICAL below 50 % (judged from 50 peers up).
+- `gateway-ospf` (`check_gateway_ospf`): bird OSPF neighbours in state Full; CRITICAL on none, WARNING below 2.
+
 ## Backups and heartbeat
 
 - `ffmuc_rustic` (`plugins/check_ffmuc_rustic`): CRITICAL when `ffmuc-rustic-backup.service` is failed or the last

@@ -1,0 +1,41 @@
+#!/usr/bin/python3
+#
+# Icinga plugin: a gateway drained by touching /run/wgkex/drain (wgkex runbook:
+# the brokers stop assigning nodes and evict 10 %/min) must not stay drained.
+# The flag lives in /run, so a reboot clears it; a forgotten one leaves the
+# gateway out of the mesh without any alert. WARNING after --warn hours,
+# CRITICAL after --crit hours. Not drained: OK.
+#
+
+import argparse
+import os
+import sys
+import time
+
+OK, WARNING, CRITICAL = 0, 1, 2
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Check for a forgotten wgkex drain flag")
+    parser.add_argument("--file", default="/run/wgkex/drain")
+    parser.add_argument("--warn", type=float, default=3, metavar="HOURS")
+    parser.add_argument("--crit", type=float, default=12, metavar="HOURS")
+    args = parser.parse_args()
+
+    try:
+        age = (time.time() - os.stat(args.file).st_mtime) / 3600
+    except FileNotFoundError:
+        print("OK - not drained | drain_hours=0")
+        return OK
+    except OSError as err:
+        print(f"UNKNOWN - {args.file}: {err}")
+        return 3
+    code = CRITICAL if age >= args.crit else WARNING if age >= args.warn else OK
+    word = {OK: "OK", WARNING: "WARNING", CRITICAL: "CRITICAL"}[code]
+    print(f"{word} - drained for {age:.1f} h (undrain: rm {args.file}) "
+          f"| drain_hours={age:.1f};{args.warn:g};{args.crit:g}")
+    return code
+
+
+if __name__ == "__main__":
+    sys.exit(main())
