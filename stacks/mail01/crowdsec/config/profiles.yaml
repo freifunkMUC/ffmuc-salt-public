@@ -4,6 +4,8 @@ filters:
 decisions:
   - type: ban
     duration: 4h
+# Repeat offenders get longer bans (4h, 8h, ... up to 7 days); 4h stays as fallback.
+duration_expr: Sprintf('%dh', min((GetDecisionsCount(Alert.GetValue()) + 1) * 4, 168))
 on_success: break
 ---
 name: default_range_remediation
