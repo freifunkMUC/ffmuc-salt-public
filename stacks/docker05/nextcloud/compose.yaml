@@ -78,6 +78,7 @@ services:
       - /srv/docker/nextcloud/data:/var/www/html
       - ./config/zz-docker.conf:/usr/local/etc/php-fpm.d/zz-docker.conf
       - ./config/ldap.conf:/etc/ldap/ldap.conf
+      - ./config/proxy.config.php:/var/www/html/config/proxy.config.php:ro
     networks:
       - default
     healthcheck:
@@ -97,6 +98,41 @@ services:
     security_opt:
       - no-new-privileges:true
     mem_limit: 4g
+
+  # Background jobs every 5 minutes (needs `occ background:cron` once; the app container only serves requests)
+  cron:
+    image: nextcloud:35.0.3-fpm@sha256:7a57204ac80a5fb1bf814e8ecdc7ea532f8ec20dfe6a24889cfd8630a1084d60
+    entrypoint: /cron.sh
+    restart: unless-stopped
+    depends_on:
+      - db
+      - redis
+    environment:
+      - MYSQL_DATABASE=nextcloud
+      - MYSQL_USER=nextcloud
+      - MYSQL_PASSWORD=${MYSQL_PASSWORD}
+      - MYSQL_HOST=db
+      - REDIS_HOST=redis
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
+      - REDIS_HOST_PASSWORD=${REDIS_PASSWORD}
+      - NC_default_phone_region=DE
+    volumes:
+      - /srv/docker/nextcloud/data:/var/www/html
+      - ./config/ldap.conf:/etc/ldap/ldap.conf
+      - ./config/proxy.config.php:/var/www/html/config/proxy.config.php:ro
+    networks:
+      - default
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
+      - SETGID
+      - SETUID
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 2g
 
   web:
     # Unprivileged nginx: listens on 8080, pid and temp files in /tmp.
