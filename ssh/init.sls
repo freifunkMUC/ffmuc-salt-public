@@ -57,6 +57,7 @@ ssh-{{ user }}:
     - shell: /bin/bash
     - home: {{ path }}
     - createhome: True
+    - remove_groups: False
     {%- if 'system_users' in group %}
     - groups:
       - nogroup
