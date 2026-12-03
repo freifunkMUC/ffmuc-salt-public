@@ -1,0 +1,51 @@
+#!/usr/bin/python3
+#
+# Icinga plugin: bird's OSPF instance on a gateway must have neighbours in state
+# Full. The protocol itself stays "up" without any adjacency, so the protocol
+# check does not see a lost adjacency. Neighbours in 2-Way (the non DR/BDR pairs
+# on a broadcast segment) are normal and ignored. CRITICAL without a Full
+# neighbour, WARNING with fewer than --min-full (default 2).
+# Runs `birdc show ospf neighbors` through sudo (icinga2.sudoers).
+#
+
+import argparse
+import subprocess
+import sys
+
+OK, WARNING, CRITICAL, UNKNOWN = 0, 1, 2, 3
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Check OSPF adjacencies in bird")
+    parser.add_argument("--min-full", type=int, default=2)
+    args = parser.parse_args()
+    try:
+        out = subprocess.run(
+            ["/usr/bin/sudo", "-n", "/usr/sbin/birdc", "show", "ospf", "neighbors"],
+            capture_output=True, text=True, timeout=20, check=True,
+        ).stdout
+    except (OSError, subprocess.SubprocessError) as err:
+        print(f"UNKNOWN - birdc failed: {err}")
+        return UNKNOWN
+    full = other = 0
+    for line in out.splitlines():
+        fields = line.split()
+        # Router ID, Pri, State (Full/DR), DTime, Interface, Router IP
+        if len(fields) >= 6 and fields[1].isdigit():
+            if fields[2].startswith("Full"):
+                full += 1
+            else:
+                other += 1
+    perf = f"full={full} other={other}"
+    if full == 0:
+        print(f"CRITICAL - no OSPF neighbour in state Full ({other} others) | {perf}")
+        return CRITICAL
+    if full < args.min_full:
+        print(f"WARNING - only {full} OSPF neighbour in state Full | {perf}")
+        return WARNING
+    print(f"OK - {full} OSPF neighbours Full, {other} other | {perf}")
+    return OK
+
+
+if __name__ == "__main__":
+    sys.exit(main())

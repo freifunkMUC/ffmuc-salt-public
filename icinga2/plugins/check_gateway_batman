@@ -1,0 +1,69 @@
+#!/usr/bin/python3
+#
+# Icinga plugin: every batman-adv domain (bat-<domain>) on a gateway must be in
+# gateway mode "server" and have batman neighbours. A lost gw_mode silently stops
+# clients of that domain from using this gateway; zero neighbours means the
+# domain is cut off (vx- tunnels to the other gateways and the nodes are gone).
+# CRITICAL: a domain not in server mode, or without any neighbour.
+# WARNING: a domain with fewer than --min-neighbours neighbours (default 3;
+# at least 4 on every domain on 03.12.2026, so one gateway in maintenance still passes).
+# Runs as root through sudo (batctl needs it, see icinga2.sudoers).
+#
+
+import argparse
+import re
+import subprocess
+import sys
+
+OK, WARNING, CRITICAL, UNKNOWN = 0, 1, 2, 3
+MAC = re.compile(r"(?:[0-9a-f]{2}:){5}[0-9a-f]{2}")
+
+
+def batctl(*args):
+    return subprocess.run(
+        ["/usr/local/sbin/batctl", *args], capture_output=True, text=True, timeout=20, check=True
+    ).stdout
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Check batman-adv gateway mode and neighbours")
+    parser.add_argument("--min-neighbours", type=int, default=3)
+    args = parser.parse_args()
+    try:
+        links = subprocess.run(
+            ["/sbin/ip", "-o", "link", "show"], capture_output=True, text=True, timeout=20, check=True
+        ).stdout
+        domains = sorted(
+            m.group(1) for m in re.finditer(r"^\d+:\s+bat-([^:@\s]+)", links, re.M)
+        )
+        if not domains:
+            print("CRITICAL - no bat-<domain> interfaces found")
+            return CRITICAL
+        crit, warn, counts = [], [], []
+        for dom in domains:
+            iface = "bat-" + dom
+            mode = batctl("meshif", iface, "gw").split(None, 1)[0]
+            if mode != "server":
+                crit.append(f"{iface} gw_mode {mode}")
+            lines = batctl("meshif", iface, "n").splitlines()
+            neigh = sum(1 for line in lines if MAC.search(line))
+            counts.append(neigh)
+            if neigh == 0:
+                crit.append(f"{iface} no neighbours")
+            elif neigh < args.min_neighbours:
+                warn.append(f"{iface} {neigh} neighbours")
+    except (OSError, subprocess.SubprocessError, IndexError) as err:
+        print(f"UNKNOWN - batctl failed: {err}")
+        return UNKNOWN
+    perf = f"domains={len(domains)} min_neighbours={min(counts)}"
+    if crit or warn:
+        code = CRITICAL if crit else WARNING
+        word = "CRITICAL" if crit else "WARNING"
+        print(f"{word} - {', '.join((crit + warn)[:8])} | {perf}")
+        return code
+    print(f"OK - {len(domains)} domains in gw_mode server, at least {min(counts)} neighbours each | {perf}")
+    return OK
+
+
+if __name__ == "__main__":
+    sys.exit(main())

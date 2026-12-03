@@ -11,6 +11,10 @@ nagios	ALL=NOPASSWD:	/usr/local/share/monitoring-plugins/check_conntrack_size
 # BGP sessions in bird, WireGuard handshake age (read only)
 nagios	ALL=NOPASSWD:	/usr/sbin/birdc show protocols
 nagios	ALL=NOPASSWD:	/usr/bin/wg show all latest-handshakes
+nagios	ALL=NOPASSWD:	/usr/sbin/birdc show ospf neighbors
+
+# Gateways: batman-adv gateway mode and neighbours (batctl needs root)
+nagios	ALL=NOPASSWD:	/usr/local/share/monitoring-plugins/check_gateway_batman
 
 # DHCP
 nagios  ALL=NOPASSWD:	/usr/local/sbin/dhcpd-pool

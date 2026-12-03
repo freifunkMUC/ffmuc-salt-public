@@ -1,0 +1,59 @@
+#!/usr/bin/python3
+#
+# Icinga plugin: share of the gateway's WireGuard peers (wgkex nodes on wg-<domain>)
+# with a handshake in the last --window seconds. Individual nodes come and go, so
+# single stale peers are normal; a collapse of the share on one gateway means the
+# tunnels as a whole are broken (UDP blocked, MTU, wgkex pushing no keys, wrong
+# endpoint). Only judged with at least --min-peers peers (a drained gateway
+# keeps few). WARNING below --warn percent, CRITICAL below --crit percent.
+# Runs `wg show all latest-handshakes` through sudo (icinga2.sudoers).
+#
+
+import argparse
+import re
+import subprocess
+import sys
+import time
+
+OK, WARNING, CRITICAL, UNKNOWN = 0, 1, 2, 3
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Check the share of fresh WireGuard handshakes")
+    parser.add_argument("--interface", default=r"^wg-", metavar="REGEX")
+    parser.add_argument("--window", type=int, default=300, metavar="SECONDS")
+    parser.add_argument("--warn", type=float, default=80, metavar="PERCENT")
+    parser.add_argument("--crit", type=float, default=50, metavar="PERCENT")
+    parser.add_argument("--min-peers", type=int, default=50)
+    args = parser.parse_args()
+    try:
+        out = subprocess.run(
+            ["/usr/bin/sudo", "-n", "/usr/bin/wg", "show", "all", "latest-handshakes"],
+            capture_output=True, text=True, timeout=20, check=True,
+        ).stdout
+    except (OSError, subprocess.SubprocessError) as err:
+        print(f"UNKNOWN - wg show failed: {err}")
+        return UNKNOWN
+    include = re.compile(args.interface)
+    now = int(time.time())
+    total = fresh = 0
+    for line in out.splitlines():
+        fields = line.split()
+        if len(fields) != 3 or not include.search(fields[0]):
+            continue
+        total += 1
+        if int(fields[2]) and now - int(fields[2]) <= args.window:
+            fresh += 1
+    perf = f"peers={total} fresh={fresh}"
+    if total < args.min_peers:
+        print(f"OK - only {total} peers (below {args.min_peers}, not judged; drained?) | {perf}")
+        return OK
+    pct = 100 * fresh / total
+    code = CRITICAL if pct < args.crit else WARNING if pct < args.warn else OK
+    word = {OK: "OK", WARNING: "WARNING", CRITICAL: "CRITICAL"}[code]
+    print(f"{word} - {fresh}/{total} peers ({pct:.0f} %) with a handshake in the last {args.window}s | {perf}")
+    return code
+
+
+if __name__ == "__main__":
+    sys.exit(main())
