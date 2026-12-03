@@ -12,11 +12,34 @@
 {#- The broker gives the nodes a tunnel MTU of 1375 (wgkex). The node CLAT drops
     IPv6 fragments, so Jool must fragment only above the tunnel MTU (default 1280). #}
 {%- set lowest_ipv6_mtu = salt['pillar.get']('netbox:config_context:parker:tunnel_mtu', 1375) %}
+{#- jool-dkms with a fix for UDP checksum 0 when Jool fragments (freifunkMUC/site-ffm#1070).
+    Built from the Ubuntu source package with one patch. Hold it, so apt does not replace it.
+    Remove this when the fix is in a released Jool package. Bump the file name and source_hash together.
+    The new module is used only after a module reload or a reboot: Salt does not reload it. #}
+{%- set jool_dkms_deb = 'jool-dkms_4.1.15-1+ffmuc1_all.deb' %}
+/var/cache/salt-pkgs/{{ jool_dkms_deb }}:
+  file.managed:
+    - source: https://apt.ffmuc.net/{{ jool_dkms_deb | replace('+', '%2B') }}
+    - source_hash: sha256=064d1a22fd4e099384534529b482de46113359b1a70f7f91dd622a1bbac7973d
+    - makedirs: True
+    - user: root
+    - group: root
+    - mode: "0644"
+
+jool-dkms:
+  pkg.installed:
+    - sources:
+      - jool-dkms: /var/cache/salt-pkgs/{{ jool_dkms_deb }}
+    - hold: True
+    - require:
+      - file: /var/cache/salt-pkgs/{{ jool_dkms_deb }}
+
 jool-packages:
   pkg.installed:
     - names:
-      - jool-dkms
       - jool-tools
+    - require:
+      - pkg: jool-dkms
 
 jool-config:
   file.managed:
