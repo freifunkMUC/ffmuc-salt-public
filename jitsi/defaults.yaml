@@ -148,6 +148,11 @@ jitsi:
     participant_selection_strategy: ""
     topology_strategy: ""        # e.g. VisitorTopologyStrategy
 
+  # Switch the lobby on in every new room once its first participant joined
+  # (prosody/files/mod_ffmuc_default_lobby.lua). Needs lobby_enabled; reserved r- rooms are skipped.
+  default_lobby:
+    enabled: false
+
   # Signed viewers-only rooms minted by meet-reserve (stacks/docker0*/meet-reserve),
   # verified by prosody/files/mod_ffmuc_signed_rooms.lua. Needs visitors.enabled.
   signed_rooms:

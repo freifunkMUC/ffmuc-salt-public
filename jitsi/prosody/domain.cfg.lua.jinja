@@ -53,6 +53,9 @@ VirtualHost "{{ jitsi.xmpp.xmpp_domain }}"
         {%- if jitsi.visitors.enabled and jitsi.signed_rooms.enabled %}
         "ffmuc_signed_rooms";
         {%- endif %}
+        {%- if jitsi.lobby_enabled and jitsi.default_lobby.enabled %}
+        "ffmuc_default_lobby"; -- lobby on in every new room, moderators may turn it off
+        {%- endif %}
         "filter_iq_rayo"; -- only room owners may start transcription/dial
         "filter_direct_messages"; -- no client-to-client messages that bypass lobby and chat rules
     }
