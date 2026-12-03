@@ -51,7 +51,6 @@ services:
       - ./config/rspamd/modules.d/kits_header_google_group.conf:/etc/rspamd/modules.d/kits_header_google_group.conf
       - ./config/rspamd/override.d/composites.conf:/etc/rspamd/override.d/composites.conf
       - ./config/rspamd/override.d/dkim_signing.conf:/etc/rspamd/override.d/dkim_signing.conf:ro
-      - ./cron/sa-learn:/etc/cron.d/sa-learn
     cap_add:
       - NET_ADMIN
     networks:
