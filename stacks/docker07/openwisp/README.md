@@ -43,8 +43,8 @@ they expire. Tests: `python3 -m unittest discover -s stacks/docker07/openwisp/te
    `docker compose -p openwisp --profile init run --rm admin-password` (in the stack directory with Komodo's `.env`) sets the password from `OPENWISP_ADMIN_PASSWORD`.
 4. NetBox config context of docker07, `backup.dump_commands`:
    `"openwisp.dump": "docker exec openwisp-postgres-1 sh -c 'exec pg_dump -Fc -Z0 -U \"$POSTGRES_USER\" \"$POSTGRES_DB\"'"`.
-   Postgres, Redis, InfluxDB and the static files are named volumes outside `/srv` (not in rustic): the dump is the
-   database backup, InfluxDB is rebuildable (device data refills it).
+   Redis, InfluxDB and the static files are named volumes outside `/srv` (not in rustic), Postgres is a bind
+   (`/srv/docker/openwisp-postgres19`, PostgreSQL 19 layout): the dump is the database backup, InfluxDB is rebuildable (device data refills it).
 5. DNS: `openwisp.ov.ffmuc.net` as for the other `ov` names.
 
 ## Hardening and exceptions (lab, 23.11.)
