@@ -19,9 +19,11 @@ grafana:
     - clean_file: True
     - require:
       - cmd: grafana-repo-key
-# install grafana
+# install grafana, pinned and held (bump by PR; per host override: NetBox context grafana.version)
   pkg.installed:
     - name: grafana
+    - version: '{{ salt['config.get']('netbox:config_context:grafana:version', '13.3.2') }}'
+    - hold: True
     - require:
       - pkgrepo: grafana
   service.running:
