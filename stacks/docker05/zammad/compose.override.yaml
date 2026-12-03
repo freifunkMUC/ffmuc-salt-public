@@ -1,5 +1,5 @@
 ---
-# FFMUC changes on top of zammad/zammad-docker-compose v17.5.5.
+# FFMUC changes on top of zammad/zammad-docker-compose v17.6.2.
 # compose.yaml is the upstream docker-compose.yml, unchanged.
 # Images are pinned here. The other values that compose.yaml reads from
 # .env (POSTGRES_USER, NGINX_EXPOSE_PORT, ...) and the secret POSTGRES_PASS
@@ -19,8 +19,12 @@ x-hardening: &hardening
 
 services:
   zammad-backup:
+    restart: unless-stopped
     image: *zammad-image
     security_opt: ["no-new-privileges:true"]
+    # runs as root; keeps only what writing into the uid 1000 dump dir needs
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER]
     mem_limit: 512m
     environment:
       # tar of the live storage exits 1 ("file changed as we read it") and
@@ -35,6 +39,7 @@ services:
     volumes: *ffmuc-app-mounts
     mem_limit: 1g
   zammad-nginx:
+    restart: unless-stopped
     <<: *hardening
     image: *zammad-image
     # favicon and app icon, nginx serves them from public/
@@ -51,25 +56,30 @@ services:
       retries: 3
     mem_limit: 256m
   zammad-railsserver:
+    restart: unless-stopped
     <<: *hardening
     image: *zammad-image
     volumes: *ffmuc-app-mounts
     mem_limit: 2g
   zammad-scheduler:
+    restart: unless-stopped
     <<: *hardening
     image: *zammad-image
     volumes: *ffmuc-app-mounts
     mem_limit: 2g
   zammad-websocket:
+    restart: unless-stopped
     <<: *hardening
     image: *zammad-image
     volumes: *ffmuc-app-mounts
     mem_limit: 1g
   zammad-memcached:
+    restart: unless-stopped
     <<: *hardening
     mem_limit: 384m
     image: memcached:1.6.45-alpine@sha256:084fb554292d1447bc2c68b80c2331b98834514f56c866bc21a61be3c2ee376d
   zammad-redis:
+    restart: unless-stopped
     security_opt: ["no-new-privileges:true"]
     mem_limit: 256m
     image: redis:8.12.0-alpine@sha256:5af80107c1eeecb484a2269b80a26d12bfa6521787da4663bd9f19f60a163483
@@ -77,6 +87,7 @@ services:
     cap_drop:
       - ALL
   zammad-postgresql:
+    restart: unless-stopped
     # new directory for Postgres 19 (data in 19/docker below the mount, !override drops the base file's mount); the old ones stay as the way back
     security_opt: ["no-new-privileges:true"]
     mem_limit: 2g
@@ -87,6 +98,7 @@ services:
     volumes: !override
       - /srv/docker/postgresql19-zammad:/var/lib/postgresql:z
   zammad-elasticsearch:
+    restart: unless-stopped
     <<: *hardening
     mem_limit: 4g
     image: elasticsearch:9.5.7@sha256:5de5288b464c7bc4445637979d505255fc673fa45ad938ba846badc866c4464d
