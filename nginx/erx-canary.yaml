@@ -1,0 +1,9 @@
+---
+# ER-X / ER-X SFP nodes on Gluon v2023.2 that get the stage 1 firmware (flash layout migration).
+# nginx matches the source address of the autoupdater request; list ER-X nodes only.
+# mode: off (default, also for missing or invalid values) | canary (listed nodes).
+# Every rollout wave is a PR that changes this file. An empty list in mode canary changes nothing.
+mode: "off"  # keep the quotes: YAML reads a bare off as false (rendered as off as well)
+nodes: []
+# Target of /erx-ka/ (migration package); a plain directory name, else the alias answers 404.
+ka_directory: "gluon-v2025.1.x_v2023.1.x"
