@@ -1,4 +1,4 @@
-{%- from 'iptables/jitsi_map.jinja' import ssh_sources, own_v4, own_v6, meet_net, nebula_dport with context %}
+{%- from 'iptables/jitsi_map.jinja' import ssh_sources, jicofo_hosts, own_v4, own_v6, meet_net, nebula_dport with context %}
 # Managed with Salt
 # Jitsi bridge firewall as a native nftables table (same rules as jitsi_rules.v4/v6.jinja for jvb).
 # Only this table is replaced; fail2ban keeps its own table.
@@ -43,7 +43,8 @@ table inet jitsi {
     ip6 saddr { 2001:678:e68:fff0::/64, 2001:678:ed0:fff0::/64, fe80::/10 } tcp dport 179 accept
     udp dport {{ nebula_dport | string | replace(':', '-') }} accept
     # Icinga agent API and colibri websocket (proxied by the jicofo nginx) over the overlay
-    iifname "nebula1" ip saddr {{ meet_net }} tcp dport { 5665, 9090 } accept
+    iifname "nebula1" ip saddr {{ meet_net }} tcp dport 5665 accept
+    iifname "nebula1" ip saddr { {{ jicofo_hosts | join(', ') }} } tcp dport 9090 accept
     reject with icmpx type port-unreachable
   }
 }

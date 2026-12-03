@@ -1,4 +1,4 @@
-{%- from 'iptables/jitsi_map.jinja' import ssh_sources, web_public, own_v6, cf_v6, nebula_dport with context %}
+{%- from 'iptables/jitsi_map.jinja' import ssh_sources, web_public, sip_peers, sip_enabled, own_v6, cf_v6, nebula_dport with context %}
 # Managed with Salt
 
 *raw
@@ -32,10 +32,17 @@ COMMIT
 -A INPUT -p udp -m udp --dport 60001:60010 -j ACCEPT
 {%- endif %}
 {#- BGP to the site gateways: underlay prefixes and link-local #}
--A INPUT -s 2001:678:e68:fff0::/64 -p tcp -m tcp --dport 179 -j ACCEPT
--A INPUT -s 2001:678:ed0:fff0::/64 -p tcp -m tcp --dport 179 -j ACCEPT
--A INPUT -s fe80::/10 -p tcp -m tcp --dport 179 -j ACCEPT
+{%- set bgp_if = '-i vlan101 ' if jitsi_role == 'call' else '' %}
+-A INPUT {{ bgp_if }}-s 2001:678:e68:fff0::/64 -p tcp -m tcp --dport 179 -j ACCEPT
+-A INPUT {{ bgp_if }}-s 2001:678:ed0:fff0::/64 -p tcp -m tcp --dport 179 -j ACCEPT
+-A INPUT {{ bgp_if }}-s fe80::/10 -p tcp -m tcp --dport 179 -j ACCEPT
+{%- if jitsi_role == 'call' and nebula_dport is string %}
+{%- for src in own_v6 %}
+-A INPUT -s {{ src }} -p udp -m udp --dport {{ nebula_dport }} -j ACCEPT
+{%- endfor %}
+{%- else %}
 -A INPUT -p udp -m udp --dport {{ nebula_dport }} -j ACCEPT
+{%- endif %}
 {%- if jitsi_role == 'jicofo' %}
 {%- if web_public %}
 -A INPUT -p tcp -m multiport --dports 80,443 -j ACCEPT
@@ -45,6 +52,14 @@ COMMIT
 {%- endfor %}
 {%- endif %}
 {%- elif jitsi_role == 'call' %}
+{%- for src in own_v6 %}
+-A INPUT -s {{ src }} -p udp -m udp --sport 10000 -j ACCEPT
+{%- endfor %}
+{%- if sip_enabled %}
+{%- for peer in sip_peers if ':' in peer %}
+-A INPUT -s {{ peer }} -j ACCEPT
+{%- endfor %}
+{%- endif %}
 {%- endif %}
 -A INPUT -j REJECT --reject-with icmp6-port-unreachable
 
