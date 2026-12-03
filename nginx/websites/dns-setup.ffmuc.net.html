@@ -639,7 +639,7 @@
     <p data-lang="en" class="visible">Free, private, European DNS resolver by Freifunk München</p>
     <p data-lang="de">Freier, privater, europäischer DNS-Resolver von Freifunk München</p>
     <div class="badges">
-        <span class="badge"><svg><use href="#icon-shield"/></svg> <span data-lang="en" class="visible">No Logging</span><span data-lang="de">Kein Logging</span></span>
+        <span class="badge"><svg><use href="#icon-shield"/></svg> <span data-lang="en" class="visible">No Query Logs</span><span data-lang="de">Keine Anfrage-Logs</span></span>
         <span class="badge"><svg><use href="#icon-globe"/></svg> <span data-lang="en" class="visible">EU Hosted</span><span data-lang="de">EU-gehostet</span></span>
         <span class="badge"><svg><use href="#icon-lock"/></svg> DNSSEC</span>
         <span class="badge"><svg><use href="#icon-zap"/></svg> <span data-lang="en" class="visible">Free forever</span><span data-lang="de">Für immer kostenlos</span></span>
@@ -737,8 +737,8 @@
             <div class="label">
                 <h3 data-lang="en" class="visible">Our Privacy Promise</h3>
                 <h3 data-lang="de">Unser Datenschutz-Versprechen</h3>
-                <p data-lang="en" class="visible">Zero logging, zero tracking, full transparency</p>
-                <p data-lang="de">Kein Logging, kein Tracking, volle Transparenz</p>
+                <p data-lang="en" class="visible">No query logs, no tracking, full transparency</p>
+                <p data-lang="de">Keine Anfrage-Logs, kein Tracking, volle Transparenz</p>
             </div>
             <svg class="chevron"><use href="#icon-chevron"/></svg>
         </div>
@@ -746,7 +746,7 @@
             <div data-lang="en" style="font-size:14px;line-height:1.7;">
                 <p style="margin-bottom:12px;">We take your privacy seriously. Here's what our DNS resolver <strong>does not do</strong>:</p>
                 <ul style="margin:0 0 12px 20px;">
-                    <li><strong>No query logging</strong> — We do not store, log, or record any DNS queries or your IP address.</li>
+                    <li><strong>No query logging</strong> — We do not store or log DNS queries. Rate limits look at recent queries per IP address in memory only. The HTTPS front end (DoH) keeps technical access logs without query contents and with shortened IP addresses (IPv4 /24, IPv6 /64), deleted after 14 days at the latest.</li>
                     <li><strong>No data selling</strong> — Your data is never shared with, sold to, or made available to third parties.</li>
                     <li><strong>No tracking</strong> — We do not use cookies, analytics, or any form of user tracking.</li>
                     <li><strong>No filtering or censorship</strong> — We return unmodified DNS responses, validated with DNSSEC.</li>
@@ -760,7 +760,7 @@
             <div data-lang="de" style="font-size:14px;line-height:1.7;">
                 <p style="margin-bottom:12px;">Wir nehmen deinen Datenschutz ernst. Folgendes macht unser DNS-Resolver <strong>nicht</strong>:</p>
                 <ul style="margin:0 0 12px 20px;">
-                    <li><strong>Kein Query-Logging</strong> — Wir speichern, protokollieren oder erfassen keine DNS-Anfragen oder deine IP-Adresse.</li>
+                    <li><strong>Kein Query-Logging</strong> — Wir speichern oder protokollieren keine DNS-Anfragen. Für Rate-Limits werten wir die letzten Anfragen pro IP-Adresse nur im Arbeitsspeicher aus. Der HTTPS-Zugang (DoH) führt technische Zugriffsprotokolle ohne Anfrageinhalt und mit gekürzten IP-Adressen (IPv4 /24, IPv6 /64), gelöscht nach spätestens 14 Tagen.</li>
                     <li><strong>Kein Datenverkauf</strong> — Deine Daten werden niemals an Dritte weitergegeben, verkauft oder zugänglich gemacht.</li>
                     <li><strong>Kein Tracking</strong> — Wir verwenden keine Cookies, Analysetools oder sonstige Nutzerverfolgung.</li>
                     <li><strong>Keine Filterung oder Zensur</strong> — Wir liefern unveränderte DNS-Antworten, validiert mit DNSSEC.</li>
@@ -1460,8 +1460,8 @@ stamp = 'sdns://AQcAAAAAAAAADzUuMS42Ni4yNTU6ODQ0MyAH0Hrxz9xdmXadPwJmkKcESWXCdCds
             <a href="https://mitglieder.ffmuc.net" target="_blank" rel="noopener"><span data-lang="en" class="visible">Membership</span><span data-lang="de">Mitgliedschaft</span></a>
             <a href="https://ffmuc.net/impressum/" target="_blank" rel="noopener"><span data-lang="en" class="visible">Imprint</span><span data-lang="de">Impressum</span></a>
         </div>
-        <p data-lang="en" class="visible">Operated by <a href="https://ffmuc.net" target="_blank" rel="noopener">Freie Netze München e.V.</a><br>No logging · No filtering · No censorship · DNSSEC validated</p>
-        <p data-lang="de">Betrieben von <a href="https://ffmuc.net" target="_blank" rel="noopener">Freie Netze München e.V.</a><br>Kein Logging · Keine Filterung · Keine Zensur · DNSSEC-validiert</p>
+        <p data-lang="en" class="visible">Operated by <a href="https://ffmuc.net" target="_blank" rel="noopener">Freie Netze München e.V.</a><br>No query logs · No filtering · No censorship · DNSSEC validated</p>
+        <p data-lang="de">Betrieben von <a href="https://ffmuc.net" target="_blank" rel="noopener">Freie Netze München e.V.</a><br>Keine Anfrage-Logs · Keine Filterung · Keine Zensur · DNSSEC-validiert</p>
     </div>
 </div>
 
