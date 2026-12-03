@@ -41,6 +41,21 @@ asterisk:
     - group: asterisk
     - mode: "0640"
 
+# The call detail records (caller numbers) were never rotated. Empty files are rotated too, so old ones expire.
+/etc/logrotate.d/asterisk-cdr:
+  file.managed:
+    - contents: |
+        /var/log/asterisk/cdr-csv/*.csv {
+          daily
+          rotate 7
+          compress
+          delaycompress
+          copytruncate
+          missingok
+        }
+    - require:
+      - pkg: asterisk
+
 /var/lib/asterisk/sounds/de:
   file.directory
 

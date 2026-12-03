@@ -86,6 +86,33 @@ jvb-logging-bandwidthallocator:
     - watch_in:
       - service: jitsi-videobridge2
 
+# ICE pair lines carry client addresses and the BWE classes are most of the volume. The files are read at
+# the next JVB start; deliberately no watch_in, so a highstate never drops running meetings.
+{%- for logger in ["org.ice4j", "org.jitsi.nlj.rtp.bandwidthestimation2"] %}
+
+jvb-logging-{{ logger }}:
+  file.append:
+    - name: /etc/jitsi/videobridge/logging.properties
+    - text: {{ logger }}.level=WARNING
+    - require:
+      - pkg: jitsi-videobridge2
+{%- endfor %}
+
+# Log lines carry room names and client addresses: keep three days.
+/etc/logrotate.d/jitsi-videobridge:
+  file.managed:
+    - contents: |
+        /var/log/jitsi/jvb.log {
+          daily
+          rotate 3
+          compress
+          delaycompress
+          copytruncate
+          missingok
+        }
+    - require:
+      - pkg: jitsi-videobridge2
+
 /etc/systemd/system/jitsi-videobridge2.service.d/override.conf:
   file.managed:
     - source: salt://jitsi/videobridge/systemd-override.conf
