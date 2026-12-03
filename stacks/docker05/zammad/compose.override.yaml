@@ -4,7 +4,7 @@
 # Images are pinned here. The other values that compose.yaml reads from
 # .env (POSTGRES_USER, NGINX_EXPOSE_PORT, ...) and the secret POSTGRES_PASS
 # come from the Komodo Stack environment.
-x-zammad-image: &zammad-image ghcr.io/zammad/zammad:7.3.0-0001@sha256:4208261ceecd31b70ba28ce03c5c7250af75ba8dd4f04d5ba4a3958087b3bd8d
+x-zammad-image: &zammad-image ghcr.io/zammad/zammad:7.3.1-0001@sha256:fe3868e05b575d96bb5627f34621ae847ac4deb4160a76122edcb06dfa431b6e
 
 x-ffmuc-app-mounts: &ffmuc-app-mounts
   - /srv/docker/zammad-backup:/var/tmp/zammad:ro
