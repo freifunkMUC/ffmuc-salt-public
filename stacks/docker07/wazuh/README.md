@@ -1,7 +1,7 @@
 # Wazuh manager (docker07)
 
 Single-node Wazuh 4.14 (manager, indexer, dashboard), after upstream
-[wazuh-docker](https://github.com/wazuh/wazuh-docker) v4.14.10 `single-node`.
+[wazuh-docker](https://github.com/wazuh/wazuh-docker) v4.14.11 `single-node`.
 Agents will be rolled out by a Salt state `wazuh-agent` (follow-up PR, together with the Nebula rule).
 
 - Dashboard `https://wazuh.ov.ffmuc.net` (internal only: Nebula and internal VLAN, docker07 has no public address), Traefik without `noc-auth`: the dashboard logs in itself,

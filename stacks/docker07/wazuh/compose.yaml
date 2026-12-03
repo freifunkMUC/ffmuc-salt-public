@@ -1,5 +1,5 @@
 ---
-# Wazuh 4.14 single node (manager, indexer, dashboard), after upstream wazuh-docker v4.14.10 single-node.
+# Wazuh 4.14 single node (manager, indexer, dashboard), after upstream wazuh-docker v4.14.11 single-node.
 # Setup, secrets and rollback: README.md. Secrets come from Komodo, never from this directory.
 # Deviations from upstream: images by digest; certs, users and secrets are not in the repo; 1514/1515 only on the
 # Nebula address; 55000 and 9200 not published; dashboard on wazuh.ov.ffmuc.net with its own OIDC login (Keycloak noc), TLS ends at Traefik.
