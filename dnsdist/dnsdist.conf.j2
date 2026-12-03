@@ -78,18 +78,18 @@ addAction(encryptedRule, LuaAction(countEncryptedQuery), {name="Count-Encrypted"
 addAction(QTypeRule(DNSQType.ANY), RCodeAction(DNSRCode.NOTIMP), {name="Drop ANY"})
 addAction(RegexRule(".*\\.(10|168\\.192|(1[6-9]|2[0-9]|3[0-1])\\.172)\\.in-addr\\.arpa$"), RCodeAction(DNSRCode.NXDOMAIN), {name="RFC1918-PTR-NXDOMAIN"})
 -- This adds more UDP threads https://dnsdist.org/advanced/tuning.html
-addLocal("0.0.0.0", {reusePort=true})
-addLocal("0.0.0.0", {reusePort=true})
-addLocal("0.0.0.0", {reusePort=true})
-addLocal("0.0.0.0", {reusePort=true})
-addLocal("0.0.0.0", {reusePort=true})
-addLocal("0.0.0.0", {reusePort=true})
-addLocal("0.0.0.0", {reusePort=true})
-addLocal("0.0.0.0", {reusePort=true})
-addLocal("::", {reusePort=true})
-addLocal("::", {reusePort=true})
-addLocal("::", {reusePort=true})
-addLocal("::", {reusePort=true})
+addLocal("0.0.0.0", {reusePort=true, enableProxyProtocol=false})
+addLocal("0.0.0.0", {reusePort=true, enableProxyProtocol=false})
+addLocal("0.0.0.0", {reusePort=true, enableProxyProtocol=false})
+addLocal("0.0.0.0", {reusePort=true, enableProxyProtocol=false})
+addLocal("0.0.0.0", {reusePort=true, enableProxyProtocol=false})
+addLocal("0.0.0.0", {reusePort=true, enableProxyProtocol=false})
+addLocal("0.0.0.0", {reusePort=true, enableProxyProtocol=false})
+addLocal("0.0.0.0", {reusePort=true, enableProxyProtocol=false})
+addLocal("::", {reusePort=true, enableProxyProtocol=false})
+addLocal("::", {reusePort=true, enableProxyProtocol=false})
+addLocal("::", {reusePort=true, enableProxyProtocol=false})
+addLocal("::", {reusePort=true, enableProxyProtocol=false})
 
 {%- if 'webfrontend' in grains.id %}
 ssl_cert="/etc/letsencrypt/live/ffmuc.net/fullchain.pem"
@@ -115,34 +115,45 @@ ddr_key="{{ ddr_cert_dir }}/privkey.pem"
 {%- endif %}
 
 -- listen for DoT on external interface
-addTLSLocal("0.0.0.0", {{ dot_cert_args }}, { numberOfStoredSessions=0, reusePort=true, tcpFastOpenQueueSize=20, minTLSVersion="tls1.2" })
-addTLSLocal("0.0.0.0", {{ dot_cert_args }}, { numberOfStoredSessions=0, reusePort=true, tcpFastOpenQueueSize=20, minTLSVersion="tls1.2" })
-addTLSLocal("0.0.0.0", {{ dot_cert_args }}, { numberOfStoredSessions=0, reusePort=true, tcpFastOpenQueueSize=20, minTLSVersion="tls1.2" })
-addTLSLocal("0.0.0.0", {{ dot_cert_args }}, { numberOfStoredSessions=0, reusePort=true, tcpFastOpenQueueSize=20, minTLSVersion="tls1.2" })
-addTLSLocal("[::]", {{ dot_cert_args }}, { numberOfStoredSessions=0, reusePort=true, tcpFastOpenQueueSize=20, minTLSVersion="tls1.2" })
-addTLSLocal("[::]", {{ dot_cert_args }}, { numberOfStoredSessions=0, reusePort=true, tcpFastOpenQueueSize=20, minTLSVersion="tls1.2" })
-addTLSLocal("[::]", {{ dot_cert_args }}, { numberOfStoredSessions=0, reusePort=true, tcpFastOpenQueueSize=20, minTLSVersion="tls1.2" })
-addTLSLocal("[::]", {{ dot_cert_args }}, { numberOfStoredSessions=0, reusePort=true, tcpFastOpenQueueSize=20, minTLSVersion="tls1.2" })
+addTLSLocal("0.0.0.0", {{ dot_cert_args }}, { numberOfStoredSessions=0, reusePort=true, tcpFastOpenQueueSize=20, minTLSVersion="tls1.2", enableProxyProtocol=false })
+addTLSLocal("0.0.0.0", {{ dot_cert_args }}, { numberOfStoredSessions=0, reusePort=true, tcpFastOpenQueueSize=20, minTLSVersion="tls1.2", enableProxyProtocol=false })
+addTLSLocal("0.0.0.0", {{ dot_cert_args }}, { numberOfStoredSessions=0, reusePort=true, tcpFastOpenQueueSize=20, minTLSVersion="tls1.2", enableProxyProtocol=false })
+addTLSLocal("0.0.0.0", {{ dot_cert_args }}, { numberOfStoredSessions=0, reusePort=true, tcpFastOpenQueueSize=20, minTLSVersion="tls1.2", enableProxyProtocol=false })
+addTLSLocal("[::]", {{ dot_cert_args }}, { numberOfStoredSessions=0, reusePort=true, tcpFastOpenQueueSize=20, minTLSVersion="tls1.2", enableProxyProtocol=false })
+addTLSLocal("[::]", {{ dot_cert_args }}, { numberOfStoredSessions=0, reusePort=true, tcpFastOpenQueueSize=20, minTLSVersion="tls1.2", enableProxyProtocol=false })
+addTLSLocal("[::]", {{ dot_cert_args }}, { numberOfStoredSessions=0, reusePort=true, tcpFastOpenQueueSize=20, minTLSVersion="tls1.2", enableProxyProtocol=false })
+addTLSLocal("[::]", {{ dot_cert_args }}, { numberOfStoredSessions=0, reusePort=true, tcpFastOpenQueueSize=20, minTLSVersion="tls1.2", enableProxyProtocol=false })
 
 -- listen for DoQ on external interface
-addDOQLocal("0.0.0.0", {{ doq_cert_args }}, { reusePort=true })
-addDOQLocal("0.0.0.0", {{ doq_cert_args }}, { reusePort=true })
-addDOQLocal("[::]", {{ doq_cert_args }}, { reusePort=true })
-addDOQLocal("[::]", {{ doq_cert_args }}, { reusePort=true})
+addDOQLocal("0.0.0.0", {{ doq_cert_args }}, { reusePort=true, enableProxyProtocol=false })
+addDOQLocal("0.0.0.0", {{ doq_cert_args }}, { reusePort=true, enableProxyProtocol=false })
+addDOQLocal("[::]", {{ doq_cert_args }}, { reusePort=true, enableProxyProtocol=false })
+addDOQLocal("[::]", {{ doq_cert_args }}, { reusePort=true, enableProxyProtocol=false })
 
+-- DoH: haproxy sends the client address as PROXY v2 (loopback, and the peer webfrontends for failover)
+-- Other binds set enableProxyProtocol=false, so only DoH requires the header
+{%- set proxy_acl = ['"127.0.0.1/32"', '"::1/128"'] %}
+{%- if 'muc01' in salt['pillar.get']('netbox:site:slug') %}
+  {%- do proxy_acl.extend(['"10.80.248.73/32"', '"10.80.248.74/32"']) %}
+{%- elif 'vie01' in salt['pillar.get']('netbox:site:slug') %}
+  {%- do proxy_acl.extend(['"10.80.248.36/32"', '"10.80.248.37/32"']) %}
+{%- endif %}
+setProxyProtocolACL({ {{ proxy_acl | join(", ") }} })
+-- optional, off: per-client DoH rate (real address); setMaxTCPConnectionsPerClient still sees only haproxy
+-- addAction(AndRule({IncomingProtocolRule("DoH"), MaxQPSIPRule(200, 32, 64, 400)}), RCodeAction(DNSRCode.REFUSED), {name="DoH-Client-Rate"})
 -- listen for DoH on localhost for reverse proxy
-addDOHLocal("127.0.0.1:445", nil, nil, "/dns-query", { numberOfStoredSessions=0, reusePort=true, trustForwardedForHeader=true, keepIncomingHeaders=true })
-addDOHLocal("127.0.0.1:445", nil, nil, "/dns-query", { numberOfStoredSessions=0, reusePort=true, trustForwardedForHeader=true, keepIncomingHeaders=true })
-addDOHLocal("127.0.0.1:445", nil, nil, "/dns-query", { numberOfStoredSessions=0, reusePort=true, trustForwardedForHeader=true, keepIncomingHeaders=true })
-addDOHLocal("127.0.0.1:445", nil, nil, "/dns-query", { numberOfStoredSessions=0, reusePort=true, trustForwardedForHeader=true, keepIncomingHeaders=true })
-addDOHLocal("[::1]:445", nil, nil, "/dns-query", { numberOfStoredSessions=0, reusePort=true, trustForwardedForHeader=true, keepIncomingHeaders=true })
-addDOHLocal("[::1]:445", nil, nil, "/dns-query", { numberOfStoredSessions=0, reusePort=true, trustForwardedForHeader=true, keepIncomingHeaders=true })
-addDOHLocal("[::1]:445", nil, nil, "/dns-query", { numberOfStoredSessions=0, reusePort=true, trustForwardedForHeader=true, keepIncomingHeaders=true })
-addDOHLocal("[::1]:445", nil, nil, "/dns-query", { numberOfStoredSessions=0, reusePort=true, trustForwardedForHeader=true, keepIncomingHeaders=true })
+addDOHLocal("127.0.0.1:445", nil, nil, "/dns-query", { numberOfStoredSessions=0, reusePort=true, keepIncomingHeaders=true, enableProxyProtocol=true, proxyProtocolOutsideTLS=true })
+addDOHLocal("127.0.0.1:445", nil, nil, "/dns-query", { numberOfStoredSessions=0, reusePort=true, keepIncomingHeaders=true, enableProxyProtocol=true, proxyProtocolOutsideTLS=true })
+addDOHLocal("127.0.0.1:445", nil, nil, "/dns-query", { numberOfStoredSessions=0, reusePort=true, keepIncomingHeaders=true, enableProxyProtocol=true, proxyProtocolOutsideTLS=true })
+addDOHLocal("127.0.0.1:445", nil, nil, "/dns-query", { numberOfStoredSessions=0, reusePort=true, keepIncomingHeaders=true, enableProxyProtocol=true, proxyProtocolOutsideTLS=true })
+addDOHLocal("[::1]:445", nil, nil, "/dns-query", { numberOfStoredSessions=0, reusePort=true, keepIncomingHeaders=true, enableProxyProtocol=true, proxyProtocolOutsideTLS=true })
+addDOHLocal("[::1]:445", nil, nil, "/dns-query", { numberOfStoredSessions=0, reusePort=true, keepIncomingHeaders=true, enableProxyProtocol=true, proxyProtocolOutsideTLS=true })
+addDOHLocal("[::1]:445", nil, nil, "/dns-query", { numberOfStoredSessions=0, reusePort=true, keepIncomingHeaders=true, enableProxyProtocol=true, proxyProtocolOutsideTLS=true })
+addDOHLocal("[::1]:445", nil, nil, "/dns-query", { numberOfStoredSessions=0, reusePort=true, keepIncomingHeaders=true, enableProxyProtocol=true, proxyProtocolOutsideTLS=true })
 
 {%- set address = salt['pillar.get']('netbox:primary_ip4:address') | regex_replace('/\d+$','') %}
 -- listen for DoH on nebula for failover
-addDOHLocal("{{ address }}:445", nil, nil, "/dns-query", { numberOfStoredSessions=0, reusePort=true, trustForwardedForHeader=true, keepIncomingHeaders=true })
+addDOHLocal("{{ address }}:445", nil, nil, "/dns-query", { numberOfStoredSessions=0, reusePort=true, keepIncomingHeaders=true, enableProxyProtocol=true, proxyProtocolOutsideTLS=true })
 
 {#- DNSCrypt: identical resolver certificates on all webfrontends (anycast), from the pillar, see dnsdist/init.sls #}
 {%- set dnscrypt_certs = salt['pillar.get']('netbox:config_context:dnsdist:dnscrypt_certs', {}) %}
@@ -155,7 +166,7 @@ addDNSCryptBind("{{ addr }}",
   "2.dnscrypt-cert.ffmuc.net",
   { {%- for name in dnscrypt_certs | sort %}"/var/lib/dnsdist/dnscrypt/{{ name }}.cert"{{ ', ' if not loop.last }}{%- endfor %} },
   { {%- for name in dnscrypt_certs | sort %}"/var/lib/dnsdist/dnscrypt/{{ name }}.key"{{ ', ' if not loop.last }}{%- endfor %} },
-  { reusePort=true, tcpFastOpenQueueSize=20 }
+  { reusePort=true, tcpFastOpenQueueSize=20, enableProxyProtocol=false }
 )
 {%- endfor %}
 {% else %}
