@@ -40,7 +40,8 @@ polld-python3-virtualenv:
 /srv/polld/polld-git:
   git.latest:
     - name: https://github.com/freifunkMUC/polld.git
-    - rev: main
+    {# renovate: datasource=git-refs depName=https://github.com/freifunkMUC/polld branch=main (bump after reviewing the change) #}
+    - rev: 6d83c099da5d91a078267cac3781936887e571bb
     - target: /srv/polld/polld-git
     - user: polld
     - force_reset: True
@@ -73,6 +74,12 @@ polld-python3-virtualenv:
   file.managed:
     - source: salt://parker/polld/polld.yaml.jinja
     - template: jinja
+    - user: root
+    - group: polld
+    - mode: "0640"
+    - show_changes: False
+    - require:
+      - group: group-polld
     - context:
         # Read token of the main NetBox (ipam.prefix view), NetBox context "parker".
         netbox_token: {{ salt['pillar.get']('netbox:config_context:parker:polld:netbox_token') }}
