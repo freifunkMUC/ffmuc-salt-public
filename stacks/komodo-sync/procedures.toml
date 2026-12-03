@@ -46,7 +46,6 @@ executions = [
 name = "docker04"
 executions = [
   { execution.type = "DeployStackIfChanged", execution.params.stack = "docker04-conferencemapper" },
-  { execution.type = "DeployStackIfChanged", execution.params.stack = "docker04-diun" },
   { execution.type = "DeployStackIfChanged", execution.params.stack = "docker04-excalidraw-backend" },
   { execution.type = "DeployStackIfChanged", execution.params.stack = "docker04-meet-pad" },
   { execution.type = "DeployStackIfChanged", execution.params.stack = "docker04-meet-reserve" },
@@ -60,7 +59,6 @@ executions = [
 [[procedure.config.stage]]
 name = "docker05"
 executions = [
-  { execution.type = "DeployStackIfChanged", execution.params.stack = "docker05-diun" },
   { execution.type = "DeployStackIfChanged", execution.params.stack = "docker05-meet-reserve" },
   { execution.type = "DeployStackIfChanged", execution.params.stack = "docker05-speedtest" },
 ]
@@ -68,7 +66,6 @@ executions = [
 [[procedure.config.stage]]
 name = "docker06"
 executions = [
-  { execution.type = "DeployStackIfChanged", execution.params.stack = "docker06-diun" },
   { execution.type = "DeployStackIfChanged", execution.params.stack = "docker06-meet-reserve" },
   { execution.type = "DeployStackIfChanged", execution.params.stack = "docker06-mastodon-paywall" },
   { execution.type = "DeployStackIfChanged", execution.params.stack = "docker06-packetyeeter-analyzer" },
@@ -77,7 +74,6 @@ executions = [
 [[procedure.config.stage]]
 name = "docker07"
 executions = [
-  { execution.type = "DeployStackIfChanged", execution.params.stack = "docker07-diun" },
   { execution.type = "DeployStackIfChanged", execution.params.stack = "docker07-meet-reserve" },
   { execution.type = "DeployStackIfChanged", execution.params.stack = "docker07-speedtest" },
   { execution.type = "DeployStackIfChanged", execution.params.stack = "docker07-bgpalerter" },

@@ -3,6 +3,7 @@ name = "docker04-etherpad"
 tags = ["ffmuc"]
 deploy = false
 [stack.config]
+poll_for_updates = true
 server = "docker04"
 project_name = "etherpad"
 repo = "freifunkMUC/ffmuc-salt-public"
@@ -20,6 +21,7 @@ name = "docker04-hedgedoc"
 tags = ["ffmuc"]
 deploy = false
 [stack.config]
+poll_for_updates = true
 server = "docker04"
 project_name = "hedgedoc"
 repo = "freifunkMUC/ffmuc-salt-public"
@@ -37,6 +39,7 @@ name = "docker04-dokuwiki"
 tags = ["ffmuc"]
 deploy = false
 [stack.config]
+poll_for_updates = true
 server = "docker04"
 project_name = "dokuwiki"
 repo = "freifunkMUC/ffmuc-salt-public"
@@ -49,6 +52,7 @@ name = "docker04-conferencemapper"
 tags = ["ffmuc"]
 deploy = false
 [stack.config]
+poll_for_updates = true
 server = "docker04"
 project_name = "conferencemapper"
 repo = "freifunkMUC/ffmuc-salt-public"
@@ -57,25 +61,11 @@ run_directory = "stacks/docker04/conferencemapper"
 file_paths = ["compose.yaml"]
 
 [[stack]]
-name = "docker04-diun"
-tags = ["ffmuc"]
-deploy = false
-[stack.config]
-server = "docker04"
-project_name = "diun"
-repo = "freifunkMUC/ffmuc-salt-public"
-branch = "main"
-run_directory = "stacks/docker04/diun"
-file_paths = ["compose.yaml"]
-environment = """
-DIUN_SLACK_WEBHOOK_URL = [[DIUN_SLACK_WEBHOOK_URL]]
-"""
-
-[[stack]]
 name = "docker04-excalidraw-backend"
 tags = ["ffmuc"]
 deploy = false
 [stack.config]
+poll_for_updates = true
 server = "docker04"
 project_name = "excalidraw-backend"
 repo = "freifunkMUC/ffmuc-salt-public"
@@ -88,6 +78,7 @@ name = "docker04-matomo"
 tags = ["ffmuc"]
 deploy = false
 [stack.config]
+poll_for_updates = true
 server = "docker04"
 project_name = "matomo"
 repo = "freifunkMUC/ffmuc-salt-public"
@@ -105,6 +96,7 @@ name = "docker04-meet-pad"
 tags = ["ffmuc"]
 deploy = false
 [stack.config]
+poll_for_updates = true
 server = "docker04"
 project_name = "meet-pad"
 repo = "freifunkMUC/ffmuc-salt-public"
@@ -117,6 +109,7 @@ name = "docker04-meet-reserve"
 tags = ["ffmuc"]
 deploy = false
 [stack.config]
+poll_for_updates = true
 server = "docker04"
 project_name = "meet-reserve"
 repo = "freifunkMUC/ffmuc-salt-public"
@@ -134,6 +127,7 @@ name = "docker04-netbox"
 tags = ["ffmuc"]
 deploy = false
 [stack.config]
+poll_for_updates = true
 server = "docker04"
 project_name = "netbox"
 repo = "freifunkMUC/ffmuc-salt-public"
@@ -155,6 +149,7 @@ name = "docker04-openldap"
 tags = ["ffmuc"]
 deploy = false
 [stack.config]
+poll_for_updates = true
 server = "docker04"
 project_name = "openldap"
 repo = "freifunkMUC/ffmuc-salt-public"
@@ -170,6 +165,7 @@ name = "docker04-owncast"
 tags = ["ffmuc"]
 deploy = false
 [stack.config]
+poll_for_updates = true
 server = "docker04"
 project_name = "owncast"
 repo = "freifunkMUC/ffmuc-salt-public"
@@ -182,6 +178,7 @@ name = "docker04-packetyeeter-analyzer"
 tags = ["ffmuc"]
 deploy = false
 [stack.config]
+poll_for_updates = true
 server = "docker04"
 project_name = "packetyeeter-analyzer"
 repo = "freifunkMUC/ffmuc-salt-public"
@@ -194,6 +191,7 @@ name = "docker04-traefik"
 tags = ["ffmuc"]
 deploy = false
 [stack.config]
+poll_for_updates = true
 server = "docker04"
 project_name = "traefik"
 repo = "freifunkMUC/ffmuc-salt-public"
@@ -206,6 +204,7 @@ name = "docker04-wgkex"
 tags = ["ffmuc"]
 deploy = false
 [stack.config]
+poll_for_updates = true
 server = "docker04"
 project_name = "wgkex"
 repo = "freifunkMUC/ffmuc-salt-public"
@@ -226,6 +225,7 @@ name = "docker04-whitebophir"
 tags = ["ffmuc"]
 deploy = false
 [stack.config]
+poll_for_updates = true
 server = "docker04"
 project_name = "whitebophir"
 repo = "freifunkMUC/ffmuc-salt-public"
@@ -238,6 +238,7 @@ name = "docker04-cfssl"
 tags = ["ffmuc"]
 deploy = false
 [stack.config]
+poll_for_updates = true
 server = "docker04"
 project_name = "cfssl"
 repo = "freifunkMUC/ffmuc-salt-public"
@@ -253,6 +254,7 @@ name = "docker04-uptime-kuma"
 tags = ["ffmuc"]
 deploy = false
 [stack.config]
+poll_for_updates = true
 server = "docker04"
 project_name = "uptime-kuma"
 repo = "freifunkMUC/ffmuc-salt-public"
@@ -266,6 +268,7 @@ description = "Komodo Core itself, deploy only from a shell (see stacks/README.m
 tags = ["ffmuc"]
 deploy = false
 [stack.config]
+poll_for_updates = true
 server = "docker06"
 project_name = "komodo"
 repo = "freifunkMUC/ffmuc-salt-public"
@@ -274,25 +277,11 @@ run_directory = "stacks/docker06/komodo"
 file_paths = ["compose.yaml"]
 
 [[stack]]
-name = "docker06-diun"
-tags = ["ffmuc"]
-deploy = false
-[stack.config]
-server = "docker06"
-project_name = "diun"
-repo = "freifunkMUC/ffmuc-salt-public"
-branch = "main"
-run_directory = "stacks/docker06/diun"
-file_paths = ["compose.yaml"]
-environment = """
-DIUN_SLACK_WEBHOOK_URL = [[DIUN_SLACK_WEBHOOK_URL]]
-"""
-
-[[stack]]
 name = "docker06-mastodon-paywall"
 tags = ["ffmuc"]
 deploy = false
 [stack.config]
+poll_for_updates = true
 server = "docker06"
 project_name = "mastodon-paywall"
 repo = "freifunkMUC/ffmuc-salt-public"
@@ -311,6 +300,7 @@ name = "docker06-meet-reserve"
 tags = ["ffmuc"]
 deploy = false
 [stack.config]
+poll_for_updates = true
 server = "docker06"
 project_name = "meet-reserve"
 repo = "freifunkMUC/ffmuc-salt-public"
@@ -328,6 +318,7 @@ name = "docker06-omada"
 tags = ["ffmuc"]
 deploy = false
 [stack.config]
+poll_for_updates = true
 server = "docker06"
 project_name = "omada"
 repo = "freifunkMUC/ffmuc-salt-public"
@@ -340,6 +331,7 @@ name = "docker06-packetyeeter-analyzer"
 tags = ["ffmuc"]
 deploy = false
 [stack.config]
+poll_for_updates = true
 server = "docker06"
 project_name = "packetyeeter-analyzer"
 repo = "freifunkMUC/ffmuc-salt-public"
@@ -352,6 +344,7 @@ name = "docker06-traefik"
 tags = ["ffmuc"]
 deploy = false
 [stack.config]
+poll_for_updates = true
 server = "docker06"
 project_name = "traefik"
 repo = "freifunkMUC/ffmuc-salt-public"
@@ -364,6 +357,7 @@ name = "docker06-wgkex"
 tags = ["ffmuc"]
 deploy = false
 [stack.config]
+poll_for_updates = true
 server = "docker06"
 project_name = "wgkex"
 repo = "freifunkMUC/ffmuc-salt-public"
@@ -384,6 +378,7 @@ name = "docker06-graylog"
 tags = ["ffmuc"]
 deploy = false
 [stack.config]
+poll_for_updates = true
 server = "docker06"
 project_name = "graylog"
 repo = "freifunkMUC/ffmuc-salt-public"
@@ -400,6 +395,7 @@ name = "docker06-mastodon"
 tags = ["ffmuc"]
 deploy = false
 [stack.config]
+poll_for_updates = true
 server = "docker06"
 project_name = "mastodon"
 repo = "freifunkMUC/ffmuc-salt-public"
@@ -424,6 +420,7 @@ description = "The Salt master itself, deploy only from a shell (see stacks/READ
 tags = ["ffmuc"]
 deploy = false
 [stack.config]
+poll_for_updates = true
 server = "docker05"
 project_name = "salt"
 repo = "freifunkMUC/ffmuc-salt-public"
@@ -436,6 +433,7 @@ name = "docker05-cryptpad"
 tags = ["ffmuc"]
 deploy = false
 [stack.config]
+poll_for_updates = true
 server = "docker05"
 project_name = "cryptpad"
 repo = "freifunkMUC/ffmuc-salt-public"
@@ -444,25 +442,11 @@ run_directory = "stacks/docker05/cryptpad"
 file_paths = ["compose.yaml"]
 
 [[stack]]
-name = "docker05-diun"
-tags = ["ffmuc"]
-deploy = false
-[stack.config]
-server = "docker05"
-project_name = "diun"
-repo = "freifunkMUC/ffmuc-salt-public"
-branch = "main"
-run_directory = "stacks/docker05/diun"
-file_paths = ["compose.yaml"]
-environment = """
-DIUN_SLACK_WEBHOOK_URL = [[DIUN_SLACK_WEBHOOK_URL]]
-"""
-
-[[stack]]
 name = "docker05-mattermost-docker"
 tags = ["ffmuc"]
 deploy = false
 [stack.config]
+poll_for_updates = true
 server = "docker05"
 project_name = "mattermost-docker"
 repo = "freifunkMUC/ffmuc-salt-public"
@@ -478,6 +462,7 @@ name = "docker05-meet-reserve"
 tags = ["ffmuc"]
 deploy = false
 [stack.config]
+poll_for_updates = true
 server = "docker05"
 project_name = "meet-reserve"
 repo = "freifunkMUC/ffmuc-salt-public"
@@ -495,6 +480,7 @@ name = "docker05-speedtest"
 tags = ["ffmuc"]
 deploy = false
 [stack.config]
+poll_for_updates = true
 server = "docker05"
 project_name = "speedtest"
 repo = "freifunkMUC/ffmuc-salt-public"
@@ -507,6 +493,7 @@ name = "docker05-traefik"
 tags = ["ffmuc"]
 deploy = false
 [stack.config]
+poll_for_updates = true
 server = "docker05"
 project_name = "traefik"
 repo = "freifunkMUC/ffmuc-salt-public"
@@ -519,6 +506,7 @@ name = "docker05-wgkex"
 tags = ["ffmuc"]
 deploy = false
 [stack.config]
+poll_for_updates = true
 server = "docker05"
 project_name = "wgkex"
 repo = "freifunkMUC/ffmuc-salt-public"
@@ -539,6 +527,7 @@ name = "docker05-zammad-docker-compose"
 tags = ["ffmuc"]
 deploy = false
 [stack.config]
+poll_for_updates = true
 server = "docker05"
 project_name = "zammad-docker-compose"
 repo = "freifunkMUC/ffmuc-salt-public"
@@ -564,6 +553,7 @@ name = "docker05-nextcloud"
 tags = ["ffmuc"]
 deploy = false
 [stack.config]
+poll_for_updates = true
 server = "docker05"
 project_name = "nextcloud"
 repo = "freifunkMUC/ffmuc-salt-public"
@@ -581,6 +571,7 @@ name = "docker05-unifi"
 tags = ["ffmuc"]
 deploy = false
 [stack.config]
+poll_for_updates = true
 server = "docker05"
 project_name = "unifi"
 repo = "freifunkMUC/ffmuc-salt-public"
@@ -596,6 +587,7 @@ name = "docker07-bgpalerter"
 tags = ["ffmuc"]
 deploy = false
 [stack.config]
+poll_for_updates = true
 server = "docker07"
 project_name = "bgpalerter"
 repo = "freifunkMUC/ffmuc-salt-public"
@@ -604,25 +596,11 @@ run_directory = "stacks/docker07/bgpalerter"
 file_paths = ["compose.yaml"]
 
 [[stack]]
-name = "docker07-diun"
-tags = ["ffmuc"]
-deploy = false
-[stack.config]
-server = "docker07"
-project_name = "diun"
-repo = "freifunkMUC/ffmuc-salt-public"
-branch = "main"
-run_directory = "stacks/docker07/diun"
-file_paths = ["compose.yaml"]
-environment = """
-DIUN_SLACK_WEBHOOK_URL = [[DIUN_SLACK_WEBHOOK_URL]]
-"""
-
-[[stack]]
 name = "docker07-libretranslate"
 tags = ["ffmuc"]
 deploy = false
 [stack.config]
+poll_for_updates = true
 server = "docker07"
 project_name = "libretranslate"
 repo = "freifunkMUC/ffmuc-salt-public"
@@ -635,6 +613,7 @@ name = "docker07-meet-reserve"
 tags = ["ffmuc"]
 deploy = false
 [stack.config]
+poll_for_updates = true
 server = "docker07"
 project_name = "meet-reserve"
 repo = "freifunkMUC/ffmuc-salt-public"
@@ -652,6 +631,7 @@ name = "docker07-peeringmanager"
 tags = ["ffmuc"]
 deploy = false
 [stack.config]
+poll_for_updates = true
 server = "docker07"
 project_name = "peeringmanager"
 repo = "freifunkMUC/ffmuc-salt-public"
@@ -673,6 +653,7 @@ name = "docker07-speedtest"
 tags = ["ffmuc"]
 deploy = false
 [stack.config]
+poll_for_updates = true
 server = "docker07"
 project_name = "speedtest"
 repo = "freifunkMUC/ffmuc-salt-public"
@@ -685,6 +666,7 @@ name = "docker07-traefik"
 tags = ["ffmuc"]
 deploy = false
 [stack.config]
+poll_for_updates = true
 server = "docker07"
 project_name = "traefik"
 repo = "freifunkMUC/ffmuc-salt-public"
@@ -697,6 +679,7 @@ name = "docker07-uisp"
 tags = ["ffmuc"]
 deploy = false
 [stack.config]
+poll_for_updates = true
 server = "docker07"
 project_name = "uisp"
 repo = "freifunkMUC/ffmuc-salt-public"
@@ -709,6 +692,7 @@ name = "docker07-wgkex"
 tags = ["ffmuc"]
 deploy = false
 [stack.config]
+poll_for_updates = true
 server = "docker07"
 project_name = "wgkex"
 repo = "freifunkMUC/ffmuc-salt-public"
@@ -729,6 +713,7 @@ name = "docker07-akvorado"
 tags = ["ffmuc"]
 deploy = false
 [stack.config]
+poll_for_updates = true
 server = "docker07"
 project_name = "akvorado"
 repo = "freifunkMUC/ffmuc-salt-public"
@@ -741,6 +726,7 @@ name = "docker07-keycloak"
 tags = ["ffmuc"]
 deploy = false
 [stack.config]
+poll_for_updates = true
 server = "docker07"
 project_name = "keycloak"
 repo = "freifunkMUC/ffmuc-salt-public"
@@ -757,6 +743,7 @@ name = "docker07-federated-map"
 tags = ["ffmuc"]
 deploy = false
 [stack.config]
+poll_for_updates = true
 server = "docker07"
 project_name = "federated-map"
 repo = "freifunkMUC/ffmuc-salt-public"
@@ -769,6 +756,7 @@ name = "docker07-vaultwarden"
 tags = ["ffmuc"]
 deploy = false
 [stack.config]
+poll_for_updates = true
 server = "docker07"
 project_name = "vaultwarden"
 repo = "freifunkMUC/ffmuc-salt-public"
@@ -785,6 +773,7 @@ name = "docker07-wazuh"
 tags = ["ffmuc"]
 deploy = false
 [stack.config]
+poll_for_updates = true
 server = "docker07"
 project_name = "wazuh"
 repo = "freifunkMUC/ffmuc-salt-public"
@@ -805,6 +794,7 @@ name = "docker07-openwisp"
 tags = ["ffmuc"]
 deploy = false
 [stack.config]
+poll_for_updates = true
 server = "docker07"
 project_name = "openwisp"
 repo = "freifunkMUC/ffmuc-salt-public"
@@ -826,6 +816,7 @@ name = "mail01-crowdsec"
 tags = ["ffmuc"]
 deploy = false
 [stack.config]
+poll_for_updates = true
 server = "mail01"
 project_name = "crowdsec"
 repo = "freifunkMUC/ffmuc-salt-public"
@@ -841,6 +832,7 @@ name = "mail01-maintenance"
 tags = ["ffmuc"]
 deploy = false
 [stack.config]
+poll_for_updates = true
 server = "mail01"
 project_name = "maintenance"
 repo = "freifunkMUC/ffmuc-salt-public"
@@ -853,6 +845,7 @@ name = "mail01-mailserver"
 tags = ["ffmuc"]
 deploy = false
 [stack.config]
+poll_for_updates = true
 server = "mail01"
 project_name = "mailserver"
 repo = "freifunkMUC/ffmuc-salt-public"
@@ -871,6 +864,7 @@ name = "mail01-traefik"
 tags = ["ffmuc"]
 deploy = false
 [stack.config]
+poll_for_updates = true
 server = "mail01"
 project_name = "traefik"
 repo = "freifunkMUC/ffmuc-salt-public"
@@ -883,6 +877,7 @@ name = "docker07-tuwunel"
 tags = ["ffmuc"]
 deploy = false
 [stack.config]
+poll_for_updates = true
 server = "docker07"
 project_name = "tuwunel"
 repo = "freifunkMUC/ffmuc-salt-public"
@@ -898,6 +893,7 @@ name = "docker07-oauth2-proxy"
 tags = ["ffmuc"]
 deploy = false
 [stack.config]
+poll_for_updates = true
 server = "docker07"
 project_name = "oauth2-proxy"
 repo = "freifunkMUC/ffmuc-salt-public"
@@ -914,6 +910,7 @@ name = "docker07-element-web"
 tags = ["ffmuc"]
 deploy = false
 [stack.config]
+poll_for_updates = true
 server = "docker07"
 project_name = "element-web"
 repo = "freifunkMUC/ffmuc-salt-public"
@@ -926,6 +923,7 @@ name = "rw-vpn01-wg-access-server"
 tags = ["ffmuc"]
 deploy = false
 [stack.config]
+poll_for_updates = true
 server = "rw-vpn01"
 project_name = "wg-access-server"
 repo = "freifunkMUC/ffmuc-salt-public"
@@ -943,6 +941,7 @@ name = "rw-vpn02-wg-access-server"
 tags = ["ffmuc"]
 deploy = false
 [stack.config]
+poll_for_updates = true
 server = "rw-vpn02"
 project_name = "wg-access-server"
 repo = "freifunkMUC/ffmuc-salt-public"
