@@ -135,19 +135,31 @@ services:
       GRAYLOG_TIMEZONE: "Europe/Berlin"
       GRAYLOG_MONGODB_URI: "mongodb://mongodb:27017/graylog"
       GRAYLOG_ELASTICSEARCH_HOSTS: http://opensearch:9200
+    # Only the Nebula overlays and loopback; the web UI is served by Traefik over the proxy network.
+    # Docker needs the addresses present at start: nebula must be up before docker.
     ports:
-      # Graylog web interface and REST API
-      - 9000:9000
-      # Syslog TCP
-      - 514:514
-      # Syslog UDP
-      - 514:514/udp
-      # GELF TCP
-      - 12201:12201
-      # GELF UDP
-      - 12201:12201/udp
+      # Graylog web interface and REST API (sidecars, API)
+      - 127.0.0.1:9000:9000
+      - 10.8.0.15:9000:9000
+      - 10.111.0.7:9000:9000
+      # Syslog TCP/UDP
+      - 127.0.0.1:514:514
+      - 127.0.0.1:514:514/udp
+      - 10.8.0.15:514:514
+      - 10.8.0.15:514:514/udp
+      - 10.111.0.7:514:514
+      - 10.111.0.7:514:514/udp
+      # GELF TCP/UDP
+      - 127.0.0.1:12201:12201
+      - 127.0.0.1:12201:12201/udp
+      - 10.8.0.15:12201:12201
+      - 10.8.0.15:12201:12201/udp
+      - 10.111.0.7:12201:12201
+      - 10.111.0.7:12201:12201/udp
       # Filebeat
-      - 5044:5044
+      - 127.0.0.1:5044:5044
+      - 10.8.0.15:5044:5044
+      - 10.111.0.7:5044:5044
     volumes:
       - /srv/docker/graylog/data:/usr/share/graylog/data/data:z
       - /srv/docker/graylog/GeoLite2-City.mmdb:/etc/graylog/server/GeoLite2-City.mmdb:z
@@ -184,4 +196,4 @@ networks:
   opensearch:
     name: opensearch
     driver: bridge
-    attachable: true
+    internal: true
