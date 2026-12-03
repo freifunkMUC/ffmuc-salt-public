@@ -95,7 +95,6 @@ bcrypt hash), put the reference in single quotes: `NAME = '[[NAME]]'`.
 | `docker04/hedgedoc` | `HEDGEDOC_DB_PASS` (also the MariaDB user password), `HEDGEDOC_CMD_OAUTH2_CLIENT_SECRET`, `HEDGEDOC_CMD_SESSION_SECRET`, from `/srv/docker/hedgedoc/docker-compose.yaml` |
 | `docker04/dokuwiki` | none; `ldap.conf` is in git |
 | `docker04/whitebophir` | none |
-| `docker0{4,5,6,7}/diun` | `DIUN_SLACK_WEBHOOK_URL` (`webhookURL` from `/srv/docker/diun/diun.yml`) |
 | `docker07/libretranslate` | none |
 | `docker0{5,7}/speedtest` | none |
 | `docker0{4,6}/packetyeeter-analyzer` | none |
@@ -187,7 +186,7 @@ Note deviations from upstream and the reason in the PR.
 - One Komodo Stack per directory: repo `freifunkMUC/ffmuc-salt-public`,
   branch `main`, run directory `stacks/<host>/<project>`, file
   `compose.yaml`, server `<host>`. Stack names are `<host>-<project>`
-  (several hosts run a `diun` or `traefik`), with `project_name = "<project>"`.
+  (several hosts run a `traefik`), with `project_name = "<project>"`.
 - The Komodo resources (servers, stacks) are declared as TOML in
   `stacks/komodo-sync/` and applied by the Resource Sync `ffmuc-salt-public`,
   so the Komodo configuration is code as well. Changes in the UI that are not
@@ -225,7 +224,7 @@ Note deviations from upstream and the reason in the PR.
 - Some projects came from Salt states that rendered their compose file on
   the host. Their compose files are now static per host in this directory and
   the Salt states are removed, so Salt and Komodo do not both manage them:
-  `diun`, `libretranslate`, `meet-reserve`, `speedtest`,
+  `libretranslate`, `meet-reserve`, `speedtest`,
   `packetyeeter-analyzer`.
 - `docker07/libretranslate` keeps its models in the named volume
   `libretranslate_models`. The NetBox config context `libretranslate`
