@@ -102,10 +102,6 @@ services:
     <<: *hardening
     mem_limit: 4g
     image: elasticsearch:9.5.7@sha256:5de5288b464c7bc4445637979d505255fc673fa45ad938ba846badc866c4464d
-    environment:
-      # Same value as upstream plus -XX:-UseBASE64Intrinsics, also when ELASTICSEARCH_JAVA_OPTS is set.
-      # CVE-2026-114938 (Java4Shell) stopgap, remove when the image ships a fixed JDK.
-      ES_JAVA_OPTS: "${ELASTICSEARCH_JAVA_OPTS:--Xms1g -Xmx1g} -XX:-UseBASE64Intrinsics"
     healthcheck:
       test: ["CMD-SHELL", "curl -sf localhost:9200/_cluster/health || exit 1"]
       interval: 30s

@@ -59,8 +59,7 @@ services:
     mem_limit: 1g  # 0.6 GiB in use
     environment:
       # MaxRAMPercentage: default 25 % would cap the heap at 256 MiB
-      # -XX:-UseBASE64Intrinsics: CVE-2026-114938 (Java4Shell) stopgap, remove when the image ships a fixed JDK
-      JAVA_OPTS: -XX:MaxRAMPercentage=60 -XX:-UseBASE64Intrinsics
+      JAVA_OPTS: -XX:MaxRAMPercentage=60
     labels:
       - traefik.enable=false
   geoip:
