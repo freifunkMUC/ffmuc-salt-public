@@ -40,12 +40,18 @@ systemd-reload-jigasi:
 
 /etc/jitsi/jigasi/config:
   file.managed:
+    - user: jigasi
+    - group: jitsi
+    - mode: "0640"
     - source: salt://jitsi/jigasi/config.jinja
     - template: jinja
     - show_changes: False
 
 /etc/jitsi/jigasi/sip-communicator.properties:
   file.managed:
+    - user: jigasi
+    - group: jitsi
+    - mode: "0600"
     - source: salt://jitsi/jigasi/sip-communicator.properties.jinja
     - template: jinja
     - show_changes: False

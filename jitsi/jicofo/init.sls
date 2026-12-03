@@ -23,12 +23,18 @@ jicofo:
 
 /etc/jitsi/jicofo/config:
   file.managed:
+    - user: jicofo
+    - group: jitsi
+    - mode: "0640"
     - source: salt://jitsi/jicofo/config.jinja
     - template: jinja
     - show_changes: False
 
 /etc/jitsi/jicofo/jicofo.conf:
   file.managed:
+    - user: jicofo
+    - group: jitsi
+    - mode: "0640"
     - source: salt://jitsi/jicofo/jicofo.conf.jinja
     - template: jinja
     - show_changes: False

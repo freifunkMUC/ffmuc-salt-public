@@ -34,6 +34,9 @@ stats.in.ffmuc.net:
 
 /etc/jitsi/videobridge/config:
   file.managed:
+    - user: jvb
+    - group: jitsi
+    - mode: "0640"
     - source: salt://jitsi/videobridge/config.jinja
     - template: jinja
     - require:
@@ -43,6 +46,9 @@ stats.in.ffmuc.net:
 
 /etc/jitsi/videobridge/jvb.conf:
   file.managed:
+    - user: jvb
+    - group: jitsi
+    - mode: "0640"
     - source: salt://jitsi/videobridge/jvb.conf.jinja
     - template: jinja
     - show_changes: False

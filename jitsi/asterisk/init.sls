@@ -17,6 +17,9 @@ asterisk:
 
 /etc/asterisk/sip.conf:
   file.managed:
+    - user: asterisk
+    - group: asterisk
+    - mode: "0640"
     - source: salt://jitsi/asterisk/sip.conf.jinja
     - template: jinja
     - show_changes: False
@@ -25,6 +28,18 @@ asterisk:
   file.managed:
     - source: salt://jitsi/asterisk/extensions.conf.jinja
     - template: jinja
+    - user: asterisk
+    - group: asterisk
+    - mode: "0640"
+
+# Holds the SIP trunk credentials; only the mode is enforced, the content stays as is.
+/etc/asterisk/pjsip.conf:
+  file.managed:
+    - replace: False
+    - create: False
+    - user: asterisk
+    - group: asterisk
+    - mode: "0640"
 
 /var/lib/asterisk/sounds/de:
   file.directory
