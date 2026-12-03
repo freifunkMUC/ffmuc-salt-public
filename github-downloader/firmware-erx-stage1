@@ -1,0 +1,149 @@
+#!/bin/bash
+#
+# Delivers the ER-X stage-1 build (last Gluon v2023.2.x release with the flash
+# layout migration package) to firmware.ffmuc.net, separate from the normal
+# firmware folders. Only the ER-X lines and images are published.
+#
+#   firmware-erx-stage1 install TAG          download the release, keep only the ER-X models,
+#                                            write <TAG>_erx/sysupgrade/ (manifests end in "---", unsigned)
+#   firmware-erx-stage1 link TAG BRANCH...   serve <TAG>_erx as gluon-v2023.2.x_erx/BRANCH (go live)
+#   firmware-erx-stage1 unlink BRANCH...     stop serving BRANCH (emergency stop, files stay)
+#
+# Sign the manifests after "install" and before "link" (gluon-signing-issueops,
+# version = <TAG>_erx). Run on every webfrontend. nginx serves the folder only
+# to the nodes in nginx/erx-canary.yaml.
+# For tests, ERX_ARCHIVE=<ramips-mt7621_output.tar.gz> skips the download and
+# BASEFOLDER=<dir> replaces "/".
+
+set -eEu
+set -o pipefail
+umask 022
+
+BASEFOLDER=${BASEFOLDER:-}
+WEBROOT="${BASEFOLDER}/srv/www/firmware.ffmuc.net"
+STAGE_DIR="${WEBROOT}/gluon-v2023.2.x_erx"
+REPO_API=https://api.github.com/repos/freifunkMUC/site-ffm
+ASSET=ramips-mt7621_output.tar.gz
+# Image names of the old flash layout in Gluon v2023.2.x: the primary names (DTS model, required)
+# and the ubnt-erx* aliases (kept when present).
+MODELS_REQUIRED=${ERX_MODELS_REQUIRED:-"ubiquiti-edgerouter-x ubiquiti-edgerouter-x-sfp"}
+MODELS=${ERX_MODELS:-"$MODELS_REQUIRED ubnt-erx ubnt-erx-sfp"}
+BRANCHES="stable testing experimental"
+tmp=
+
+die() {
+    echo "ERROR: $*" >&2
+    exit 1
+}
+
+valid_tag() { [[ "$1" =~ ^v[0-9][A-Za-z0-9._-]{0,63}$ ]] || die "Invalid TAG $1"; }
+valid_branch() {
+    case "$1" in
+        stable | testing | experimental) ;;
+        *) die "Unknown branch $1 (stable, testing, experimental)" ;;
+    esac
+}
+
+install_release() {
+    local tag=$1 dest="${WEBROOT}/${1}_erx"
+    valid_tag "$tag"
+    [[ ! -e "$dest" ]] || die "$dest already exists. Not overwriting."
+    tmp=$(mktemp -d "${WEBROOT}/.erx-stage1.XXXXXX")
+    trap 'rm -rf "${tmp:-}"' EXIT
+
+    local archive=${ERX_ARCHIVE:-}
+    if [[ -z "$archive" ]]; then
+        local url
+        url=$(curl -fsS --proto =https --connect-timeout 10 --max-time 60 --retry 3 "${REPO_API}/releases/tags/${tag}" |
+            jq -r --arg a "$ASSET" '.assets[] | select(.name == $a) | .browser_download_url')
+        [[ -n "$url" ]] || die "Release ${tag} has no asset ${ASSET}."
+        archive="${tmp}/${ASSET}"
+        curl -fsSL --proto =https --proto-redir =https --connect-timeout 10 --max-time 1800 --retry 3 -o "$archive" "$url"
+    fi
+    mkdir "${tmp}/src"
+    tar xzf "$archive" --no-same-owner --no-same-permissions -C "${tmp}/src"
+    local src
+    src=$(echo "${tmp}"/src/*/images/sysupgrade)
+    [[ -d "$src" ]] || die "No images/sysupgrade in ${archive}."
+
+    mkdir -p "${tmp}/out/sysupgrade"
+    local branch model line file sha size
+    for branch in $BRANCHES; do
+        [[ -f "${src}/${branch}.manifest" ]] || die "Missing ${branch}.manifest."
+        # Header up to and including the blank line, then the ER-X lines, then the signature separator.
+        awk '/^$/ { blank = 1 } END { exit !blank }' "${src}/${branch}.manifest" ||
+            die "${branch}.manifest has no blank line after the header."
+        awk '{ print } /^$/ { exit }' "${src}/${branch}.manifest" >"${tmp}/out/sysupgrade/${branch}.manifest"
+        for model in $MODELS; do
+            line=$(awk -v m="$model" '$1 == m' "${src}/${branch}.manifest")
+            if [[ -z "$line" ]]; then
+                [[ " $MODELS_REQUIRED " != *" $model "* ]] || die "${branch}.manifest: line for ${model} is missing."
+                continue
+            fi
+            [[ $(wc -l <<<"$line") -eq 1 ]] || die "${branch}.manifest: more than one line for ${model}."
+            read -r _ _ sha size file <<<"$line"
+            [[ "$file" =~ ^gluon-[A-Za-z0-9._-]+-sysupgrade\.bin$ ]] || die "${branch}.manifest: unexpected file name for ${model}."
+            [[ -f "${src}/${file}" && ! -L "${src}/${file}" ]] || die "Image ${file} is missing or a symlink."
+            [[ "$(sha256sum "${src}/${file}" | cut -d' ' -f1)" == "$sha" ]] || die "${file}: sha256 does not match the manifest."
+            [[ "$(stat -c %s "${src}/${file}")" == "$size" ]] || die "${file}: size does not match the manifest."
+            echo "$line" >>"${tmp}/out/sysupgrade/${branch}.manifest"
+            install -m 0644 "${src}/${file}" "${tmp}/out/sysupgrade/"
+        done
+        echo '---' >>"${tmp}/out/sysupgrade/${branch}.manifest"
+    done
+    chmod 0755 "${tmp}/out" "${tmp}/out/sysupgrade"
+    chmod 0644 "${tmp}/out/sysupgrade/"*.manifest
+    mv -T "${tmp}/out" "$dest" || die "Could not move the release to ${dest} (created meanwhile?)."
+    echo "Installed ${dest}. Sign the three manifests (version ${tag}_erx), then run: $0 link ${tag} BRANCH..."
+}
+
+link_release() {
+    local tag=$1
+    shift
+    valid_tag "$tag"
+    [[ $# -ge 1 ]] || die "Give at least one branch."
+    [[ -d "${WEBROOT}/${tag}_erx/sysupgrade" ]] || die "${tag}_erx is not installed."
+    mkdir -p "$STAGE_DIR"
+    local branch sigs need
+    for branch in "$@"; do
+        valid_branch "$branch"
+        # Signatures are 128 hex characters (ecdsautils); count distinct ones only.
+        sigs=$(awk '/^---$/ { s = 1; next } s && /^[0-9a-f]{128}$/' "${WEBROOT}/${tag}_erx/sysupgrade/${branch}.manifest" | sort -u | grep -c .) || true
+        need=2
+        [[ "$branch" != stable ]] || need=3 # good_signatures in site.conf
+        [[ "$sigs" -ge "$need" ]] || die "${branch}.manifest has ${sigs} of ${need} signatures."
+        ln -sfn "../${tag}_erx" "${STAGE_DIR}/.${branch}.new"
+        mv -T "${STAGE_DIR}/.${branch}.new" "${STAGE_DIR}/${branch}"
+        echo "Serving ${branch} from ${tag}_erx (${sigs} signatures)."
+    done
+}
+
+unlink_release() {
+    [[ $# -ge 1 ]] || die "Give at least one branch."
+    local branch
+    for branch in "$@"; do
+        valid_branch "$branch"
+        rm -f "${STAGE_DIR:?}/${branch}"
+        echo "Stopped ${branch}."
+    done
+}
+
+case "${1:-}" in
+    install)
+        [[ $# -eq 2 ]] || die "Usage: $0 install TAG"
+        install_release "$2"
+        ;;
+    link)
+        [[ $# -ge 3 ]] || die "Usage: $0 link TAG BRANCH..."
+        shift
+        link_release "$@"
+        ;;
+    unlink)
+        shift
+        unlink_release "$@"
+        ;;
+    *)
+        sed -n '3,15p' "$0"
+        exit 1
+        ;;
+esac
