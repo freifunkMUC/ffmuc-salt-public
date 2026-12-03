@@ -179,8 +179,9 @@ dbr:setRCodeRate(DNSRCode.NXDOMAIN, 100, 10, "Exceeded NXD rate", 60, DNSAction.
 dbr:setRCodeRate(DNSRCode.SERVFAIL, 50, 10, "Exceeded SERVFAIL rate", 60, DNSAction.Drop)
 dbr:setQTypeRate(DNSQType.PTR, 100, 10, "Exceeded PTR rate", 60, DNSAction.Drop)
 dbr:setQueryRate(1000, 1, "Exceeded query rate", 60, DNSAction.Drop)
--- response volume: caps what a spoofed-source flood can reflect from this node (~800 q/s of 1.2 kB answers sustained for 10 s)
-dbr:setResponseByteRate(1000000, 10, "Exceeded response byte rate", 60, DNSAction.Drop)
+-- response volume (~800 q/s of 1.2 kB answers for 10 s): UDP gets TC=1 (no amplification, real clients retry over TCP,
+-- RFC 9210 sec. 8); TCP, DoT and DoH pass unchanged
+dbr:setResponseByteRate(1000000, 10, "Exceeded response byte rate", 60, DNSAction.Truncate)
 function maintenance()
    dbr:apply()
 end
