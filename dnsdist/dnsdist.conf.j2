@@ -132,7 +132,13 @@ addDOQLocal("[::]", {{ doq_cert_args }}, { reusePort=true, enableProxyProtocol=f
 
 -- DoH: haproxy sends the client address as PROXY v2 (loopback, and the peer webfrontends for failover)
 -- Other binds set enableProxyProtocol=false, so only DoH requires the header
-setProxyProtocolACL({"127.0.0.1/32", "::1/128", {%- if 'muc01' in salt['pillar.get']('netbox:site:slug') %} "10.80.248.73/32", "10.80.248.74/32"{%- else %} "10.80.248.36/32", "10.80.248.37/32"{%- endif %}})
+{%- set proxy_acl = ['"127.0.0.1/32"', '"::1/128"'] %}
+{%- if 'muc01' in salt['pillar.get']('netbox:site:slug') %}
+  {%- do proxy_acl.extend(['"10.80.248.73/32"', '"10.80.248.74/32"']) %}
+{%- elif 'vie01' in salt['pillar.get']('netbox:site:slug') %}
+  {%- do proxy_acl.extend(['"10.80.248.36/32"', '"10.80.248.37/32"']) %}
+{%- endif %}
+setProxyProtocolACL({ {{ proxy_acl | join(", ") }} })
 -- optional, off: per-client DoH rate (real address); setMaxTCPConnectionsPerClient still sees only haproxy
 -- addAction(AndRule({IncomingProtocolRule("DoH"), MaxQPSIPRule(200, 32, 64, 400)}), RCodeAction(DNSRCode.REFUSED), {name="DoH-Client-Rate"})
 -- listen for DoH on localhost for reverse proxy
