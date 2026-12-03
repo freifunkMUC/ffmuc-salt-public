@@ -39,7 +39,12 @@ services:
       # GRAYLOG_DATANODE_PASSWORD_SECRET and GRAYLOG_PASSWORD_SECRET MUST be the same value
       GRAYLOG_DATANODE_PASSWORD_SECRET: "${GRAYLOG_PASSWORD_SECRET:?Please configure GRAYLOG_PASSWORD_SECRET in the .env file}"
       GRAYLOG_DATANODE_MONGODB_URI: "mongodb://mongodb:27017/graylog"
-      GRAYLOG_DATANODE_JAVA_OPTS: "-Xms4g -Xmx4g"
+      # Data Node JVM only; the OpenSearch heap is opensearch_heap (equal Xms/Xmx, below 31g)
+      GRAYLOG_DATANODE_JAVA_OPTS: "-Xms2g -Xmx2g"
+      GRAYLOG_DATANODE_OPENSEARCH_HEAP: "16g"
+      GRAYLOG_DATANODE_OPENSEARCH_BOOTSTRAP_MEMORY_LOCK: "true"
+      # Old standalone data dir (OpenSearch 3.7.0); the entrypoint chowns it to the graylog user
+      GRAYLOG_DATANODE_OPENSEARCH_DATA_LOCATION: "/var/lib/graylog-datanode/opensearch/data"
     ulimits:
       memlock:
         hard: -1
@@ -50,9 +55,9 @@ services:
     deploy:
       resources:
         limits:
-          memory: 8g
-    mem_limit: 8g # must be consistent with deploy.resources.limits.memory
-    memswap_limit: 8g # if set to same value as mem_limit, swap is disabled
+          memory: 24g
+    mem_limit: 24g # must be consistent with deploy.resources.limits.memory
+    memswap_limit: 24g # if set to same value as mem_limit, swap is disabled
     networks:
       graylog:
       opensearch:
@@ -60,9 +65,13 @@ services:
           - opensearch.graylog
     volumes:
       - "/srv/docker/graylog/graylog-datanode:/var/lib/graylog-datanode"
+      # Overlays the bundled data dir above with the old OpenSearch indices
+      - "/srv/docker/graylog/opensearch-data:/var/lib/graylog-datanode/opensearch/data"
     restart: unless-stopped
 
+  # Old standalone OpenSearch, kept for rollback only: not started by deploy, start with --profile old.
   opensearch:
+    profiles: [old]
     image: public.ecr.aws/opensearchproject/opensearch:3.7.0@sha256:44ba7ea58a319adf61c33ab16873f9ef5dbb30b291a832d375172f0b2d24e3c9
     volumes:
       - /srv/docker/graylog/opensearch-data:/usr/share/opensearch/data:z
@@ -70,8 +79,7 @@ services:
       - http.host=0.0.0.0
       - transport.host=localhost
       - network.host=0.0.0.0
-      # -XX:-UseBASE64Intrinsics: CVE-2026-114938 (Java4Shell) stopgap, remove when the image ships a fixed JDK
-      - "OPENSEARCH_JAVA_OPTS=-Dlog4j2.formatMsgNoLookups=true -Xms16g -Xmx16g -XX:-UseBASE64Intrinsics"
+      - "OPENSEARCH_JAVA_OPTS=-Dlog4j2.formatMsgNoLookups=true -Xms16g -Xmx16g"
       - bootstrap_memory_lock=true
       - discovery.type=single-node
       - DISABLE_INSTALL_DEMO_CONFIG=true
@@ -126,10 +134,10 @@ services:
       GRAYLOG_HTTP_BIND_ADDRESS: "0.0.0.0:9000"
       GRAYLOG_HTTP_EXTERNAL_URI: "https://log.ov.ffmuc.net/"
       GRAYLOG_TRUSTED_PROXIES: "172.23.0.0/16" # Traefik on the external proxy network, for X-Forwarded-For
-      GRAYLOG_MESSAGE_JOURNAL_MAX_SIZE: "12gb"
+      # Cutover: sized for ~90 min at ~2,200 msg/s (estimate, ~12 GB per 60 min); lower again after
+      GRAYLOG_MESSAGE_JOURNAL_MAX_SIZE: "30gb"
       GRAYLOG_TIMEZONE: "Europe/Berlin"
       GRAYLOG_MONGODB_URI: "mongodb://mongodb:27017/graylog"
-      GRAYLOG_ELASTICSEARCH_HOSTS: http://opensearch:9200
     # Only the Nebula overlays and loopback; the web UI is served by Traefik over the proxy network.
     # Docker needs the addresses present at start: nebula must be up before docker.
     ports:
