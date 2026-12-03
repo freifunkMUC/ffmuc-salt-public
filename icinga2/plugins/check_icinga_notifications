@@ -7,7 +7,9 @@ from datetime import datetime, timedelta, timezone
 
 minutes = int(sys.argv[1]) if len(sys.argv) > 1 else 15
 logfile = sys.argv[2] if len(sys.argv) > 2 else "/var/log/icinga2/icinga2.log"
-line_re = re.compile(r"^\[(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d [+-]\d{4})\] warning/PluginNotificationTask: (.*)")
+line_re = re.compile(
+    r"^\[(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d [+-]\d{4})\] warning/PluginNotificationTask: (.*)"
+)
 cutoff = datetime.now(timezone.utc) - timedelta(minutes=minutes)
 
 count = 0
@@ -27,7 +29,9 @@ except OSError as e:
 
 if count:
     obj = re.search(r"object '([^']+)'", last)
-    print("CRITICAL - %d failed notification(s) in the last %d min, last for %s | failed=%d;;1;0"
-          % (count, minutes, obj.group(1) if obj else "?", count))
+    print(
+        "CRITICAL - %d failed notification(s) in the last %d min, last for %s | failed=%d;;1;0"
+        % (count, minutes, obj.group(1) if obj else "?", count)
+    )
     sys.exit(2)
 print("OK - no failed notifications in the last %d min | failed=0;;1;0" % minutes)

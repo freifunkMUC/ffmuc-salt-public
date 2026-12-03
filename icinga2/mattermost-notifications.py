@@ -38,7 +38,10 @@ except ImportError:
 
 VERSION = "1.2.0"
 
-RETRY_DELAYS = (5, 15)  # seconds before the 2nd and 3rd try; 3 x 10 s + 20 s stays below the 60 s command timeout
+RETRY_DELAYS = (
+    5,
+    15,
+)  # seconds before the 2nd and 3rd try; 3 x 10 s + 20 s stays below the 60 s command timeout
 
 TEMPLATE_HOST = (
     "__{notificationtype}__ {hostalias} is {hoststate} - {hostoutput}"  # noqa
@@ -125,7 +128,9 @@ def request_with_retry(url, data):
             return request(url, data)
         except Exception as e:  # URLError, HTTPError, timeouts, resets
             # never print the URL: it contains the webhook token
-            print("try %d failed: %s" % (attempt + 1, type(e).__name__), file=sys.stderr)
+            print(
+                "try %d failed: %s" % (attempt + 1, type(e).__name__), file=sys.stderr
+            )
             if attempt == len(RETRY_DELAYS):
                 raise
             time.sleep(RETRY_DELAYS[attempt])
