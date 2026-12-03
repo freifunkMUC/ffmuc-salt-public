@@ -1,0 +1,61 @@
+#!/usr/bin/python3
+#
+# Icinga plugin: the wgkex node interface of a Parker gateway exists and has
+# enough peers with a recent handshake. The peers are Freifunk nodes that come
+# and go, so only the number of fresh handshakes counts, not single peers.
+# Reads `wg show all latest-handshakes` (sudo, see icinga2.sudoers).
+#
+
+import argparse
+import subprocess
+import sys
+import time
+
+OK, WARNING, CRITICAL, UNKNOWN = 0, 1, 2, 3
+STATUS = {OK: "OK", WARNING: "WARNING", CRITICAL: "CRITICAL"}
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("--interface", default="wg-nodes")
+    p.add_argument("--max-age", type=int, default=180, help="handshake counts as fresh below this many seconds")
+    p.add_argument("--warning", type=int, default=150, help="WARNING below this many fresh peers")
+    p.add_argument("--critical", type=int, default=30, help="CRITICAL below this many fresh peers")
+    args = p.parse_args()
+
+    try:
+        proc = subprocess.run(
+            ["/usr/bin/sudo", "-n", "/usr/bin/wg", "show", "all", "latest-handshakes"],
+            capture_output=True, text=True, timeout=20, check=False,
+        )
+    except (OSError, subprocess.SubprocessError) as err:
+        print(f"UNKNOWN - wg failed: {err}")
+        return UNKNOWN
+    if proc.returncode != 0:
+        print(f"UNKNOWN - wg show failed: {(proc.stderr or '').strip()[-100:]}")
+        return UNKNOWN
+
+    now = time.time()
+    peers = fresh = 0
+    for line in proc.stdout.splitlines():
+        f = line.split()
+        if len(f) != 3 or f[0] != args.interface:
+            continue
+        peers += 1
+        ts = int(f[2])
+        if ts > 0 and now - ts < args.max_age:
+            fresh += 1
+    if peers == 0:
+        print(f"CRITICAL - no peers on {args.interface} (interface missing?)")
+        return CRITICAL
+
+    code = CRITICAL if fresh < args.critical else WARNING if fresh < args.warning else OK
+    print(
+        f"{STATUS[code]} - {fresh}/{peers} peers on {args.interface} with a handshake < {args.max_age}s "
+        f"| fresh={fresh};{args.warning}:;{args.critical}:;0 peers={peers}"
+    )
+    return code
+
+
+if __name__ == "__main__":
+    sys.exit(main())

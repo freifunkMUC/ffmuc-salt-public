@@ -1,0 +1,59 @@
+#!/usr/bin/python3
+#
+# Icinga plugin: the wgkex worker of a Parker gateway is connected to the MQTT
+# broker and its queue is not stuck. The worker serves Prometheus metrics on
+# 127.0.0.1:9101; the broker connection is an established TCP session to the
+# broker port (the worker is the only MQTT client on the host).
+#
+
+import argparse
+import subprocess
+import sys
+import urllib.request
+
+OK, WARNING, CRITICAL, UNKNOWN = 0, 1, 2, 3
+STATUS = {OK: "OK", WARNING: "WARNING", CRITICAL: "CRITICAL"}
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("--metrics", default="http://127.0.0.1:9101/metrics")
+    p.add_argument("--broker-port", type=int, default=1883)
+    p.add_argument("--warning", type=float, default=500, help="queue depth")
+    p.add_argument("--critical", type=float, default=5000, help="queue depth")
+    args = p.parse_args()
+
+    try:
+        with urllib.request.urlopen(args.metrics, timeout=5) as r:
+            text = r.read().decode()
+    except (OSError, ValueError) as err:
+        print(f"CRITICAL - worker metrics {args.metrics} unreachable: {err}")
+        return CRITICAL
+    depth = None
+    for line in text.splitlines():
+        if line.startswith("wgkex_worker_queue_depth "):
+            depth = float(line.split()[1])
+    if depth is None:
+        print("UNKNOWN - wgkex_worker_queue_depth missing in metrics")
+        return UNKNOWN
+
+    try:
+        out = subprocess.run(
+            ["/usr/bin/ss", "-H", "-tn", "state", "established", "dport", "=", f":{args.broker_port}"],
+            capture_output=True, text=True, timeout=10, check=True,
+        ).stdout
+    except (OSError, subprocess.SubprocessError) as err:
+        print(f"UNKNOWN - ss failed: {err}")
+        return UNKNOWN
+    conns = len(out.splitlines())
+    if conns == 0:
+        print(f"CRITICAL - no established connection to the MQTT broker (port {args.broker_port}) | queue={depth:g}")
+        return CRITICAL
+
+    code = CRITICAL if depth >= args.critical else WARNING if depth >= args.warning else OK
+    print(f"{STATUS[code]} - MQTT connected, queue depth {depth:g} | queue={depth:g};{args.warning:g};{args.critical:g}")
+    return code
+
+
+if __name__ == "__main__":
+    sys.exit(main())
