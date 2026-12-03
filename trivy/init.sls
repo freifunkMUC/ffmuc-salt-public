@@ -10,7 +10,7 @@
 
 {%- if enabled and ('docker' in role or 'docker' in tags) and arch %}
 {#- renovate: datasource=github-releases depName=aquasecurity/trivy extractVersion=^v(?<version>.+)$ #}
-{%- set trivy_version = "0.76.2" %}
+{%- set trivy_version = "0.77.0" %}
 
 trivy-release:
   archive.extracted:
