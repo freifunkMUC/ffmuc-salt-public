@@ -931,3 +931,12 @@ nodes:
     addresses:
       - "2001:678:e68:108:32de:4bff:fea4:6fd6"
       - "2001:678:ed0:108:32de:4bff:fea4:6fd6"
+  - node_id: "b8aeede970dd"
+    hostname: "ffmuc-ipw-offloader2"
+    model: "Intel Corporation NUC5PPYB"
+    image_name: "x86-64"
+    branch: stable
+    clients: 142
+    addresses:
+      - "2001:678:e68:108:baae:edff:fee9:70dd"
+      - "2001:678:ed0:108:baae:edff:fee9:70dd"
