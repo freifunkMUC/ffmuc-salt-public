@@ -1,0 +1,1076 @@
+{
+  "uid": "classic-batman-mgmt",
+  "title": "Classic gateways: batman mgmt traffic",
+  "description": "Batman-adv management traffic on gw04 to gw07 during the move of nodes to Parker",
+  "tags": [
+    "parker",
+    "batman",
+    "gateway"
+  ],
+  "editable": true,
+  "graphTooltip": 1,
+  "refresh": "5m",
+  "schemaVersion": 41,
+  "time": {
+    "from": "now-30d",
+    "to": "now"
+  },
+  "timepicker": {},
+  "timezone": "browser",
+  "templating": {
+    "list": [
+      {
+        "name": "host",
+        "label": "Gateway",
+        "type": "query",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "000000005"
+        },
+        "query": "SHOW TAG VALUES FROM \"node\" WITH KEY = \"hostname\" WHERE \"is_gateway\" = 'true' AND \"hostname\" =~ /^gw0[4-7]\\./",
+        "definition": "SHOW TAG VALUES FROM \"node\" WITH KEY = \"hostname\" WHERE \"is_gateway\" = 'true' AND \"hostname\" =~ /^gw0[4-7]\\./",
+        "refresh": 2,
+        "multi": true,
+        "includeAll": true,
+        "allValue": "gw0[4-7]\\..*",
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "sort": 1
+      },
+      {
+        "name": "domain",
+        "label": "Domain",
+        "type": "query",
+        "datasource": {
+          "type": "influxdb",
+          "uid": "000000005"
+        },
+        "query": "SHOW TAG VALUES FROM \"node\" WITH KEY = \"domain\" WHERE \"is_gateway\" = 'true' AND \"hostname\" =~ /^gw0[4-7]\\./",
+        "definition": "SHOW TAG VALUES FROM \"node\" WITH KEY = \"domain\" WHERE \"is_gateway\" = 'true' AND \"hostname\" =~ /^gw0[4-7]\\./",
+        "refresh": 2,
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".*",
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "sort": 1
+      }
+    ]
+  },
+  "annotations": {
+    "list": []
+  },
+  "links": [
+    {
+      "title": "Parker",
+      "type": "link",
+      "url": "/d/parker"
+    }
+  ],
+  "panels": [
+    {
+      "id": 100,
+      "type": "text",
+      "title": "",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 3
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Batman-adv management traffic (OGM/ELP) on the classic gateways gw04 to gw07, next to the number of nodes on Parker and on classic firmware. Every node that moves to Parker leaves the batman mesh, so this traffic should fall with each migration batch. Exact counters from batman-adv (`mgmt_rx`/`mgmt_tx`), not an estimate. TT, DAT and BLA counters are not stored and are not shown."
+      }
+    },
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Mgmt traffic, last hour",
+      "description": "Mean over the last hour, all selected gateways and domains. Source: the batman-adv management counters (mgmt_rx, mgmt_tx, packets and bytes; OGM and ELP) of every bat-<domain> interface on gw04 to gw07, reported by respondd on the gateways and stored by yanic (measurement node, is_gateway=true, one series per gateway and domain). Same numbers as 'batctl meshif bat-<domain> statistics'. Rates are per second over the panel interval. A gateway reboot resets the counters; only that 5 minute step is dropped.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "000000005"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 3,
+        "w": 4,
+        "h": 4
+      },
+      "interval": "5m",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "000000005"
+          },
+          "rawQuery": true,
+          "resultFormat": "time_series",
+          "query": "SELECT sum(\"m\") FROM (SELECT mean(\"r\") AS \"m\" FROM (SELECT non_negative_derivative(last(\"traffic.mgmt_rx.packets\"), 1s) AS \"r\" FROM \"node\" WHERE $timeFilter AND \"is_gateway\" = 'true' AND \"hostname\" =~ /^$host$/ AND \"domain\" =~ /^$domain$/ GROUP BY time(5m), \"nodeid\") WHERE $timeFilter GROUP BY time($__interval), \"nodeid\") WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+          "alias": "rx"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "000000005"
+          },
+          "rawQuery": true,
+          "resultFormat": "time_series",
+          "query": "SELECT sum(\"m\") FROM (SELECT mean(\"r\") AS \"m\" FROM (SELECT non_negative_derivative(last(\"traffic.mgmt_tx.packets\"), 1s) AS \"r\" FROM \"node\" WHERE $timeFilter AND \"is_gateway\" = 'true' AND \"hostname\" =~ /^$host$/ AND \"domain\" =~ /^$domain$/ GROUP BY time(5m), \"nodeid\") WHERE $timeFilter GROUP BY time($__interval), \"nodeid\") WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+          "alias": "tx"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "pps",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "median"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value_and_name"
+      },
+      "timeFrom": "1h"
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Same hour 7 days ago",
+      "description": "Mean over the same hour one week earlier. Source: the batman-adv management counters (mgmt_rx, mgmt_tx, packets and bytes; OGM and ELP) of every bat-<domain> interface on gw04 to gw07, reported by respondd on the gateways and stored by yanic (measurement node, is_gateway=true, one series per gateway and domain). Same numbers as 'batctl meshif bat-<domain> statistics'. Rates are per second over the panel interval. A gateway reboot resets the counters; only that 5 minute step is dropped.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "000000005"
+      },
+      "gridPos": {
+        "x": 4,
+        "y": 3,
+        "w": 4,
+        "h": 4
+      },
+      "interval": "5m",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "000000005"
+          },
+          "rawQuery": true,
+          "resultFormat": "time_series",
+          "query": "SELECT sum(\"m\") FROM (SELECT mean(\"r\") AS \"m\" FROM (SELECT non_negative_derivative(last(\"traffic.mgmt_rx.packets\"), 1s) AS \"r\" FROM \"node\" WHERE $timeFilter AND \"is_gateway\" = 'true' AND \"hostname\" =~ /^$host$/ AND \"domain\" =~ /^$domain$/ GROUP BY time(5m), \"nodeid\") WHERE $timeFilter GROUP BY time($__interval), \"nodeid\") WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+          "alias": "rx"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "000000005"
+          },
+          "rawQuery": true,
+          "resultFormat": "time_series",
+          "query": "SELECT sum(\"m\") FROM (SELECT mean(\"r\") AS \"m\" FROM (SELECT non_negative_derivative(last(\"traffic.mgmt_tx.packets\"), 1s) AS \"r\" FROM \"node\" WHERE $timeFilter AND \"is_gateway\" = 'true' AND \"hostname\" =~ /^$host$/ AND \"domain\" =~ /^$domain$/ GROUP BY time(5m), \"nodeid\") WHERE $timeFilter GROUP BY time($__interval), \"nodeid\") WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+          "alias": "tx"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "pps",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "median"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value_and_name"
+      },
+      "timeFrom": "1h",
+      "timeShift": "7d"
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Same hour 14 days ago",
+      "description": "Mean over the same hour two weeks earlier. Source: the batman-adv management counters (mgmt_rx, mgmt_tx, packets and bytes; OGM and ELP) of every bat-<domain> interface on gw04 to gw07, reported by respondd on the gateways and stored by yanic (measurement node, is_gateway=true, one series per gateway and domain). Same numbers as 'batctl meshif bat-<domain> statistics'. Rates are per second over the panel interval. A gateway reboot resets the counters; only that 5 minute step is dropped.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "000000005"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 3,
+        "w": 4,
+        "h": 4
+      },
+      "interval": "5m",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "000000005"
+          },
+          "rawQuery": true,
+          "resultFormat": "time_series",
+          "query": "SELECT sum(\"m\") FROM (SELECT mean(\"r\") AS \"m\" FROM (SELECT non_negative_derivative(last(\"traffic.mgmt_rx.packets\"), 1s) AS \"r\" FROM \"node\" WHERE $timeFilter AND \"is_gateway\" = 'true' AND \"hostname\" =~ /^$host$/ AND \"domain\" =~ /^$domain$/ GROUP BY time(5m), \"nodeid\") WHERE $timeFilter GROUP BY time($__interval), \"nodeid\") WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+          "alias": "rx"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "000000005"
+          },
+          "rawQuery": true,
+          "resultFormat": "time_series",
+          "query": "SELECT sum(\"m\") FROM (SELECT mean(\"r\") AS \"m\" FROM (SELECT non_negative_derivative(last(\"traffic.mgmt_tx.packets\"), 1s) AS \"r\" FROM \"node\" WHERE $timeFilter AND \"is_gateway\" = 'true' AND \"hostname\" =~ /^$host$/ AND \"domain\" =~ /^$domain$/ GROUP BY time(5m), \"nodeid\") WHERE $timeFilter GROUP BY time($__interval), \"nodeid\") WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+          "alias": "tx"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "pps",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "median"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value_and_name"
+      },
+      "timeFrom": "1h",
+      "timeShift": "14d"
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Classic nodes now",
+      "description": "Online nodes in the last 10 minutes. Dashed lines (right axis): online Parker nodes (firmware release contains -parker) and online classic Gluon nodes (batman-adv), from the node statistics.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "000000005"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 3,
+        "w": 4,
+        "h": 4
+      },
+      "interval": "5m",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "000000005"
+          },
+          "rawQuery": true,
+          "resultFormat": "time_series",
+          "query": "SELECT count(\"l\") FROM (SELECT last(\"load\") AS \"l\" FROM \"node\" WHERE $timeFilter AND time < now() - 2m AND \"firmware_base\" =~ /^gluon/ AND \"firmware_release\" !~ /-parker/ GROUP BY time($__interval), \"nodeid\") WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+          "alias": "nodes"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none"
+      },
+      "timeFrom": "10m"
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Parker nodes now",
+      "description": "Online nodes in the last 10 minutes. Dashed lines (right axis): online Parker nodes (firmware release contains -parker) and online classic Gluon nodes (batman-adv), from the node statistics.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "000000005"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 3,
+        "w": 4,
+        "h": 4
+      },
+      "interval": "5m",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "000000005"
+          },
+          "rawQuery": true,
+          "resultFormat": "time_series",
+          "query": "SELECT count(\"l\") FROM (SELECT last(\"load\") AS \"l\" FROM \"node\" WHERE $timeFilter AND time < now() - 2m AND \"firmware_release\" =~ /-parker/ GROUP BY time($__interval), \"nodeid\") WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+          "alias": "nodes"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none"
+      },
+      "timeFrom": "10m"
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "Batman neighbours on gw04 to gw07",
+      "description": "Sum of batman-adv neighbours of all selected gateways and domains (the VPN peers that still speak batman to the classic gateways).",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "000000005"
+      },
+      "gridPos": {
+        "x": 20,
+        "y": 3,
+        "w": 4,
+        "h": 4
+      },
+      "interval": "5m",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "000000005"
+          },
+          "rawQuery": true,
+          "resultFormat": "time_series",
+          "query": "SELECT sum(\"n\") FROM (SELECT last(\"neighbours.batadv\") AS \"n\" FROM \"node\" WHERE $timeFilter AND time < now() - 2m AND \"is_gateway\" = 'true' AND \"hostname\" =~ /^$host$/ AND \"domain\" =~ /^$domain$/ GROUP BY time($__interval), \"nodeid\", \"hostname\") WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+          "alias": "neighbours"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none"
+      },
+      "timeFrom": "10m"
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Mgmt packets per second, all gateways, with node counts",
+      "description": "Source: the batman-adv management counters (mgmt_rx, mgmt_tx, packets and bytes; OGM and ELP) of every bat-<domain> interface on gw04 to gw07, reported by respondd on the gateways and stored by yanic (measurement node, is_gateway=true, one series per gateway and domain). Same numbers as 'batctl meshif bat-<domain> statistics'. Rates are per second over the panel interval. A gateway reboot resets the counters; only that 5 minute step is dropped. Dashed lines (right axis): online Parker nodes (firmware release contains -parker) and online classic Gluon nodes (batman-adv), from the node statistics.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "000000005"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 7,
+        "w": 12,
+        "h": 9
+      },
+      "interval": "5m",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "000000005"
+          },
+          "rawQuery": true,
+          "resultFormat": "time_series",
+          "query": "SELECT sum(\"m\") FROM (SELECT mean(\"r\") AS \"m\" FROM (SELECT non_negative_derivative(last(\"traffic.mgmt_rx.packets\"), 1s) AS \"r\" FROM \"node\" WHERE $timeFilter AND \"is_gateway\" = 'true' AND \"hostname\" =~ /^$host$/ AND \"domain\" =~ /^$domain$/ GROUP BY time(5m), \"nodeid\") WHERE $timeFilter GROUP BY time($__interval), \"nodeid\") WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+          "alias": "mgmt rx"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "000000005"
+          },
+          "rawQuery": true,
+          "resultFormat": "time_series",
+          "query": "SELECT sum(\"m\") FROM (SELECT mean(\"r\") AS \"m\" FROM (SELECT non_negative_derivative(last(\"traffic.mgmt_tx.packets\"), 1s) AS \"r\" FROM \"node\" WHERE $timeFilter AND \"is_gateway\" = 'true' AND \"hostname\" =~ /^$host$/ AND \"domain\" =~ /^$domain$/ GROUP BY time(5m), \"nodeid\") WHERE $timeFilter GROUP BY time($__interval), \"nodeid\") WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+          "alias": "mgmt tx"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "000000005"
+          },
+          "rawQuery": true,
+          "resultFormat": "time_series",
+          "query": "SELECT count(\"l\") FROM (SELECT last(\"load\") AS \"l\" FROM \"node\" WHERE $timeFilter AND time < now() - 2m AND \"firmware_release\" =~ /-parker/ GROUP BY time($__interval), \"nodeid\") WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+          "alias": "Parker nodes"
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "000000005"
+          },
+          "rawQuery": true,
+          "resultFormat": "time_series",
+          "query": "SELECT count(\"l\") FROM (SELECT last(\"load\") AS \"l\" FROM \"node\" WHERE $timeFilter AND time < now() - 2m AND \"firmware_base\" =~ /^gluon/ AND \"firmware_release\" !~ /-parker/ GROUP BY time($__interval), \"nodeid\") WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+          "alias": "classic nodes"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "pps",
+          "min": 0,
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^(Parker|classic) nodes$"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "custom.axisLabel",
+                "value": "nodes"
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    10
+                  ]
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 2
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Mgmt bit/s, all gateways, with node counts",
+      "description": "Source: the batman-adv management counters (mgmt_rx, mgmt_tx, packets and bytes; OGM and ELP) of every bat-<domain> interface on gw04 to gw07, reported by respondd on the gateways and stored by yanic (measurement node, is_gateway=true, one series per gateway and domain). Same numbers as 'batctl meshif bat-<domain> statistics'. Rates are per second over the panel interval. A gateway reboot resets the counters; only that 5 minute step is dropped. Dashed lines (right axis): online Parker nodes (firmware release contains -parker) and online classic Gluon nodes (batman-adv), from the node statistics.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "000000005"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 7,
+        "w": 12,
+        "h": 9
+      },
+      "interval": "5m",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "000000005"
+          },
+          "rawQuery": true,
+          "resultFormat": "time_series",
+          "query": "SELECT sum(\"m\") * 8 FROM (SELECT mean(\"r\") AS \"m\" FROM (SELECT non_negative_derivative(last(\"traffic.mgmt_rx.bytes\"), 1s) AS \"r\" FROM \"node\" WHERE $timeFilter AND \"is_gateway\" = 'true' AND \"hostname\" =~ /^$host$/ AND \"domain\" =~ /^$domain$/ GROUP BY time(5m), \"nodeid\") WHERE $timeFilter GROUP BY time($__interval), \"nodeid\") WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+          "alias": "mgmt rx"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "000000005"
+          },
+          "rawQuery": true,
+          "resultFormat": "time_series",
+          "query": "SELECT sum(\"m\") * 8 FROM (SELECT mean(\"r\") AS \"m\" FROM (SELECT non_negative_derivative(last(\"traffic.mgmt_tx.bytes\"), 1s) AS \"r\" FROM \"node\" WHERE $timeFilter AND \"is_gateway\" = 'true' AND \"hostname\" =~ /^$host$/ AND \"domain\" =~ /^$domain$/ GROUP BY time(5m), \"nodeid\") WHERE $timeFilter GROUP BY time($__interval), \"nodeid\") WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+          "alias": "mgmt tx"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "000000005"
+          },
+          "rawQuery": true,
+          "resultFormat": "time_series",
+          "query": "SELECT count(\"l\") FROM (SELECT last(\"load\") AS \"l\" FROM \"node\" WHERE $timeFilter AND time < now() - 2m AND \"firmware_release\" =~ /-parker/ GROUP BY time($__interval), \"nodeid\") WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+          "alias": "Parker nodes"
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "000000005"
+          },
+          "rawQuery": true,
+          "resultFormat": "time_series",
+          "query": "SELECT count(\"l\") FROM (SELECT last(\"load\") AS \"l\" FROM \"node\" WHERE $timeFilter AND time < now() - 2m AND \"firmware_base\" =~ /^gluon/ AND \"firmware_release\" !~ /-parker/ GROUP BY time($__interval), \"nodeid\") WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+          "alias": "classic nodes"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bps",
+          "min": 0,
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^(Parker|classic) nodes$"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "custom.axisLabel",
+                "value": "nodes"
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    10
+                  ]
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 2
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "Mgmt packets per second per gateway (rx + tx)",
+      "description": "Source: the batman-adv management counters (mgmt_rx, mgmt_tx, packets and bytes; OGM and ELP) of every bat-<domain> interface on gw04 to gw07, reported by respondd on the gateways and stored by yanic (measurement node, is_gateway=true, one series per gateway and domain). Same numbers as 'batctl meshif bat-<domain> statistics'. Rates are per second over the panel interval. A gateway reboot resets the counters; only that 5 minute step is dropped.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "000000005"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 12,
+        "h": 10
+      },
+      "interval": "5m",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "000000005"
+          },
+          "rawQuery": true,
+          "resultFormat": "time_series",
+          "query": "SELECT sum(\"m\") FROM (SELECT mean(\"r\") AS \"m\" FROM (SELECT non_negative_derivative(last(\"traffic.mgmt_rx.packets\"), 1s) + non_negative_derivative(last(\"traffic.mgmt_tx.packets\"), 1s) AS \"r\" FROM \"node\" WHERE $timeFilter AND \"is_gateway\" = 'true' AND \"hostname\" =~ /^$host$/ AND \"domain\" =~ /^$domain$/ GROUP BY time(5m), \"nodeid\", \"hostname\") WHERE $timeFilter GROUP BY time($__interval), \"nodeid\", \"hostname\") WHERE $timeFilter GROUP BY time($__interval), \"hostname\" fill(none)",
+          "alias": "$tag_hostname"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "pps",
+          "min": 0,
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 20,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "Mgmt bit/s per gateway (rx + tx)",
+      "description": "Source: the batman-adv management counters (mgmt_rx, mgmt_tx, packets and bytes; OGM and ELP) of every bat-<domain> interface on gw04 to gw07, reported by respondd on the gateways and stored by yanic (measurement node, is_gateway=true, one series per gateway and domain). Same numbers as 'batctl meshif bat-<domain> statistics'. Rates are per second over the panel interval. A gateway reboot resets the counters; only that 5 minute step is dropped.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "000000005"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 16,
+        "w": 12,
+        "h": 10
+      },
+      "interval": "5m",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "000000005"
+          },
+          "rawQuery": true,
+          "resultFormat": "time_series",
+          "query": "SELECT sum(\"m\") * 8 FROM (SELECT mean(\"r\") AS \"m\" FROM (SELECT non_negative_derivative(last(\"traffic.mgmt_rx.bytes\"), 1s) + non_negative_derivative(last(\"traffic.mgmt_tx.bytes\"), 1s) AS \"r\" FROM \"node\" WHERE $timeFilter AND \"is_gateway\" = 'true' AND \"hostname\" =~ /^$host$/ AND \"domain\" =~ /^$domain$/ GROUP BY time(5m), \"nodeid\", \"hostname\") WHERE $timeFilter GROUP BY time($__interval), \"nodeid\", \"hostname\") WHERE $timeFilter GROUP BY time($__interval), \"hostname\" fill(none)",
+          "alias": "$tag_hostname"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bps",
+          "min": 0,
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 20,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 11,
+      "type": "timeseries",
+      "title": "Mgmt packets per second per domain (rx + tx)",
+      "description": "Source: the batman-adv management counters (mgmt_rx, mgmt_tx, packets and bytes; OGM and ELP) of every bat-<domain> interface on gw04 to gw07, reported by respondd on the gateways and stored by yanic (measurement node, is_gateway=true, one series per gateway and domain). Same numbers as 'batctl meshif bat-<domain> statistics'. Rates are per second over the panel interval. A gateway reboot resets the counters; only that 5 minute step is dropped.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "000000005"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 26,
+        "w": 12,
+        "h": 10
+      },
+      "interval": "5m",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "000000005"
+          },
+          "rawQuery": true,
+          "resultFormat": "time_series",
+          "query": "SELECT sum(\"m\") FROM (SELECT mean(\"r\") AS \"m\" FROM (SELECT non_negative_derivative(last(\"traffic.mgmt_rx.packets\"), 1s) + non_negative_derivative(last(\"traffic.mgmt_tx.packets\"), 1s) AS \"r\" FROM \"node\" WHERE $timeFilter AND \"is_gateway\" = 'true' AND \"hostname\" =~ /^$host$/ AND \"domain\" =~ /^$domain$/ GROUP BY time(5m), \"nodeid\", \"domain\") WHERE $timeFilter GROUP BY time($__interval), \"nodeid\", \"domain\") WHERE $timeFilter GROUP BY time($__interval), \"domain\" fill(none)",
+          "alias": "$tag_domain"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "pps",
+          "min": 0,
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 20,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 12,
+      "type": "timeseries",
+      "title": "Mgmt bit/s per domain (rx + tx)",
+      "description": "Source: the batman-adv management counters (mgmt_rx, mgmt_tx, packets and bytes; OGM and ELP) of every bat-<domain> interface on gw04 to gw07, reported by respondd on the gateways and stored by yanic (measurement node, is_gateway=true, one series per gateway and domain). Same numbers as 'batctl meshif bat-<domain> statistics'. Rates are per second over the panel interval. A gateway reboot resets the counters; only that 5 minute step is dropped.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "000000005"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 26,
+        "w": 12,
+        "h": 10
+      },
+      "interval": "5m",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "000000005"
+          },
+          "rawQuery": true,
+          "resultFormat": "time_series",
+          "query": "SELECT sum(\"m\") * 8 FROM (SELECT mean(\"r\") AS \"m\" FROM (SELECT non_negative_derivative(last(\"traffic.mgmt_rx.bytes\"), 1s) + non_negative_derivative(last(\"traffic.mgmt_tx.bytes\"), 1s) AS \"r\" FROM \"node\" WHERE $timeFilter AND \"is_gateway\" = 'true' AND \"hostname\" =~ /^$host$/ AND \"domain\" =~ /^$domain$/ GROUP BY time(5m), \"nodeid\", \"domain\") WHERE $timeFilter GROUP BY time($__interval), \"nodeid\", \"domain\") WHERE $timeFilter GROUP BY time($__interval), \"domain\" fill(none)",
+          "alias": "$tag_domain"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bps",
+          "min": 0,
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 20,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 13,
+      "type": "timeseries",
+      "title": "Batman neighbours per gateway",
+      "description": "batman-adv neighbours per gateway, summed over the selected domains. Falls as nodes leave batman for Parker. The gateways report this value only since mid-November 2026; before that it is 0.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "000000005"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 36,
+        "w": 12,
+        "h": 9
+      },
+      "interval": "5m",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "000000005"
+          },
+          "rawQuery": true,
+          "resultFormat": "time_series",
+          "query": "SELECT sum(\"n\") FROM (SELECT last(\"neighbours.batadv\") AS \"n\" FROM \"node\" WHERE $timeFilter AND time < now() - 2m AND \"is_gateway\" = 'true' AND \"hostname\" =~ /^$host$/ AND \"domain\" =~ /^$domain$/ GROUP BY time($__interval), \"nodeid\", \"hostname\") WHERE $timeFilter GROUP BY time($__interval), \"hostname\" fill(none)",
+          "alias": "$tag_hostname"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "min": 0,
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 14,
+      "type": "timeseries",
+      "title": "Nodes: Parker vs classic",
+      "description": "Dashed lines (right axis): online Parker nodes (firmware release contains -parker) and online classic Gluon nodes (batman-adv), from the node statistics.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "000000005"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 36,
+        "w": 12,
+        "h": 9
+      },
+      "interval": "5m",
+      "targets": [
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "000000005"
+          },
+          "rawQuery": true,
+          "resultFormat": "time_series",
+          "query": "SELECT count(\"l\") FROM (SELECT last(\"load\") AS \"l\" FROM \"node\" WHERE $timeFilter AND time < now() - 2m AND \"firmware_release\" =~ /-parker/ GROUP BY time($__interval), \"nodeid\") WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+          "alias": "Parker nodes"
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "000000005"
+          },
+          "rawQuery": true,
+          "resultFormat": "time_series",
+          "query": "SELECT count(\"l\") FROM (SELECT last(\"load\") AS \"l\" FROM \"node\" WHERE $timeFilter AND time < now() - 2m AND \"firmware_base\" =~ /^gluon/ AND \"firmware_release\" !~ /-parker/ GROUP BY time($__interval), \"nodeid\") WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+          "alias": "classic nodes"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "min": 0,
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    }
+  ]
+}
