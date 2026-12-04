@@ -940,3 +940,6 @@ nodes:
     addresses:
       - "2001:678:e68:108:baae:edff:fee9:70dd"
       - "2001:678:ed0:108:baae:edff:fee9:70dd"
+      # Temporary: WAN IPv4 (NAT). Its autoupdater also uses IPv4 mirrors.
+      # Remove once the node runs Parker.
+      - "82.135.83.179"
