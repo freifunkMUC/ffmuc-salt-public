@@ -904,3 +904,30 @@ nodes:
     addresses:
       - "2001:678:e68:109:1227:f5ff:fede:e5e6"
       - "2001:678:ed0:109:1227:f5ff:fede:e5e6"
+  - node_id: "802aa849c0d4"
+    hostname: "IntegrationsPunktWessling_4"
+    model: "Ubiquiti UniFi AC Pro"
+    image_name: "ubiquiti-unifi-ac-pro"
+    branch: stable
+    clients: 0
+    addresses:
+      - "2001:678:e68:108:822a:a8ff:fe49:c0d4"
+      - "2001:678:ed0:108:822a:a8ff:fe49:c0d4"
+  - node_id: "30de4ba46f88"
+    hostname: "IntegrationsPunktWessling_5"
+    model: "TP-Link EAP225-Outdoor v1"
+    image_name: "tp-link-eap225-outdoor-v1"
+    branch: stable
+    clients: 2
+    addresses:
+      - "2001:678:e68:108:32de:4bff:fea4:6f88"
+      - "2001:678:ed0:108:32de:4bff:fea4:6f88"
+  - node_id: "30de4ba46fd6"
+    hostname: "IntegrationsPunktWessling_6"
+    model: "TP-Link EAP225-Outdoor v1"
+    image_name: "tp-link-eap225-outdoor-v1"
+    branch: stable
+    clients: 1
+    addresses:
+      - "2001:678:e68:108:32de:4bff:fea4:6fd6"
+      - "2001:678:ed0:108:32de:4bff:fea4:6fd6"
