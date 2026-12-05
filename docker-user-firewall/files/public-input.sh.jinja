@@ -1,0 +1,20 @@
+#!/bin/bash
+# Managed by Salt (docker-user-firewall/init.sls). IPv6 INPUT filter on public interfaces: replies and ICMPv6 only.
+# Runs before the network is up. stop: chain empty, everything reachable. Rollback: systemctl disable --now public-input
+set -eu
+CHAIN=PUBLIC-IN
+MODE=${1:-start}
+{
+  echo "*filter"
+  echo ":$CHAIN - [0:0]"
+  if [ "$MODE" = start ]; then
+    echo "-A $CHAIN -m conntrack --ctstate RELATED,ESTABLISHED -j RETURN"
+    echo "-A $CHAIN -p ipv6-icmp -j RETURN"
+    echo "-A $CHAIN -m limit --limit 20/min -j LOG --log-prefix \"public-in-drop: \""
+    echo "-A $CHAIN -j DROP"
+  fi
+  echo "COMMIT"
+} | ip6tables-restore --noflush -w
+for i in{% for i in ifaces %} {{ i }}{% endfor %}; do
+  ip6tables -w -C INPUT -i "$i" -j "$CHAIN" 2>/dev/null || ip6tables -w -I INPUT -i "$i" -j "$CHAIN"
+done

@@ -1,0 +1,17 @@
+# Managed by Salt (docker-user-firewall/init.sls)
+[Unit]
+Description=IPv6 INPUT filter on public interfaces (PUBLIC-IN chain)
+DefaultDependencies=no
+Wants=network-pre.target systemd-modules-load.service local-fs.target
+Before=network-pre.target shutdown.target
+After=systemd-modules-load.service local-fs.target
+Conflicts=shutdown.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/public-input start
+ExecStop=/usr/local/sbin/public-input stop
+
+[Install]
+WantedBy=multi-user.target

@@ -62,6 +62,12 @@ All containers: `cap_drop: ALL`, `no-new-privileges`. Exceptions:
 - At start the images fetch the public suffix list and geocode.arcgis.com (egress needed, failure only logs).
 - The image scopes `SESSION_COOKIE_DOMAIN`/`CSRF_COOKIE_DOMAIN` to `.ffmuc.net`; the settings file sets them host-only.
 
+## Device management (SSH push, ping)
+
+No management VPN: both Celery workers reach the devices over IPv6 (network `mgmt6`, ULA with NAT66 through
+docker07's `vlan102`, inbound IPv6 filtered by `public-input`). A device needs a global IPv6 on the interface set as
+`management_interface` in its `/etc/config/openwisp`, otherwise OpenWISP has no `management_ip` to connect to.
+
 ## Names
 
 `DASHBOARD_DOMAIN` and `API_DOMAIN` (stack environment, defaults `openwisp.ffmuc.net`, `openwisp-api.ffmuc.net`) feed
