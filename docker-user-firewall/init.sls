@@ -77,7 +77,7 @@ docker-user-firewall-daemon-reload-absent:
 {%- endif %}
 
 {#- IPv6 INPUT filter for public interfaces (context docker_user_firewall.public_ifaces, e.g. [vlan102] on docker07):
-    replies and ICMPv6 pass, the rest is dropped; loaded before network-pre, so fail-closed from boot. #}
+    replies and ICMPv6 pass, the rest is dropped; loaded before network-pre (fail-open only if the unit fails). #}
 {%- set public_ifaces = cfg.get('public_ifaces', []) %}
 {%- for i in public_ifaces %}
   {%- if not i is string or not i | regex_match('^[a-z][a-z0-9_.-]{0,14}$') %}
@@ -112,6 +112,7 @@ public-input-daemon-reload:
 public-input:
   service.running:
     - enable: True
+    - reload: True  # changes refill the chain in place; a restart would empty it for a moment
     - watch:
       - file: /usr/local/sbin/public-input
       - file: public-input-unit

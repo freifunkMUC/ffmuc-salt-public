@@ -10,7 +10,9 @@ Conflicts=shutdown.target
 [Service]
 Type=oneshot
 RemainAfterExit=yes
+ExecStartPre=-/sbin/modprobe nf_conntrack
 ExecStart=/usr/local/sbin/public-input start
+ExecReload=/usr/local/sbin/public-input start
 ExecStop=/usr/local/sbin/public-input stop
 
 [Install]
