@@ -148,6 +148,12 @@
       "allowedVersions": "<3"
     },
     {
+      "description": "Keycloak lists PostgreSQL 14-18 as supported (keycloak.org/server/db, tested 18); lift when it names 19. A major also needs a new data directory and a dump/restore, not just the image",
+      "matchFileNames": ["stacks/docker07/keycloak/**"],
+      "matchPackageNames": ["postgres"],
+      "allowedVersions": "<19"
+    },
+    {
       "description": "MongoDB 8.0 is the LTS line and the newest UniFi Network supports (docker05); 8.1+ are rapid releases with a one-way featureCompatibilityVersion. Komodo (docker06) follows the same pin",
       "matchPackageNames": ["mongo"],
       "allowedVersions": "<8.1"
