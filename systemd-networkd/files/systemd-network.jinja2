@@ -21,13 +21,17 @@ DNS=5.1.66.255
 DNS=185.150.99.255
 DNS=2001:678:e68:f000::
 DNS=2001:678:ed0:f000::
+{%- if interface in gateway and ':' in gateway[interface] | join(' ') %}
+# Static IPv6 default below, no SLAAC route next to it
+IPv6AcceptRA=no
+{%- endif %}
 
 {%- if interface in gateway %}
 # We install the route provided for the site with a low metric
 {%- for gw in gateway[interface] %}
 [Route]
 Gateway={{ gw }}
-Destination=0.0.0.0/0
+Destination={{ '::/0' if ':' in gw else '0.0.0.0/0' }}
 Metric=1024
 {%- endfor %}
 {%- endif %}

@@ -154,6 +154,7 @@ services:
       - /srv/docker/openwisp/media:/opt/openwisp/media
       - /srv/docker/openwisp/private:/opt/openwisp/private
       - /srv/docker/openwisp/ssh:/home/openwisp/.ssh
+    networks: [default, mgmt6]
     depends_on:
       dashboard: {condition: service_healthy}
     mem_limit: 1g
@@ -178,6 +179,7 @@ services:
       - *members_admin
       - /srv/docker/openwisp/media:/opt/openwisp/media
       - /srv/docker/openwisp/private:/opt/openwisp/private
+    networks: [default, mgmt6]
     depends_on:
       dashboard: {condition: service_healthy}
     mem_limit: 768m
@@ -346,3 +348,10 @@ volumes:
 networks:
   proxy:
     external: true
+  # IPv6 egress for SSH push and ping to the devices (docker07 vlan102, NAT66); IPv4 stays on default.
+  mgmt6:
+    enable_ipv4: false
+    enable_ipv6: true
+    ipam:
+      config:
+        - subnet: fd0f:7769:7370:1::/64
