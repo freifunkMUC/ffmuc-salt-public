@@ -51,6 +51,8 @@ they expire. Tests: `python3 -m unittest discover -s stacks/docker07/openwisp/te
 
 All containers: `cap_drop: ALL`, `no-new-privileges`. Exceptions:
 
+- celery_monitoring: `cap_add` NET_RAW without `no-new-privileges`: the image's fping has `cap_net_raw=ep` as a file
+  capability, so the ping check fails without both (exec refused, or no replies).
 - nginx: `cap_add` CHOWN, SETUID, SETGID (root master chowns the cache dirs and drops to the worker user; port 80 needs none).
 - `read_only` with tmpfs: websocket, both Celery workers, Valkey (`user: 999:1000`), InfluxDB (root, no capability), Postgres.
   Not possible: dashboard, api and celerybeat (the entrypoint writes `uwsgi.ini` and `celerybeat-schedule` into the code

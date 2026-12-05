@@ -167,6 +167,9 @@ services:
       MODULE_NAME: celery_monitoring
     stop_grace_period: 120s
     read_only: true
+    # fping gets cap_net_raw from a file capability: needs NET_RAW and no no-new-privileges
+    cap_add: [NET_RAW]
+    security_opt: []
     tmpfs: [/tmp, "/home/openwisp/.cache:uid=1001,gid=0", "/opt/openwisp/supervisor:uid=1001,gid=0"]
     healthcheck:
       test: ["CMD-SHELL", "celery -A openwisp inspect ping -d monitoring@$$HOSTNAME -t 10"]
