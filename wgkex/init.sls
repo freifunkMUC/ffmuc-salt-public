@@ -3,6 +3,11 @@
 {# renovate: datasource=github-releases depName=freifunkMUC/wgkex #}
 {% set wgkex_version = 'v0.6.11' %}
 
+{#- NetBox tag wgkex_disabled: keep the worker running but disabled at boot, and
+    soft-drain it (no new nodes, but no active eviction). It won't be started by Salt anymore, so it
+    stays stopped after a reboot. #}
+{%- set wgkex_disabled = 'wgkex_disabled' in salt['pillar.get']('netbox:tag_list', []) %}
+
 python3-virtualenv:
   pkg.installed
 
@@ -41,6 +46,41 @@ python3-virtualenv:
     - mode: "0640"
     - show_changes: False
 
+{%- if wgkex_disabled %}
+
+# While this file exists the broker assigns no new nodes.
+# Put a marker in to distinguish it from a manual drain.
+/run/wgkex/drain:
+  file.managed:
+    - contents: "managed by salt: NetBox tag wgkex_disabled\n"
+    - makedirs: True
+
+# Restart a running worker so config changes apply; don't start it when already stopped.
+wgkex-service-restart:
+  cmd.run:
+    - name: systemctl restart wgkex
+    - onlyif: systemctl is-active --quiet wgkex
+    - onchanges:
+        - file: /etc/wgkex.yaml
+        - file: /etc/systemd/system/wgkex.service
+        - file: /run/wgkex/drain
+        - git: /srv/wgkex/wgkex
+
+# Disable at boot without touching the running process.
+wgkex-service-disabled:
+  service.disabled:
+    - name: wgkex
+    - require:
+        - file: /etc/systemd/system/wgkex.service
+
+{%- else %}
+
+# Drop the marked drain file; leave a manual drain intact.
+wgkex-drain-file-cleanup:
+  cmd.run:
+    - name: rm -f /run/wgkex/drain
+    - onlyif: "grep -qxF 'managed by salt: NetBox tag wgkex_disabled' /run/wgkex/drain"
+
 wgkex-service:
   service.running:
     - name: wgkex
@@ -52,5 +92,7 @@ wgkex-service:
         - file: /etc/wgkex.yaml
         - file: /etc/systemd/system/wgkex.service
         - git: /srv/wgkex/wgkex
+
+{%- endif %}
 
 {% endif %}
