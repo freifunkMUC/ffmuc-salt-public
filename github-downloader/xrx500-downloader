@@ -11,6 +11,8 @@ umask 022
 REPO=grische/openwrt
 WORKFLOW=xrx500.yml
 BRANCH=intel-mips-xrx500-ci
+CANDIDATE_BRANCH=intel-mips-xrx500-ci-next
+RELEASE=xrx500-latest
 API=https://api.github.com/repos/${REPO}
 KINDS=(targets packages)
 MARKER=.installed-run
@@ -22,10 +24,10 @@ Usage: ${0##*/} [RUN_ID|latest] [DEST]
 Installs the xRX500 OpenWrt snapshot from the targets and packages artifacts
 of one ${WORKFLOW} run of ${REPO}.
 
-Without RUN_ID or with "latest", the script installs the latest successful run
-on the ${BRANCH} branch. An explicit RUN_ID may belong to
-any branch, but it must be a successful run of the same workflow, triggered by
-a push.
+Without RUN_ID or with "latest", the script installs the run recorded in
+${RELEASE}/latest.json. An explicit RUN_ID must match that promoted run.
+The run must have succeeded on ${CANDIDATE_BRANCH}, and its commit must
+match both latest.json and the current ${BRANCH} tip.
 
 DEST defaults to XRX500_DEST if that is set, or else to
 /srv/www/firmware.ffmuc.net/xrx500.
@@ -91,13 +93,13 @@ fi
 # shows up in the process list. Curl drops the Authorization header when the
 # artifact download redirects to the blob storage host.
 get() {
-    local url=$1 out=$2 status message
+    local url=$1 out=$2 accept=${3:-application/vnd.github+json} status message
     status=$(curl --silent --show-error --location \
         --proto '=https' --proto-redir '=https' \
         --connect-timeout 30 --speed-limit 1024 --speed-time 120 \
         --retry 3 --retry-delay 10 \
         --header @<(printf 'Authorization: Bearer %s\n' "${GITHUB_TOKEN}") \
-        --header 'Accept: application/vnd.github+json' \
+        --header "Accept: ${accept}" \
         --header 'X-GitHub-Api-Version: 2022-11-28' \
         --output "${out}" --write-out '%{http_code}' "${url}") \
         || die "Request to ${url} failed."
@@ -174,30 +176,51 @@ done
 
 WORK=$(mktemp -d "${PARENT}/.${NAME}.tmp.XXXXXX")
 
-get "${API}" "${WORK}/repo.json"
+get_promotion() {
+    local name=$1 asset
+    get "${API}/releases/tags/${RELEASE}" "${WORK}/${name}-release.json"
+    asset=$(jq -er '[.assets[] | select(.name == "latest.json") | .id]
+        | if length == 1 and (.[0] | type) == "number" then .[0] else error("expected one latest.json asset") end' \
+        "${WORK}/${name}-release.json") || die "Release ${RELEASE} has no unique latest.json asset."
+    [[ "${asset}" =~ ^[0-9]+$ ]] || die "Invalid latest.json asset ID."
+    get "${API}/releases/assets/${asset}" "${WORK}/${name}-latest.json" application/octet-stream
+}
 
-if [[ "${RUN}" == latest ]]; then
-    get "${API}/actions/workflows/${WORKFLOW}/runs?branch=${BRANCH}&event=push&status=success&per_page=1" \
-        "${WORK}/runs.json"
-    RUN=$(jq -r '.workflow_runs[0].id // empty' "${WORK}/runs.json")
-    [[ -n "${RUN}" ]] || die "No successful ${WORKFLOW} run found on branch ${BRANCH}."
-fi
+check_branch() {
+    local sha
+    get "${API}/git/ref/heads/${BRANCH}" "${WORK}/branch.json"
+    sha=$(jq -r '.object.sha // empty' "${WORK}/branch.json")
+    [[ "${sha}" == "${promoted_sha}" ]] \
+        || die "Promoted commit ${promoted_sha} does not match ${BRANCH} (${sha:-missing})."
+}
+
+get_promotion initial
+promoted_run=$(jq -er '.run_id | if type == "number" and . > 0 and floor == . then tostring else error("invalid run_id") end' \
+    "${WORK}/initial-latest.json") || die "Invalid run_id in ${RELEASE}/latest.json."
+promoted_sha=$(jq -er '.ci_sha | select(type == "string" and test("^[0-9a-f]{40}$"))' \
+    "${WORK}/initial-latest.json") || die "Invalid ci_sha in ${RELEASE}/latest.json."
+promoted_revision=$(jq -er '.revision | select(type == "string" and test("^r[0-9]+-[0-9a-f]+$"))' \
+    "${WORK}/initial-latest.json") || die "Invalid revision in ${RELEASE}/latest.json."
+[[ "${RUN}" == latest || "${RUN}" == "${promoted_run}" ]] \
+    || die "Run ${RUN} is not the currently promoted run ${promoted_run}."
+RUN=${promoted_run}
+check_branch
 
 get "${API}/actions/runs/${RUN}" "${WORK}/run.json"
-IFS=$'\t' read -r run_path run_conclusion run_event run_repo run_branch run_sha run_url < <(
-    jq -r '[(.path | split("@")[0]), (.conclusion // .status), .event, .head_repository.full_name,
+IFS=$'\t' read -r run_path run_status run_conclusion run_event run_repo run_branch run_sha run_url < <(
+    jq -r '[(.path | split("@")[0]), .status, .conclusion, .event, .head_repository.full_name,
             .head_branch, .head_sha, .html_url]
            | map(. // "-") | @tsv' \
         "${WORK}/run.json")
 [[ "${run_path}" == ".github/workflows/${WORKFLOW}" ]] \
     || die "Run ${RUN} belongs to ${run_path}, not to ${WORKFLOW}."
-# A pull request from a fork can run a modified copy of the workflow, and its
-# branch can have the same name as ours. Only runs triggered by a push to REPO
-# can be trusted, because pushing requires write access.
-[[ "${run_event}" == push && "${run_repo}" == "${REPO}" ]] \
-    || die "Run ${RUN} was triggered by ${run_event} from ${run_repo}, not by a push to ${REPO}."
-[[ "${run_conclusion}" == success ]] \
-    || die "Run ${RUN} has not succeeded (${run_conclusion})."
+[[ "${run_event}" == workflow_dispatch && "${run_repo}" == "${REPO}" &&
+   "${run_branch}" == "${CANDIDATE_BRANCH}" ]] \
+    || die "Run ${RUN} was triggered by ${run_event} on ${run_repo}:${run_branch}, not the candidate workflow."
+[[ "${run_status}" == completed && "${run_conclusion}" == success ]] \
+    || die "Run ${RUN} has not completed successfully (${run_status}, ${run_conclusion})."
+[[ "${run_sha}" == "${promoted_sha}" ]] \
+    || die "Run ${RUN} built ${run_sha}, not promoted commit ${promoted_sha}."
 
 installed=$(sed -n 's/^run_id=//p' "${DEST}/${MARKER}" 2>/dev/null || true)
 if [[ "${installed}" == "${RUN}" ]]; then
@@ -245,6 +268,8 @@ for kind in "${KINDS[@]}"; do
 done
 revision=${names[targets]#openwrt-}
 revision=${revision%-intel-mips-xrx500-targets}
+[[ "${revision}" == "${promoted_revision}" && "${names[packages]}" == "openwrt-${revision}-intel-mips-xrx500-packages" ]] \
+    || die "Artifact revisions do not match promoted revision ${promoted_revision}."
 
 # The unpacked trees take about as much space as the zips. The largest zip is
 # kept until it is unpacked. The old tree stays until the swap and is already
@@ -290,6 +315,12 @@ done
     || die "The new tree lacks targets/intel-mips/xrx500/packages/packages.adb."
 compgen -G "${NEW}/packages/mips_24kc/*/packages.adb" >/dev/null \
     || die "The new tree lacks packages/mips_24kc/*/packages.adb."
+
+# Promotion can change while the artifacts are downloading.
+get_promotion final
+cmp -s "${WORK}/initial-latest.json" "${WORK}/final-latest.json" \
+    || die "The promoted build changed during download."
+check_branch
 
 cat > "${NEW}/${MARKER}" <<EOF
 run_id=${RUN}
