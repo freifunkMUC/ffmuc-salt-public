@@ -81,9 +81,6 @@ var config = {
     '/gluon-v2025.1.x-parker/experimental/sysupgrade/': 'experimental',
 
     // OpenWrt 24.10, classic (batman-adv)
-    '/gluon-v2025.1.x_v2023.1.x/stable/factory/': 'classic-stable',
-    '/gluon-v2025.1.x_v2023.1.x/stable/other/': 'classic-stable',
-    '/gluon-v2025.1.x_v2023.1.x/stable/sysupgrade/': 'classic-stable',
     '/gluon-v2025.1.x_v2023.1.x/testing/factory/': 'classic-testing',
     '/gluon-v2025.1.x_v2023.1.x/testing/other/': 'classic-testing',
     '/gluon-v2025.1.x_v2023.1.x/testing/sysupgrade/': 'classic-testing',
@@ -108,7 +105,6 @@ var config = {
     stable: 'Parker. Gut getestet, zuverlässig und stabil. Parker mesht nur mit Parker-Knoten.',
     testing: 'Parker. Vorab-Tests neuer Stable-Kandidaten.',
     experimental: 'Parker. Ungetestet, erster Schritt zu einer neuen Firmware.',
-    "classic-stable": 'Classic. Gut getestet und stabil. Classic mesht nur mit Classic-Knoten, Parker nur mit Parker-Knoten. Nimm Classic nur, wenn deine Mesh-Nachbarn noch Classic haben.',
     "classic-testing": 'Classic. Vorab-Tests neuer Stable-Kandidaten. Classic mesht nur mit Classic-Knoten. Nimm Classic nur, wenn deine Mesh-Nachbarn noch Classic haben.',
     "classic-experimental": 'Classic. Ungetestet. Classic mesht nur mit Classic-Knoten. Nimm Classic nur, wenn deine Mesh-Nachbarn noch Classic haben.',
     "gluon-main": '⚠️ Bleeding Edge Gluon => experimenteller als experimental',
