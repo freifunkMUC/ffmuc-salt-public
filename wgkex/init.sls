@@ -1,7 +1,7 @@
 {%- if 'nextgen-gateway' in salt['pillar.get']('netbox:role:name') %}
 {#- Worker release; Renovate bumps it together with the broker image (stacks/docker0[4-7]/wgkex). #}
 {# renovate: datasource=github-releases depName=freifunkMUC/wgkex #}
-{% set wgkex_version = 'v0.6.11' %}
+{% set wgkex_version = 'v0.6.12' %}
 
 {#- NetBox tag wgkex_disabled: keep the worker running but disabled at boot, and
     soft-drain it (no new nodes, but no active eviction). It won't be started by Salt anymore, so it
