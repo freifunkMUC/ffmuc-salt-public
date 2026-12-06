@@ -30,7 +30,7 @@ var config = {
   community_prefix: 'gluon-ffmuc-',
   // firmware version regex
   //version_regex: '-([0-9]+.[0-9]+.[0-9]+([+-~exp][0-9]+)?)[.-]',
-  version_regex: '-(v[0-9.]+((-next|-main|-parker)[0-9]*)?)-',
+  version_regex: '-(v[0-9.]+((-parker-next|-next|-main|-parker)[0-9]*)?)-',
   // relative image paths and branch
   directories: {
     // See also
