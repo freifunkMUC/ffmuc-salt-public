@@ -370,6 +370,31 @@ remove_asterisk_monitoring:
     - watch_in:
           service: telegraf
 
+{#- UISP links on docker07: the Icinga plugin in metrics mode (one fixed command through sudo) #}
+/etc/sudoers.d/telegraf_uisp_links:
+{%- if grains['id'] == 'docker07.in.ffmuc.net' %}
+  file.managed:
+    - contents: |
+        telegraf    ALL=(root) NOPASSWD: /usr/local/share/monitoring-plugins/check_uisp_links -m
+    - mode: "0440"
+    - user: root
+    - check_cmd: /usr/sbin/visudo -c -f
+{% else %}
+  file.absent
+{% endif %}
+
+/etc/telegraf/telegraf.d/in-uisp-links.conf:
+{%- if grains['id'] == 'docker07.in.ffmuc.net' %}
+  file.managed:
+    - source: salt://telegraf/files/in_uisp_links.conf
+    - require:
+      - file: /etc/sudoers.d/telegraf_uisp_links
+{% else %}
+  file.absent:
+{% endif %}
+    - watch_in:
+          service: telegraf
+
 /etc/telegraf/telegraf.d/in-wgkex-worker.conf:
 {%- if 'nextgen-gateway' in role or 'parker-gateway' in role %}
   file.managed:
