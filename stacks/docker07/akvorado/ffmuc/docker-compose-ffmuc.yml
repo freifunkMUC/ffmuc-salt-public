@@ -41,7 +41,7 @@ services:
       - no-new-privileges:true
     mem_limit: 128m
   clickhouse:
-    image: clickhouse/clickhouse-server:26.8@sha256:43b2eec275f1a83b035d6580b1d8174ab92ee12bb4169af465987adda2775dd7  # one-line switch: CH_IMAGE=... in the upgrade script (default 26.8; 25.8 digest is in its header)
+    image: clickhouse/clickhouse-server:26.8@sha256:553c9f5c4aff857ebc2bbb092b5ede8fa817c8c82fc2dcd64cdbe2473ccc614b  # one-line switch: CH_IMAGE=... in the upgrade script (default 26.8; 25.8 digest is in its header)
     user: "101:101"  # owner of the volume; no read_only (log directory)
     cap_drop:
       - ALL
