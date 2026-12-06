@@ -47,6 +47,7 @@ services:
       - ./config/rspamd/maps/from_hidden_chars.map:/etc/rspamd/maps/from_hidden_chars.map:ro
       - ./config/rspamd/maps/local_bl_subject_map.inc:/etc/rspamd/maps/local_bl_subject.inc
       - ./config/rspamd/maps/local_bl_tld_from.map.inc:/etc/rspamd/maps/local_bl_tld_from.map.inc
+      - ./config/rspamd/maps/local_bl_sender_sha256.map:/etc/rspamd/maps/local_bl_sender_sha256.map:ro
       - ./config/rspamd/plugins.d/kits_header_google_group.lua:/etc/rspamd/plugins.d/kits_header_google_group.lua
       - ./config/rspamd/modules.d/kits_header_google_group.conf:/etc/rspamd/modules.d/kits_header_google_group.conf
       - ./config/rspamd/override.d/composites.conf:/etc/rspamd/override.d/composites.conf

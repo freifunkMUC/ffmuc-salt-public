@@ -1,0 +1,6 @@
+# Blocked senders as SHA-256 of the lower-case address or sender domain, so neither stands in this public file.
+# Add one: printf %s 'user@example.org' | sha256sum   (then recreate the mailserver container)
+b8a18fb64ca8528dd1cc9ab9208f8e6fa1b9b996fa17d1697ba1cfb7d07d7c6a
+0eb7562a6af0bccdeaa8154f66b85aedf964546073091fab40b3090116f458ab
+d2341308aacf8a2b1b884101c063572f24e0a55a70f08007c043e92caeb36430
+d7144cacdf8578bb51d13ced5073aa8cb0098198a17d7a14414618e3bd875d53
