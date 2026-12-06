@@ -1,4 +1,6 @@
 {% set sites = salt['pillar.get']('netbox:config_context:sites') -%}
+{#- Hosts tagged with wgkex_disabled are soft-drained: turn rebalancing off so drain hints do not actively evict peers. #}
+{%- set wgkex_disabled = 'wgkex_disabled' in salt['pillar.get']('netbox:tag_list', []) -%}
 ---
 
 # [broker, worker] The domains that should be accepted by clients and for which matching WireGuard interfaces exist
@@ -18,7 +20,7 @@ externalName: {{ grains['id'] | regex_replace('in\.ffmuc\.net','ext.ffmuc.net') 
 # never the same peer again within eviction_cooldown); those nodes re-key and land on an underloaded worker.
 load_balancing:
   rebalancing:
-    enabled: true
+    enabled: {{ not wgkex_disabled }}
     interval: 60
     max_evictions_ratio: 0.01
     eviction_cooldown: 3600
