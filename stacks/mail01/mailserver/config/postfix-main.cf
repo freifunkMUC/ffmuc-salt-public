@@ -1,2 +1,6 @@
 # Locally submitted mail (bounces, Sieve, sendmail) also through Rspamd, so it is DKIM-signed.
 non_smtpd_milters = $rspamd_milter
+
+# Hybrid post-quantum key exchange first (needs OpenSSL 3.5); the classical
+# groups stay for peers without it.
+tls_eecdh_auto_curves = X25519MLKEM768 X25519 X448 prime256v1 secp384r1 secp521r1
