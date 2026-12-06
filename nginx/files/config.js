@@ -69,16 +69,27 @@ var config = {
     // '/v2025.12.3/stable/other/': 'stable',
     // '/v2025.12.3/stable/sysupgrade/': 'stable',
 
-    // OpenWrt 24.10
-    '/gluon-v2025.1.x_v2023.1.x/experimental/factory/': 'experimental',
-    '/gluon-v2025.1.x_v2023.1.x/experimental/other/': 'experimental',
-    '/gluon-v2025.1.x_v2023.1.x/experimental/sysupgrade/': 'experimental',
-    '/gluon-v2025.1.x_v2023.1.x/testing/factory/': 'testing',
-    '/gluon-v2025.1.x_v2023.1.x/testing/other/': 'testing',
-    '/gluon-v2025.2.x_v2023.1.x/testing/sysupgrade/': 'testing',
-    '/gluon-v2025.1.x_v2023.1.x/stable/factory/': 'stable',
-    '/gluon-v2025.1.x_v2023.1.x/stable/other/': 'stable',
-    '/gluon-v2025.1.x_v2023.1.x/stable/sysupgrade/': 'stable',    
+    // OpenWrt 24.10, Parker (main firmware)
+    '/gluon-v2025.1.x-parker/stable/factory/': 'stable',
+    '/gluon-v2025.1.x-parker/stable/other/': 'stable',
+    '/gluon-v2025.1.x-parker/stable/sysupgrade/': 'stable',
+    '/gluon-v2025.1.x-parker/testing/factory/': 'testing',
+    '/gluon-v2025.1.x-parker/testing/other/': 'testing',
+    '/gluon-v2025.1.x-parker/testing/sysupgrade/': 'testing',
+    '/gluon-v2025.1.x-parker/experimental/factory/': 'experimental',
+    '/gluon-v2025.1.x-parker/experimental/other/': 'experimental',
+    '/gluon-v2025.1.x-parker/experimental/sysupgrade/': 'experimental',
+
+    // OpenWrt 24.10, classic (batman-adv)
+    '/gluon-v2025.1.x_v2023.1.x/stable/factory/': 'classic-stable',
+    '/gluon-v2025.1.x_v2023.1.x/stable/other/': 'classic-stable',
+    '/gluon-v2025.1.x_v2023.1.x/stable/sysupgrade/': 'classic-stable',
+    '/gluon-v2025.1.x_v2023.1.x/testing/factory/': 'classic-testing',
+    '/gluon-v2025.1.x_v2023.1.x/testing/other/': 'classic-testing',
+    '/gluon-v2025.1.x_v2023.1.x/testing/sysupgrade/': 'classic-testing',
+    '/gluon-v2025.1.x_v2023.1.x/experimental/factory/': 'classic-experimental',
+    '/gluon-v2025.1.x_v2023.1.x/experimental/other/': 'classic-experimental',
+    '/gluon-v2025.1.x_v2023.1.x/experimental/sysupgrade/': 'classic-experimental',
 
     // OpenWrt 25.12
     '/gluon-main/experimental/factory/': 'gluon-main',
@@ -89,27 +100,24 @@ var config = {
     '/gluon-next/experimental/factory/': 'gluon-next',
     '/gluon-next/experimental/other/': 'gluon-next',
     '/gluon-next/experimental/sysupgrade/': 'gluon-next',
-
-    // Parker test firmware (L3-routed, IPv6-mostly)
-    '/parker/factory/': 'parker',
-    '/parker/other/': 'parker',
-    '/parker/sysupgrade/': 'parker',
   },
   // page title
   title: 'Firmware',
   // branch descriptions shown during selection
   branch_descriptions: {
-    stable: 'Gut getestet, zuverlässig und stabil.',
-    testing: 'Vorab-Tests neuer Stable-Kandidaten.',
-    experimental: 'Ungetestet, erster Schritt zu einer neuen Firmware.',
+    stable: 'Parker. Gut getestet, zuverlässig und stabil. Parker mesht nur mit Parker-Knoten.',
+    testing: 'Parker. Vorab-Tests neuer Stable-Kandidaten.',
+    experimental: 'Parker. Ungetestet, erster Schritt zu einer neuen Firmware.',
+    "classic-stable": 'Classic. Gut getestet und stabil. Classic mesht nur mit Classic-Knoten, Parker nur mit Parker-Knoten. Nimm Classic nur, wenn deine Mesh-Nachbarn noch Classic haben.',
+    "classic-testing": 'Classic. Vorab-Tests neuer Stable-Kandidaten. Classic mesht nur mit Classic-Knoten. Nimm Classic nur, wenn deine Mesh-Nachbarn noch Classic haben.',
+    "classic-experimental": 'Classic. Ungetestet. Classic mesht nur mit Classic-Knoten. Nimm Classic nur, wenn deine Mesh-Nachbarn noch Classic haben.',
     "gluon-main": '⚠️ Bleeding Edge Gluon => experimenteller als experimental',
     "gluon-next": '⛔ Bleeding Edge OpenWRT => experimenteller als gluon-main. Keinerlei Support!',
-    parker: '🧪 Parker-Firmware (L3/IPv6). Wir unterstützen Parker und suchen Tester! Parker mesht nur mit anderen Parker-Knoten.',
   },
   // recommended branch will be marked during selection
   recommended_branch: 'stable',
   // experimental branches (show a warning for these branches)
-  experimental_branches: ['experimental', 'gluon-main', 'gluon-next', 'parker'],
+  experimental_branches: ['experimental', 'classic-experimental', 'gluon-main', 'gluon-next'],
   // path to preview pictures directory
   preview_pictures: '/device-pictures/pictures-svg/',
   preview_pictures_ext: '.svg',
