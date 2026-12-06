@@ -1,7 +1,7 @@
 ---
 services:
   broker:
-    image: ghcr.io/freifunkmuc/wgkex:v0.6.10@sha256:79f5dd13f9a58b246b154236b26ef98584c04e088eeb44bd190b1e40922e1449
+    image: ghcr.io/freifunkmuc/wgkex:v0.6.11@sha256:456c9dd24231f5cb4e25fa70b24a408cfbb97d6e851b1a688446aad76fc46153
     command: broker
     restart: unless-stopped
     depends_on:
