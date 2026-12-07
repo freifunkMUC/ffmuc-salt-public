@@ -90,6 +90,7 @@ base:
     - dokuwiki-treffen-sync
   'docker05.in.ffmuc.net':
     - cryptpad
+    - turn-relay-apply
   'unifi-os.in.ffmuc.net':
     - unifi-os-server
   'docker07.in.ffmuc.net':

@@ -45,3 +45,5 @@ jobs:
           python3 -m unittest discover -s nginx/tests -v
       - name: openwisp gate
         run: python3 -m unittest discover -s stacks/docker07/openwisp/tests -v
+      - name: turn relay nightly run
+        run: python3 -m unittest discover -s turn-relay-apply/tests -v
