@@ -1,5 +1,5 @@
 ---
-# Migrated from the v1 layout on 2026-10-23 (ops/ffmuc-akvorado-upgrade.sh); the original is in the backup.
+# Migrated from the v1 layout on 2026-10-23; the original is in the backup.
 kafka:
   topic: flows
   brokers:

@@ -1,9 +1,9 @@
 #
 # memberOf for the team OpenLDAP on docker04 (dc=ffmuc,dc=net): a root timer mirrors the groups' memberUid into
 # "member" (class dnMemberGroup), the memberof overlay then keeps memberOf on the users up to date. memberUid stays
-# the source for every client. Needs the schema and the ACL/overlay change of infra ops/ffmuc-ldap-memberof.sh
-# (phase apply) first, otherwise the unit fails (harmless, nothing is written).
-# Rollback: systemctl disable --now ffmuc-ldap-group-member.timer, then the rollback phase of that script.
+# the source for every client. Needs the schema and the ACL/overlay change in
+# slapd.ldif first, otherwise the unit fails (harmless, nothing is written).
+# Rollback: systemctl disable --now ffmuc-ldap-group-member.timer, then revert the schema and ACL change.
 #
 /usr/local/lib/ffmuc-ldap-group-member.sh:
   file.managed:

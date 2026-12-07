@@ -3,7 +3,7 @@
 # Keeps the DN-valued "member" of the posixGroups in ou=Groups equal to their memberUid (uid -> DN in ou=Users), so
 # that the memberof overlay maintains memberOf on the users. memberUid stays the source of truth for every client.
 # Needs the class dnMemberGroup (schema-group-member.ldif) and the root write rule on member/objectClass in slapd.ldif,
-# both installed by infra ops/ffmuc-ldap-memberof.sh (phase apply). Called by the wrapper ffmuc-ldap-group-member
+# both installed by the admins beforehand. Called by the wrapper ffmuc-ldap-group-member
 # (systemd timer ffmuc-ldap-group-member.timer, every 10 minutes); the wrapper feeds this file in on stdin.
 #
 # Usage: ffmuc-ldap-group-member.sh check|apply|strip-member|strip-class [-v]

@@ -61,7 +61,7 @@ foreach (json_decode(stream_get_contents(STDIN), true) as $p) {
 }
 exit($rc);"""
 
-# Copy of the converter in infra ops/ffmuc_treffen_lib.py (Etherpad HTML -> DokuWiki).
+# Converter: Etherpad HTML -> DokuWiki.
 URL = re.compile(r"(https?://\S+)")
 PADURL = re.compile(r"https://ffmuc\.net/pad/p/(treffen\d{6})(?!\d)\S*")
 MARK = re.compile(
