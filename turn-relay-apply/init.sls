@@ -32,3 +32,5 @@ ffmuc-turn-apply-timer:
     - require:
       - cmd: systemd-reload-ffmuc-turn-apply
       - file: /usr/local/sbin/ffmuc-turn-apply
+    - watch:
+      - file: /etc/systemd/system/ffmuc-turn-apply.timer

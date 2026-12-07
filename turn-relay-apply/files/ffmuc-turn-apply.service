@@ -1,7 +1,7 @@
 [Unit]
 Description=Apply the Salt state jitsi.turn to the TURN relays (salt-ssh, one at a time)
 After=docker.service network-online.target
-Requires=docker.service
+Wants=docker.service
 
 [Service]
 Type=oneshot

@@ -10,10 +10,13 @@ host. So the relays are done in order, and the run stops at the first one that f
 or whose coturn is not active afterwards: the other relay is then left untouched.
 
 Prints per relay the result counts and the IDs of changed or failed states, never
-diffs or comments (the config holds the shared secret). With --test nothing is
-changed. Exit code 1 on any failure, so the unit shows as failed.
+diffs, comments or salt-ssh's stderr (the config holds the shared secret). With
+--test nothing is changed. Exit code 1 on any failure, so the unit shows as failed.
+Only one run at a time (lock file); salt-ssh is killed inside the master container
+when it takes too long.
 """
 
+import fcntl
 import json
 import subprocess
 import sys
@@ -23,26 +26,37 @@ MASTER = "salt-salt-master-1"
 RELAYS = ("turn2.meet.ffmuc.net", "turn1.meet.ffmuc.net")
 SERVICE = "coturn-upstream"
 SETTLE = 30  # seconds between a restart and the check that coturn stayed up
-TIMEOUT = 600
+APPLY_TIMEOUT = 900  # state.apply; the first run pulls the image and packages
+STATUS_TIMEOUT = 60
+LOCK = "/run/ffmuc-turn-apply.lock"
 
 
-def salt_ssh(relay, *args):
-    """Run salt-ssh in the master container; the relay's return value or None."""
-    cmd = ["docker", "exec", "-u", "salt", MASTER, "salt-ssh", relay, *args]
+def salt_ssh(relay, timeout, *args):
+    """Run salt-ssh in the master container: (value, None) or (None, error label)."""
+    cmd = ["docker", "exec", "-u", "salt", MASTER, "timeout", "-k", "10", str(timeout)]
+    cmd += ["salt-ssh", relay, *args, "--out=json"]
     try:
         proc = subprocess.run(
-            cmd + ["--out=json"],
+            cmd,
+            stdin=subprocess.DEVNULL,
             capture_output=True,
             text=True,
-            timeout=TIMEOUT,
+            timeout=timeout + 30,
             check=False,
         )
-        return json.loads(proc.stdout)[relay]
-    except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError):
-        return None
+    except subprocess.TimeoutExpired:
+        return None, "docker exec hung"
+    except OSError as exc:
+        return None, "docker not runnable (%s)" % type(exc).__name__
+    if proc.returncode in (124, 137):
+        return None, "salt-ssh timed out after %d s" % timeout
+    try:
+        return json.loads(proc.stdout)[relay], None
+    except (ValueError, KeyError, TypeError):
+        return None, "no JSON result (exit code %d)" % proc.returncode
 
 
-def summarize(result):
+def summarize(result, test=False):
     """(ok, restarted, lines) for a state run; lines carry IDs and counts only."""
     if isinstance(result, list):
         # render error: first line only, the snippet below it can hold values
@@ -51,6 +65,8 @@ def summarize(result):
     if not isinstance(result, dict) or not result:
         return False, False, ["no state result"]
     if not all(isinstance(r, dict) and "_|-" in k for k, r in result.items()):
+        if "retcode" in result:
+            return False, False, ["salt-ssh error, retcode %s" % result.get("retcode")]
         return False, False, ["unexpected state result (%d entries)" % len(result)]
     lines = []
     count = {True: 0, None: 0, False: 0}
@@ -70,25 +86,46 @@ def summarize(result):
         "states %d, ok %d, pending %d, failed %d"
         % (len(result), count[True], count[None], count[False])
     )
-    return count[False] == 0, restarted, lines
+    # outside a dry run a state without a result did not do its job
+    ok = count[False] == 0 and (test or count[None] == 0)
+    return ok, restarted, lines
 
 
-def main(argv):
-    test = "--test" in argv[1:]
+def coturn_active(relay):
+    value, err = salt_ssh(relay, STATUS_TIMEOUT, "service.status", SERVICE)
+    return value is True, err
+
+
+def run(test):
     for relay in RELAYS:
         args = ["state.apply", "jitsi.turn"] + (["test=True"] if test else [])
-        ok, restarted, lines = summarize(salt_ssh(relay, *args))
+        value, err = salt_ssh(relay, APPLY_TIMEOUT, *args)
+        if err:
+            ok, restarted, lines = False, False, [err]
+        else:
+            ok, restarted, lines = summarize(value, test)
         for line in lines:
             print("%s: %s" % (relay, line))
         if ok and not test:
             if restarted:
                 time.sleep(SETTLE)
-            ok = salt_ssh(relay, "service.status", SERVICE) is True
-            print("%s: %s %s" % (relay, SERVICE, "active" if ok else "NOT active"))
+            ok, err = coturn_active(relay)
+            state = "active" if ok else "NOT active" + (" (%s)" % err if err else "")
+            print("%s: %s %s" % (relay, SERVICE, state))
         if not ok:
             print("%s: stopping, the remaining relays are left untouched" % relay)
             return 1
     return 0
+
+
+def main(argv):
+    with open(LOCK, "w") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            print("another run holds %s, not starting" % LOCK)
+            return 1
+        return run("--test" in argv[1:])
 
 
 if __name__ == "__main__":
