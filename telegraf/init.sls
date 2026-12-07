@@ -469,6 +469,12 @@ remove_smart_monitoring:
     - watch_in:
         service: telegraf
 
+{#- copy from before Salt managed the file (gw04, 2022); would collect every metric twice #}
+/etc/telegraf/telegraf.d/nodes-online.conf:
+  file.absent:
+    - watch_in:
+          service: telegraf
+
 /etc/telegraf/telegraf.d/in-nodes-online.conf:
 {% if "yanic" in tags %}
   file.managed:
