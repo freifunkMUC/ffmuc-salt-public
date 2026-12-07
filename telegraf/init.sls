@@ -134,7 +134,8 @@ remove_asterisk_monitoring:
 {% endif %}
 
 /etc/telegraf/telegraf.d/in-dhcpd-pool-stats.conf:
-{% if 'gateway' in role or 'nextgen-gateway' in role %}
+{#- the Parker gateways run no DHCP server #}
+{% if ('gateway' in role or 'nextgen-gateway' in role) and 'parker-gateway' not in role %}
   file.managed:
     - source: salt://telegraf/files/in_dhcpd-pool.conf
     - template: jinja
