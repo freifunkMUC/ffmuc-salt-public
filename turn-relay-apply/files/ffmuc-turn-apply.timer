@@ -1,0 +1,11 @@
+[Unit]
+Description=Apply the Salt state jitsi.turn to the TURN relays nightly
+
+# Not Persistent: a missed run must not start at boot in the daytime (coturn may restart).
+[Timer]
+OnCalendar=*-*-* 04:30
+RandomizedDelaySec=10min
+Unit=ffmuc-turn-apply.service
+
+[Install]
+WantedBy=timers.target

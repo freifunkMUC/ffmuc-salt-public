@@ -1,0 +1,11 @@
+[Unit]
+Description=Apply the Salt state jitsi.turn to the TURN relays (salt-ssh, one at a time)
+After=docker.service network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+Nice=10
+Environment=PYTHONUNBUFFERED=1
+TimeoutStartSec=45min
+ExecStart=/usr/local/sbin/ffmuc-turn-apply
