@@ -1,0 +1,21 @@
+# salt-ssh roster: hosts managed from the master without a minion daemon (the public TURN relays).
+# The id is the NetBox name, so the NetBox pillar resolves. The private key is generated on the master
+# (keys volume) and never lives in this repository.
+turn1.meet.ffmuc.net:
+  host: 185.150.99.11
+  user: salt-ssh
+  sudo: true
+  priv: /home/salt/data/keys/ssh/salt-ssh-relay.ed25519
+  ssh_options:
+    - HostKeyAlias=turn1.meet.ffmuc.net
+    - UserKnownHostsFile=/home/salt/data/salt-ssh/known_hosts
+    - StrictHostKeyChecking=yes
+turn2.meet.ffmuc.net:
+  host: 5.1.66.15
+  user: salt-ssh
+  sudo: true
+  priv: /home/salt/data/keys/ssh/salt-ssh-relay.ed25519
+  ssh_options:
+    - HostKeyAlias=turn2.meet.ffmuc.net
+    - UserKnownHostsFile=/home/salt/data/salt-ssh/known_hosts
+    - StrictHostKeyChecking=yes
