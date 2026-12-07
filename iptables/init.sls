@@ -72,7 +72,7 @@ iptables_pkgs:
       - iptables-persistent
       - netfilter-persistent
 
-{% if role in ('nextgen-gateway', 'guardian', 'parker-gateway', 'lighthouse') or jitsi_role %}
+{% if role in ('nextgen-gateway', 'guardian', 'parker-gateway', 'lighthouse', 'webserver-external') or jitsi_role %}
 
 netfilter_service:
   service.enabled:

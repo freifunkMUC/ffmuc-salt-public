@@ -13,8 +13,10 @@
 {%- endmacro %}
 
 {#- SSH: from the overlay interfaces, plus either the NetBox context iptables:ssh_sources (restricts SSH to those prefixes)
-    or the break-glass rule from anywhere, rate-limited per source (iptables:ssh_public=false turns it off) #}
-{%- macro ssh(ifaces, v6=false) %}
+    or the break-glass rule from anywhere, rate-limited per source (iptables:ssh_public=false turns it off).
+    stateless=true matches the SYN instead of conntrack NEW, for hosts that must not load nf_conntrack #}
+{%- macro ssh(ifaces, v6=false, stateless=false) %}
+{%- set new = '--tcp-flags FIN,SYN,RST,ACK SYN' if stateless else '-m conntrack --ctstate NEW' %}
 {%- for iface in ifaces %}
 -A INPUT -i {{ iface }} -p tcp -m tcp --dport 22 -j ACCEPT
 {%- endfor %}
@@ -25,9 +27,9 @@
 {%- endfor %}
 {%- elif salt['pillar.get']('netbox:config_context:iptables:ssh_public', True) %}
 {%- if v6 %}
--A INPUT -p tcp -m tcp --dport 22 -m conntrack --ctstate NEW -m hashlimit --hashlimit-name ssh6 --hashlimit-mode srcip --hashlimit-srcmask 64 --hashlimit-above 10/minute --hashlimit-burst 20 -j DROP
+-A INPUT -p tcp -m tcp --dport 22 {{ new }} -m hashlimit --hashlimit-name ssh6 --hashlimit-mode srcip --hashlimit-srcmask 64 --hashlimit-above 10/minute --hashlimit-burst 20 -j DROP
 {%- else %}
--A INPUT -p tcp -m tcp --dport 22 -m conntrack --ctstate NEW -m hashlimit --hashlimit-name ssh4 --hashlimit-mode srcip --hashlimit-above 10/minute --hashlimit-burst 20 -j DROP
+-A INPUT -p tcp -m tcp --dport 22 {{ new }} -m hashlimit --hashlimit-name ssh4 --hashlimit-mode srcip --hashlimit-above 10/minute --hashlimit-burst 20 -j DROP
 {%- endif %}
 -A INPUT -p tcp -m tcp --dport 22 -j ACCEPT
 {%- endif %}

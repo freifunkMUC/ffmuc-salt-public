@@ -1,0 +1,15 @@
+{%- from 'iptables/files/input_common.jinja' import ssh with context %}
+# Managed with Salt
+
+*filter
+:INPUT ACCEPT
+:FORWARD ACCEPT
+:OUTPUT ACCEPT
+
+{#- Only the SSH limit, no INPUT filter: the frontends serve about 40 public ports from five daemons and run
+    without conntrack (anycast DNS). Everything else stays open as before; there is no REJECT at the end. #}
+{{ ssh([], true, stateless=true) }}
+{#- Reached only with iptables:ssh_sources or ssh_public=false (otherwise the macro's last rule accepts) #}
+-A INPUT -p tcp -m tcp --dport 22 -j REJECT --reject-with tcp-reset
+
+COMMIT
