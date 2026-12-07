@@ -144,6 +144,136 @@ coturn-tls-first-copy:
       - file: /etc/letsencrypt/renewal-hooks/deploy/50-coturn.sh
       - file: /etc/coturn/tls
 
+{%- if turn.acme.gcore_token %}
+{%- set fqdn = grains.id %}
+{%- set venv = '/opt/certbot-venv' %}
+{%- set hour = 1 + (fqdn.split('.')[0][-1] | int) %}
+
+# --- certificate by DNS-01: certbot with the Gcore plugin in a venv; the Ubuntu certbot (HTTP-01) is switched off.
+# Rollback: remove acme.gcore_token, systemctl disable --now certbot-renew.timer, systemctl enable --now certbot.timer
+coturn-certbot-venv-pkg:
+  pkg.installed:
+    - name: python3-venv
+
+# Recreate the venv when certbot no longer imports (e.g. Python changed by a release upgrade)
+coturn-certbot-venv:
+  cmd.run:
+    - name: python3 -m venv --clear {{ venv }}
+    - unless: {{ venv }}/bin/python3 -c 'import certbot'
+    - require:
+      - pkg: coturn-certbot-venv-pkg
+
+coturn-certbot-venv-packages:
+  cmd.run:
+    - name: >-
+        {{ venv }}/bin/pip install --quiet --disable-pip-version-check
+        certbot=={{ turn.acme.certbot_version }} certbot-dns-gcore=={{ turn.acme.plugin_version }}
+    - unless: >-
+        {{ venv }}/bin/python3 -c "from importlib.metadata import version as v; import sys;
+        sys.exit(0 if (v('certbot'), v('certbot-dns-gcore')) ==
+        ('{{ turn.acme.certbot_version }}', '{{ turn.acme.plugin_version }}') else 1)"
+    - require:
+      - cmd: coturn-certbot-venv
+
+/etc/letsencrypt/gcore.ini:
+  file.managed:
+    - user: root
+    - group: root
+    - mode: "0600"
+    - show_changes: False
+    - contents: |
+        # Managed by Salt (jitsi/turn)
+        dns_gcore_apitoken = {{ turn.acme.gcore_token }}
+
+# Once: moves the lineage from HTTP-01 to DNS-01 (a new certificate). Afterwards the timer renews; no expiry
+# check here, or a short-lived certificate would be forced anew on every run.
+coturn-cert-dns01:
+  cmd.run:
+    - name: >-
+        {{ venv }}/bin/certbot certonly -n --agree-tos -m {{ turn.acme.email }}
+        --cert-name {{ fqdn }} -d {{ fqdn }}
+        --authenticator dns-gcore --dns-gcore-credentials /etc/letsencrypt/gcore.ini
+        --dns-gcore-propagation-seconds={{ turn.acme.propagation_seconds }}
+        --preferred-challenges dns --key-type rsa --force-renewal --no-directory-hooks
+    - unless: >-
+        grep -q '^authenticator = dns-gcore' /etc/letsencrypt/renewal/{{ fqdn }}.conf &&
+        test -s /etc/letsencrypt/live/{{ fqdn }}/fullchain.pem
+    - require:
+      - cmd: coturn-certbot-venv-packages
+      - file: /etc/letsencrypt/gcore.ini
+
+# The copy for coturn; the restart comes from the watch, once, at the end of the run
+coturn-cert-dns01-copy:
+  cmd.run:
+    - name: /etc/letsencrypt/renewal-hooks/deploy/50-coturn.sh
+    - env:
+      - RENEWED_LINEAGE: ""
+    - onchanges:
+      - cmd: coturn-cert-dns01
+    - require:
+      - file: /etc/letsencrypt/renewal-hooks/deploy/50-coturn.sh
+      - file: /etc/coturn/tls
+    - watch_in:
+      - service: coturn-upstream
+
+/etc/systemd/system/certbot-renew.service:
+  file.managed:
+    - mode: "0644"
+    - contents: |
+        # Managed by Salt (jitsi/turn)
+        [Unit]
+        Description=Renew Let's Encrypt certificates
+
+        [Service]
+        Type=oneshot
+        ExecStart={{ venv }}/bin/certbot renew --quiet
+
+# One relay per hour, at night: the deploy hook restarts coturn after a renewal
+/etc/systemd/system/certbot-renew.timer:
+  file.managed:
+    - mode: "0644"
+    - contents: |
+        # Managed by Salt (jitsi/turn)
+        [Unit]
+        Description=Run certbot nightly
+
+        [Timer]
+        OnCalendar=*-*-* {{ '%02d' | format(hour) }}:10:00
+        RandomizedDelaySec=20m
+        Persistent=true
+
+        [Install]
+        WantedBy=timers.target
+
+coturn-certbot-renew-reload:
+  cmd.run:
+    - name: systemctl daemon-reload
+    - onchanges:
+      - file: /etc/systemd/system/certbot-renew.service
+      - file: /etc/systemd/system/certbot-renew.timer
+
+certbot-renew.timer:
+  service.running:
+    - enable: True
+    - require:
+      - cmd: coturn-certbot-renew-reload
+      - cmd: coturn-cert-dns01
+
+# The Ubuntu certbot would retry HTTP-01 with its older version on the same lineage
+certbot.timer:
+  service.dead:
+    - enable: False
+    - require:
+      - cmd: coturn-cert-dns01
+
+coturn-certbot-ubuntu-reset-failed:
+  cmd.run:
+    - name: systemctl reset-failed certbot.service
+    - onlyif: systemctl is-failed -q certbot.service
+    - require:
+      - service: certbot.timer
+{%- endif %}
+
 /etc/sysctl.d/60-turn-udp.conf:
   file.managed:
     - mode: "0644"

@@ -56,6 +56,16 @@ turn:
   deny_own_prefixes: true
   extra_denied_peers: []
   allowed_peers: []
+  # Let's Encrypt by DNS-01 at Gcore: the host firewall drops TCP 80, so HTTP-01 cannot renew. Off until
+  # acme.gcore_token is set, in a NetBox config context that only the TURN relays get.
+  acme:
+    gcore_token: ~
+    email: hilfe@ffmuc.net
+    propagation_seconds: 80
+    # renovate: datasource=pypi depName=certbot
+    certbot_version: 5.10.0
+    # renovate: datasource=pypi depName=certbot-dns-gcore
+    plugin_version: 0.1.8
   sysctl:
     net.core.rmem_max: 4194304
     net.core.wmem_max: 4194304
