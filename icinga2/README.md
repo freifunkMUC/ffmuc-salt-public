@@ -24,6 +24,18 @@ directory is cleaned, so a host that drops out disappears from Icinga):
 - A host in `static_hosts.yaml` is skipped once a minion of the same name has one of the two tags.
 - A minion only appears after it has answered the mine (`salt-run manage.down` lists those that do not).
 
+## Icinga Web
+
+`https://icinga.ov.ffmuc.net` (Nebula only) is Icinga Web 2 with Icinga DB, a Komodo stack on docker07
+(`stacks/docker07/icingaweb`). The master only gets the feature `icingadb` (it writes to the Redis on docker07,
+6380/tcp, Nebula rule for `icinga-vie01` only) and the ApiUser `icingaweb` for commands (acknowledge, downtime,
+reschedule, comments; no restart). Both are rendered when the pillar keys `icinga2:icingadb:redis_password` and
+`icinga2:icingaweb:api_password` are set on the master; without them the feature and the user are removed again.
+
+- Before the first deploy create `/srv/docker/icingaweb/db` (owner 999) and `web`, `dashboards`, `navigation`, `preferences` (owner 33) on docker07.
+- An Icinga DB update with a schema change: stop `icingadb`, run the release's `schema/pgsql/upgrades/<version>.sql` as role `icingadb`, start it (the image only imports into an empty database). A PostgreSQL major needs a dump and a restore into a new data directory.
+- A command the UI offers but the ApiUser may not run answers 404: add the action to `icingaweb-apiuser.conf.tmpl`.
+
 ## Jitsi hosts (`*.meet.ffmuc.net`) as agents
 
 The Jitsi hosts are only in `nebula-meet`. They get the `icinga2` and `certs` states from `top.sls`; `icinga2` renders
