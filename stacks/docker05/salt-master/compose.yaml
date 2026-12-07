@@ -10,6 +10,8 @@ services:
       - /srv/docker/salt/master.d/:/home/salt/data/config
       - /srv/docker/salt/logs/:/home/salt/data/logs
       - /srv/docker/salt/cache/:/var/cache/salt/master
+      # salt-ssh roster and host keys straight from the checkout (hosts without a minion daemon)
+      - /srv/docker/salt/formulars/stacks/docker05/salt-master/salt-ssh/:/home/salt/data/salt-ssh:ro
       - type: tmpfs
         target: /tmp
         tmpfs:
