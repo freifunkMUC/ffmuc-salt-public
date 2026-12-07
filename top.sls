@@ -75,6 +75,8 @@ base:
     - unified-respondd
     - systemd-networkd
     - wgkex
+    # only does something on the gateway with the NetBox tag yanic
+    - yanic
   'webfrontend0[3-6].in.ffmuc.net':
     - haproxy
     - dns-auth
