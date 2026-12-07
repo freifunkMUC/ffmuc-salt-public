@@ -57,4 +57,13 @@
     <group>authentication_failures,</group>
   </rule>
 
+  <!-- cgroup OOM: a container hit its own memory limit, the host is not out of memory (stock 5108 matches this
+       line too and calls it "System running out of memory"). Dashboard only. -->
+  <rule id="100130" level="7">
+    <if_sid>5108</if_sid>
+    <match>Memory cgroup out of memory</match>
+    <description>Container reached its memory limit: the kernel killed a process in that cgroup.</description>
+    <group>service_availability,</group>
+  </rule>
+
 </group>
