@@ -80,6 +80,7 @@ base:
     - dns-auth
     - pdns-recursor
     - github-downloader
+    - iptables
   'docker0[4-7].in.ffmuc.net':
     - docker-user-firewall
   'docker04.in.ffmuc.net':
