@@ -33,6 +33,11 @@
 {%- endfor %}
 {%- endif %}
 {%- do denied_peers.extend(turn.extra_denied_peers) %}
+{#- the config template gets the settings without the ACME token #}
+{%- set conf = {} %}
+{%- for k, v in turn.items() if k != 'acme' %}
+{%- do conf.update({k: v}) %}
+{%- endfor %}
 
 coturn-ubuntu-pkg:
   pkg.installed:
@@ -100,7 +105,7 @@ coturn-image:
     - source: salt://jitsi/turn/turnserver.conf.jinja
     - template: jinja
     - context:
-        turn: {{ turn | json }}
+        turn: {{ conf | json }}
         denied_peers: {{ denied_peers | json }}
     - user: root
     - group: turnserver
@@ -202,15 +207,18 @@ coturn-cert-dns01:
       - cmd: coturn-certbot-venv-packages
       - file: /etc/letsencrypt/gcore.ini
 
-# The copy for coturn; the restart comes from the watch, once, at the end of the run
+# The copy for coturn whenever it differs from the lineage (also after a run that broke off between issuing and
+# copying); the restart comes from the watch, once, at the end of the run
 coturn-cert-dns01-copy:
   cmd.run:
     - name: /etc/letsencrypt/renewal-hooks/deploy/50-coturn.sh
     - env:
       - RENEWED_LINEAGE: ""
-    - onchanges:
-      - cmd: coturn-cert-dns01
+    - unless: >-
+        cmp -s /etc/letsencrypt/live/{{ fqdn }}/fullchain.pem /etc/coturn/tls/fullchain.pem &&
+        cmp -s /etc/letsencrypt/live/{{ fqdn }}/privkey.pem /etc/coturn/tls/privkey.pem
     - require:
+      - cmd: coturn-cert-dns01
       - file: /etc/letsencrypt/renewal-hooks/deploy/50-coturn.sh
       - file: /etc/coturn/tls
     - watch_in:
