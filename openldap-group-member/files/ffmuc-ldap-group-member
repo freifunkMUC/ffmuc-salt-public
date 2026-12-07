@@ -4,7 +4,7 @@
 # is not writable) and runs it as root over ldapi.
 # Usage: ffmuc-ldap-group-member [check|apply]   (default apply; systemd timer ffmuc-ldap-group-member.timer)
 # One run at a time (flock; a second one exits 0). Exits 0 without doing anything while the class dnMemberGroup is not
-# loaded yet (the state may be applied before infra ops/ffmuc-ldap-memberof.sh apply).
+# loaded yet (the state may be applied before the schema change).
 set -eu
 C=openldap-openldap-1
 exec 9> /run/ffmuc-ldap-group-member.lock

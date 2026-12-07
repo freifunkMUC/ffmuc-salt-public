@@ -55,7 +55,7 @@ services:
       - LDAP_BASE_DN=dc=ffmuc,dc=net
       - LDAP_USER=cn=admin,dc=ffmuc,dc=net
     volumes:
-      # lam.conf (hash mode LDAP_EXOP, set by ops/ffmuc-ldap-step-a.sh) survives a recreate;
+      # lam.conf (hash mode LDAP_EXOP) survives a recreate;
       # start.sh keeps an existing lam.conf and only rewrites its server/DN/master-password keys.
       - lam-config:/var/lib/ldap-account-manager/config
     depends_on:
