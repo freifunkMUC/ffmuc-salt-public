@@ -85,6 +85,10 @@ services:
       DOCKER_VERNEMQ_PLUGINS__VMQ_ACL: "off"
       DOCKER_VERNEMQ_PLUGINS__VMQ_DIVERSITY: "on"
       DOCKER_VERNEMQ_VMQ_DIVERSITY__WGKEX_ACL__FILE: /vernemq/etc/wgkex-acl.lua
+      # 32 LevelDB instances (12 msgstore, 20 swc) with eleveldb's 30-60 MiB write buffer each fill up to
+      # 1-1.9 GiB of memtables (cgroup OOM 07.12.2026): 4-8 MiB keeps them below 256 MiB
+      DOCKER_VERNEMQ_LEVELDB__WRITE_BUFFER_SIZE_MIN: "4194304"
+      DOCKER_VERNEMQ_LEVELDB__WRITE_BUFFER_SIZE_MAX: "8388608"
       # users are rewritten at every start: rotation = redeploy
       DOCKER_VERNEMQ_USER_WGKEX-BROKER: ${WGKEX_MQTT_BROKER_PASSWORD:?}
       DOCKER_VERNEMQ_USER_WGKEX-WORKER: ${WGKEX_MQTT_WORKER_PASSWORD:?}
