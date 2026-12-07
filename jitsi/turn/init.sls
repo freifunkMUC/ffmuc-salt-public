@@ -16,6 +16,21 @@
 {{ salt['test.exception']("jitsi/turn: user turnserver missing (the Ubuntu coturn package must stay installed)") }}
 {%- endif %}
 {%- set image = 'docker.io/coturn/coturn:' ~ turn.version %}
+{#- Everything the config template needs is computed here and handed over as context: salt-ssh ships only the
+    files a state names, so imports inside the template would be missing on the host. #}
+{%- from "jitsi/turn/ranges.jinja" import cidr_range with context %}
+{%- from "iptables/jitsi_map.jinja" import own_v4, own_v6 with context %}
+{%- if turn.deny_own_prefixes and not turn.allowed_peers %}
+{{ salt['test.exception']('jitsi/turn: allowed_peers (the bridges) must be set while own prefixes are denied') }}
+{%- endif %}
+{%- set denied_peers = turn.denied_peers_v4 + turn.denied_peers_v6 %}
+{%- if turn.deny_own_prefixes %}
+{#- own prefixes as ranges (coturn has no CIDR); the private ones are in the lists above #}
+{%- for c in own_v4 + own_v6 if not c.startswith(('10.', '172.', '192.168.')) %}
+{%- do denied_peers.append(cidr_range(c) | trim) %}
+{%- endfor %}
+{%- endif %}
+{%- do denied_peers.extend(turn.extra_denied_peers) %}
 
 coturn-ubuntu-pkg:
   pkg.installed:
@@ -82,6 +97,9 @@ coturn-image:
   file.managed:
     - source: salt://jitsi/turn/turnserver.conf.jinja
     - template: jinja
+    - context:
+        turn: {{ turn | json }}
+        denied_peers: {{ denied_peers | json }}
     - user: root
     - group: turnserver
     - mode: "0640"
