@@ -19,6 +19,8 @@
 {#- Everything the config template needs is computed here and handed over as context: salt-ssh ships only the
     files a state names, so imports inside the template would be missing on the host. #}
 {%- from "jitsi/turn/ranges.jinja" import cidr_range with context %}
+{#- the map reads jitsi_role from its caller's context; Salt renders with strict undefined #}
+{%- set jitsi_role = 'turn' %}
 {%- from "iptables/jitsi_map.jinja" import own_v4, own_v6 with context %}
 {%- if turn.deny_own_prefixes and not turn.allowed_peers %}
 {{ salt['test.exception']('jitsi/turn: allowed_peers (the bridges) must be set while own prefixes are denied') }}
