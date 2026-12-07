@@ -91,6 +91,30 @@ def _query(url, header_dict, **kwargs):
     )
 
 
+# NetBox role -> the only config context paths its hosts get. Public relays are reachable by everyone,
+# so they must not carry the service secrets of the global contexts: allow list, anything new stays out.
+ROLE_CONTEXT_ALLOW = {"turn": ["jitsi.turn"]}
+
+
+def _allowed_context(context, paths):
+    """Return a copy of context that holds only the dotted paths."""
+    out = {}
+    for path in paths:
+        keys = path.split(".")
+        src = context
+        for key in keys:
+            src = src.get(key) if isinstance(src, dict) else None
+            if src is None:
+                break
+        if src is None:
+            continue
+        dst = out
+        for key in keys[:-1]:
+            dst = dst.setdefault(key, {})
+        dst[keys[-1]] = src
+    return out
+
+
 def ext_pillar(minion_id, pillar, *args, **kwargs):
     """
     Query NetBox API for minion data
@@ -273,6 +297,12 @@ def ext_pillar(minion_id, pillar, *args, **kwargs):
 
         except Exception:
             log.debug(f'Could not create proxy config data for "{minion_id}"')
+
+    role_name = (ret["netbox"].get("role") or {}).get("name")
+    if role_name in ROLE_CONTEXT_ALLOW:
+        ret["netbox"]["config_context"] = _allowed_context(
+            ret["netbox"].get("config_context") or {}, ROLE_CONTEXT_ALLOW[role_name]
+        )
 
     tag_list = []
     for tag in ret["netbox"]["tags"]:
