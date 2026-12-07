@@ -1,0 +1,7 @@
+{#- Own lookup: jitsi/map.jinja pulls in the Jitsi defaults and a JDK lookup the TURN hosts do not need. #}
+{%- import_yaml "jitsi/turn/defaults.yaml" as default_settings %}
+{%- set turn = salt['grains.filter_by'](
+    default_settings,
+    default='turn',
+    merge=salt['pillar.get']('netbox:config_context:jitsi:turn', default={}),
+) %}

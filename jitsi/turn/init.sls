@@ -1,58 +1,192 @@
 ###
-# Turnserver
+# coturn (upstream container) on turn1/turn2; the Ubuntu package stays installed but masked for rollback.
+# Opt-in: nothing happens until the NetBox context jitsi.turn has managed: true; only turn?.meet hosts may run it.
+# The nftables ruleset is not managed here (the existing Ansible role owns /etc/nftables.conf until a later change).
 ###
+{%- from "jitsi/turn/map.jinja" import turn with context %}
+{%- if turn.managed %}
+{%- if not grains.id.split('.')[0].startswith('turn') %}
+{{ salt['test.exception']('jitsi/turn: only for the TURN relays, never for call or jicofo hosts') }}
+{%- endif %}
+{%- if not turn.secret %}
+{{ salt['test.exception']("jitsi/turn: jitsi.turn.secret is empty") }}
+{%- endif %}
+{%- set tu = salt['user.info']('turnserver') %}
+{%- if not tu %}
+{{ salt['test.exception']("jitsi/turn: user turnserver missing (the Ubuntu coturn package must stay installed)") }}
+{%- endif %}
+{%- set image = 'docker.io/coturn/coturn:' ~ turn.version %}
 
-coturn:
+coturn-ubuntu-pkg:
   pkg.installed:
     - name: coturn
+
+# --- Docker engine from Docker's apt repository; no iptables handling (host networking, nftables is Ansible's)
+/etc/docker/daemon.json:
+  file.managed:
+    - makedirs: True
+    - mode: "0644"
+    - contents: |
+        {"iptables": false, "ip6tables": false, "bridge": "none", "log-driver": "local", "live-restore": true}
+    - watch_in:
+      - service: docker
+
+docker-repo-key:
+  cmd.run:
+    - name: >-
+        curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /tmp/docker.asc &&
+        gpg --show-keys --with-colons /tmp/docker.asc | grep -q '^fpr:::::::::9DC858229FC7DD38854AE2D88D81803C0EBFCD88:' &&
+        install -D -m 0644 /tmp/docker.asc /etc/apt/keyrings/docker.asc; rc=$?; rm -f /tmp/docker.asc; exit $rc
+    - creates: /etc/apt/keyrings/docker.asc
+
+docker-repo:
+  file.managed:
+    - name: /etc/apt/sources.list.d/docker.sources
+    - mode: "0644"
+    - contents: |
+        Types: deb
+        URIs: https://download.docker.com/linux/ubuntu
+        Suites: {{ grains.oscodename }}
+        Components: stable
+        Architectures: amd64
+        Signed-By: /etc/apt/keyrings/docker.asc
+    - require:
+      - cmd: docker-repo-key
+
+docker-pkgs:
+  pkg.installed:
+    - pkgs:
+      - docker-ce
+      - docker-ce-cli
+      - containerd.io
+    - refresh: True
+    - require:
+      - file: docker-repo
+      - file: /etc/docker/daemon.json
+
+docker:
   service.running:
     - enable: True
+    - require:
+      - pkg: docker-pkgs
 
+coturn-image:
+  cmd.run:
+    - name: docker pull {{ image }}
+    - unless: docker image inspect {{ image }}
+    - require:
+      - service: docker
+
+# --- configuration (secret inside: no diffs in the job output)
 /etc/turnserver.conf:
   file.managed:
     - source: salt://jitsi/turn/turnserver.conf.jinja
     - template: jinja
+    - user: root
+    - group: turnserver
+    - mode: "0640"
     - show_changes: False
     - require:
-      - pkg: coturn
+      - pkg: coturn-ubuntu-pkg
     - watch_in:
-      - service: coturn
+      - service: coturn-upstream
 
-/etc/systemd/system/coturn.service.d/override.conf:
+/etc/coturn/tls:
+  file.directory:
+    - makedirs: True
+    - user: root
+    - group: turnserver
+    - mode: "0750"
+    - require:
+      - pkg: coturn-ubuntu-pkg
+
+# turnserver cannot read /etc/letsencrypt/live (0700): copy after every renewal
+/etc/letsencrypt/renewal-hooks/deploy/50-coturn.sh:
   file.managed:
-    - makedirs: true
+    - makedirs: True
+    - mode: "0755"
     - contents: |
-        [Service]
-        AmbientCapabilities=CAP_NET_BIND_SERVICE
+        #!/bin/sh
+        # Managed by Salt (jitsi/turn). coturn runs as turnserver and cannot read
+        # /etc/letsencrypt/live (0700): copy fullchain and key into /etc/coturn/tls.
+        set -eu
+        d=${RENEWED_LINEAGE:-}
+        if [ -z "$d" ]; then for d in /etc/letsencrypt/live/*/; do [ -f "$d/fullchain.pem" ] && break; done; fi
+        install -o root -g turnserver -m 0640 "$d/fullchain.pem" /etc/coturn/tls/fullchain.pem
+        install -o root -g turnserver -m 0640 "$d/privkey.pem" /etc/coturn/tls/privkey.pem
+        if [ -n "${RENEWED_LINEAGE:-}" ]; then systemctl restart coturn-upstream; fi
 
-systemd-reload-coturn:
+coturn-tls-first-copy:
   cmd.run:
-   - name: systemctl --system daemon-reload
-   - onchanges:
-     - file: /etc/systemd/system/coturn.service.d/override.conf
+    - name: /etc/letsencrypt/renewal-hooks/deploy/50-coturn.sh
+    - creates: /etc/coturn/tls/privkey.pem
+    - require:
+      - file: /etc/letsencrypt/renewal-hooks/deploy/50-coturn.sh
+      - file: /etc/coturn/tls
 
-/etc/rsyslog.d/turnserver.conf:
+/etc/sysctl.d/60-turn-udp.conf:
   file.managed:
+    - mode: "0644"
     - contents: |
-        # Managed by Salt
-        # avoid turnserver logs to fill multiple files
-        :programname,isequal,"turnserver"         /var/log/turnserver.log
-        & stop
+        # managed by Salt (jitsi/turn)
+{%- for k, v in turn.sysctl.items() %}
+        {{ k }} = {{ v }}
+{%- endfor %}
 
-/etc/logrotate.d/turnserver:
+coturn-sysctl:
+  cmd.run:
+    - name: sysctl -q -p /etc/sysctl.d/60-turn-udp.conf
+    - onchanges:
+      - file: /etc/sysctl.d/60-turn-udp.conf
+
+# --- unit
+/etc/systemd/system/coturn-upstream.service:
   file.managed:
+    - mode: "0644"
     - contents: |
-        # Managed by Salt
-        /var/log/turnserver.log
-        {
-                su root syslog
-                rotate 7
-                daily
-                missingok
-                notifempty
-                compress
-                delaycompress
-                postrotate
-                        /usr/lib/rsyslog/rsyslog-rotate
-                endscript
-        }
+        # Managed by Salt (jitsi/turn). Upstream coturn container; the Ubuntu coturn.service is masked.
+        [Unit]
+        Description=coturn (upstream container)
+        After=docker.service network-online.target
+        Wants=docker.service
+        StartLimitIntervalSec=0
+        [Service]
+        Restart=always
+        RestartSec=3
+        ExecStartPre=-/usr/bin/docker rm -f coturn
+        ExecStart=/usr/bin/docker run --rm --name coturn --network host \
+          --user {{ tu.uid }}:{{ tu.gid }} --read-only --cap-drop ALL --cap-add NET_BIND_SERVICE \
+          --log-driver local --log-opt max-size=10m --log-opt max-file=2 \
+          -v /etc/turnserver.conf:/etc/turnserver.conf:ro -v /etc/coturn/tls:/etc/coturn/tls:ro -v /run/systemd/journal/dev-log:/dev/log \
+          {{ image }} -c /etc/turnserver.conf --log-file=stdout
+        ExecStop=-/usr/bin/docker stop -t 10 coturn
+        [Install]
+        WantedBy=multi-user.target
+
+coturn-daemon-reload:
+  cmd.run:
+    - name: systemctl daemon-reload
+    - onchanges:
+      - file: /etc/systemd/system/coturn-upstream.service
+
+# Ubuntu unit stopped and masked; the container takes over its ports
+coturn-ubuntu-masked:
+  cmd.run:
+    - name: systemctl stop coturn; systemctl mask coturn
+    - unless: test "$(systemctl is-enabled coturn 2>/dev/null)" = masked
+    - require:
+      - pkg: coturn-ubuntu-pkg
+
+coturn-upstream:
+  service.running:
+    - enable: True
+    - require:
+      - cmd: coturn-image
+      - cmd: coturn-ubuntu-masked
+      - cmd: coturn-daemon-reload
+      - cmd: coturn-tls-first-copy
+      - file: /etc/turnserver.conf
+    - watch:
+      - file: /etc/systemd/system/coturn-upstream.service
+      - cmd: coturn-image
+{%- endif %}
