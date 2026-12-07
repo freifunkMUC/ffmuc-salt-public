@@ -490,6 +490,10 @@ firewall:
   - port: 8097
     proto: tcp
     group: webfrontend
+  # Icinga DB Redis (stacks/docker07/icingaweb): only the Icinga 2 master writes to it
+  - port: 6380
+    proto: tcp
+    host: icinga-vie01.in.ffmuc.net
   # Allow connections for mqtt backend of broker.ffmuc.net
   - port: 1883
     proto: tcp

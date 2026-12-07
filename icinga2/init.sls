@@ -492,6 +492,66 @@ Cleanup /etc/icinga2/zones.d/master/ffmuc-conf.d/hosts/generated/:
     - watch_in:
       - service: icinga2-service
 
+{#- Icinga DB (stacks/docker07/icingaweb): the master only feeds the Redis there, nothing else runs on it. #}
+{%- set icingadb_redis_password = salt['pillar.get']('icinga2:icingadb:redis_password', '') %}
+{%- set icingaweb_api_password = salt['pillar.get']('icinga2:icingaweb:api_password', '') %}
+{%- if icingadb_redis_password %}
+/etc/icinga2/features-available/icingadb.conf:
+  file.managed:
+    - source: salt://icinga2/features/icingadb.conf
+    - template: jinja
+    - context:
+        redis_password: {{ icingadb_redis_password | yaml_dquote }}
+    - mode: "0640"
+    - user: root
+    - group: nagios
+    - show_changes: False
+    - require:
+      - pkg: icinga2-pkg
+      - user: icinga-user
+    - watch_in:
+      - service: icinga2-service
+
+/etc/icinga2/features-enabled/icingadb.conf:
+  file.symlink:
+    - target: "../features-available/icingadb.conf"
+    - require:
+      - file: /etc/icinga2/features-available/icingadb.conf
+    - watch_in:
+      - service: icinga2-service
+{%- else %}
+/etc/icinga2/features-enabled/icingadb.conf:
+  file.absent:
+    - watch_in:
+      - service: icinga2-service
+
+/etc/icinga2/features-available/icingadb.conf:
+  file.absent
+{%- endif %}
+
+# ApiUser of Icinga Web (commands from Icinga DB Web), password from pillar icinga2:icingaweb:api_password
+/etc/icinga2/conf.d/icingaweb-apiuser.conf:
+{%- if icingaweb_api_password %}
+  file.managed:
+    - source: salt://icinga2/icingaweb-apiuser.conf.tmpl
+    - template: jinja
+    - context:
+        api_password: {{ icingaweb_api_password | yaml_dquote }}
+    - mode: "0640"
+    - user: root
+    - group: nagios
+    - show_changes: False
+    - require:
+      - pkg: icinga2-pkg
+      - user: icinga-user
+    - watch_in:
+      - service: icinga2-service
+{%- else %}
+  file.absent:
+    - watch_in:
+      - service: icinga2-service
+{%- endif %}
+
 ################################################################################
 #                               Icinga2 Client                                 #
 ################################################################################

@@ -1,0 +1,174 @@
+---
+# Icinga Web 2 with Icinga DB for the Icinga 2 master, internal only (icinga.ov.ffmuc.net); passwords come from Komodo.
+# Icinga DB and PostgreSQL upgrades need manual steps, see icinga2/README.md (Icinga Web).
+services:
+  postgres:
+    image: postgres:19.0@sha256:4ea94de574c17f0372722806c949757050fbb1cd7648410fe45d6bba275cc00e
+    restart: unless-stopped
+    user: "999:999"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /run/postgresql
+    volumes:
+      - /srv/docker/icingaweb/db:/var/lib/postgresql
+      # roles and database are created on the first start only (empty data directory)
+      - ./initdb:/docker-entrypoint-initdb.d:ro
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_ADMIN_PASSWORD:?}
+      ICINGADB_PASSWORD: ${DB_PASSWORD:?}
+      ICINGADB_WEB_PASSWORD: ${DB_WEB_PASSWORD:?}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  redis:
+    image: docker.io/valkey/valkey:9.2.1-alpine@sha256:3ad5a213cb1bc2fd4a113c89b6248a88655a6bf1dda69519d04e03cd3e3d2742
+    restart: unless-stopped
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    read_only: true
+    tmpfs:
+      - /data
+    command:
+      - sh
+      - -c # evaluates $REDIS_PASSWORD from the environment
+      # Icinga 2 refills it after a restart, so no persistence; a full Redis refuses writes instead of evicting
+      - exec valkey-server --port 6380 --save "" --appendonly no --maxmemory 200mb --maxmemory-policy noeviction --requirepass "$$REDIS_PASSWORD"
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?}
+    ports:
+      # Nebula only; the Nebula firewall (nebula/files/config.yml.jinja) lets only icinga-vie01 connect
+      - "10.8.0.16:6380:6380"
+    healthcheck:
+      test: '[ $$(valkey-cli -p 6380 --pass "$${REDIS_PASSWORD:?}" ping) = ''PONG'' ]'
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  icingadb:
+    image: icinga/icingadb:1.6.0@sha256:dd8aa0ecc0bd9667f8e4ff07e3c1b581944949561546227129ac041652c056ae
+    restart: unless-stopped
+    # no shell and no health endpoint in the image; Icinga Web shows "Icinga DB is not running"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    # the image default; imports the schema into an empty database
+    command: ["icingadb", "--database-auto-import"]
+    environment:
+      ICINGADB_DATABASE_TYPE: pgsql
+      ICINGADB_DATABASE_HOST: postgres
+      ICINGADB_DATABASE_DATABASE: icingadb
+      ICINGADB_DATABASE_USER: icingadb
+      ICINGADB_DATABASE_PASSWORD: ${DB_PASSWORD:?}
+      ICINGADB_REDIS_HOST: redis
+      ICINGADB_REDIS_PORT: "6380"
+      ICINGADB_REDIS_PASSWORD: ${REDIS_PASSWORD:?}
+
+  icingaweb:
+    image: icinga/icingaweb2:2.14.1@sha256:6dbbe718703dd5ea6051ca5b630304f99f17fcd75970b78c31f91b2c2d759d2f
+    restart: unless-stopped
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /run/apache2:uid=33,gid=33
+      - /var/lock/apache2:uid=33,gid=33
+      - /var/log/apache2:uid=33,gid=33
+      - /var/lib/php/sessions:uid=33,gid=33,mode=0700,size=32m
+      # the .ini files are rendered from the environment at every start, so secrets stay off the disk
+      - /data/etc/icingaweb2:uid=33,gid=33,mode=0750
+    volumes:
+      # what users create in the UI; everything else under /data/etc is rendered at start
+      - /srv/docker/icingaweb/web:/data/var/lib/icingaweb2
+      - /srv/docker/icingaweb/dashboards:/data/etc/icingaweb2/dashboards
+      - /srv/docker/icingaweb/navigation:/data/etc/icingaweb2/navigation
+      - /srv/docker/icingaweb/preferences:/data/etc/icingaweb2/preferences
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    environment:
+      ICINGAWEB_SERIALIZER_COMPAT: "0"
+      icingaweb.enabledModules: icingadb
+      icingaweb.config.global.config_backend: ini
+      icingaweb.config.logging.log: php
+      icingaweb.config.logging.level: ERROR
+      # Icinga DB data, read-only role
+      icingaweb.resources.icingadb.type: db
+      icingaweb.resources.icingadb.db: pgsql
+      icingaweb.resources.icingadb.host: postgres
+      icingaweb.resources.icingadb.port: "5432"
+      icingaweb.resources.icingadb.dbname: icingadb
+      icingaweb.resources.icingadb.username: icingadb_web
+      icingaweb.resources.icingadb.password: ${DB_WEB_PASSWORD:?}
+      icingaweb.resources.icingadb.charset: utf8
+      icingaweb.modules.icingadb.config.icingadb.resource: icingadb
+      icingaweb.modules.icingadb.redis.redis1.host: redis
+      icingaweb.modules.icingadb.redis.redis1.port: "6380"
+      icingaweb.modules.icingadb.redis.redis1.password: ${REDIS_PASSWORD:?}
+      # commands (acknowledge, downtime, ...) go to the master's API with a dedicated ApiUser
+      icingaweb.modules.icingadb.commandtransports.master.transport: api
+      icingaweb.modules.icingadb.commandtransports.master.host: icinga-vie01.ov.ffmuc.net
+      icingaweb.modules.icingadb.commandtransports.master.port: "5665"
+      icingaweb.modules.icingadb.commandtransports.master.username: icingaweb
+      icingaweb.modules.icingadb.commandtransports.master.password: ${API_PASSWORD:?}
+      # LDAP as for Grafana, NetBox and LibreNMS: own bind account, posixGroup with memberUid
+      icingaweb.resources.ldap.type: ldap
+      icingaweb.resources.ldap.hostname: ldap.ov.ffmuc.net
+      icingaweb.resources.ldap.port: "636"
+      icingaweb.resources.ldap.encryption: ldaps
+      icingaweb.resources.ldap.root_dn: dc=ffmuc,dc=net
+      icingaweb.resources.ldap.bind_dn: uid=icingaweb,ou=Services,dc=ffmuc,dc=net
+      icingaweb.resources.ldap.bind_pw: ${LDAP_BIND_PASSWORD:?}
+      icingaweb.authentication.ldap.backend: ldap
+      icingaweb.authentication.ldap.resource: ldap
+      icingaweb.authentication.ldap.user_class: posixAccount
+      icingaweb.authentication.ldap.user_name_attribute: cn
+      icingaweb.authentication.ldap.base_dn: ou=Users,dc=ffmuc,dc=net
+      icingaweb.groups.ldap.backend: ldap
+      icingaweb.groups.ldap.resource: ldap
+      icingaweb.groups.ldap.user_backend: ldap
+      icingaweb.groups.ldap.group_class: posixGroup
+      icingaweb.groups.ldap.group_name_attribute: cn
+      icingaweb.groups.ldap.group_member_attribute: memberUid
+      icingaweb.groups.ldap.base_dn: ou=Groups,dc=ffmuc,dc=net
+      # the one role; everybody else logs in without any permission
+      icingaweb.roles.Admins.groups: Admin
+      icingaweb.roles.Admins.permissions: "*"
+    networks:
+      - default
+      - proxy
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=proxy
+      - traefik.http.routers.icingaweb.rule=Host(`icinga.ov.ffmuc.net`)
+      - traefik.http.routers.icingaweb.entrypoints=https
+      - traefik.http.routers.icingaweb.tls=true
+      - traefik.http.routers.icingaweb.tls.certresolver=http
+      - traefik.http.services.icingaweb.loadbalancer.server.port=8080
+    healthcheck:
+      # the fixed cookie reuses one session and gets the form instead of the cookie-test redirect
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /authentication/login HTTP/1.0\\r\\nCookie: Icingaweb2=healthcheck\\r\\n\\r\\n' >&3 && grep -q 'name=\"username\"' <&3"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+
+networks:
+  proxy:
+    external: true

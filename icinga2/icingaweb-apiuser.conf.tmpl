@@ -1,0 +1,21 @@
+// Salt managed: API user of Icinga Web (pillar icinga2:icingaweb:api_password).
+// Commands and queries for hosts and services only, no shutdown or restart.
+object ApiUser "icingaweb" {
+  password = {{ api_password | tojson }}
+  permissions = [
+    "actions/acknowledge-problem",
+    "actions/remove-acknowledgement",
+    "actions/add-comment",
+    "actions/remove-comment",
+    "actions/schedule-downtime",
+    "actions/remove-downtime",
+    "actions/reschedule-check",
+    "actions/process-check-result",
+    "actions/send-custom-notification",
+    "objects/query/Host",
+    "objects/query/Service",
+    "objects/modify/Host",
+    "objects/modify/Service",
+    "status/query"
+  ]
+}
