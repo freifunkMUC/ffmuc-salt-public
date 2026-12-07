@@ -1,6 +1,4 @@
-{%- from "jitsi/turn/map.jinja" import turn with context -%}
-{%- from "jitsi/turn/ranges.jinja" import cidr_range with context -%}
-{%- from "iptables/jitsi_map.jinja" import own_v4, own_v6 with context -%}
+{#- turn and denied_peers come from the state (context), no imports here: see jitsi/turn/init.sls -#}
 # Managed by SaltStack (jitsi/turn)
 use-auth-secret
 keep-address-family
@@ -19,17 +17,7 @@ syslog
 no-multicast-peers
 no-loopback-peers
 no-tcp-relay
-{#- own prefixes as ranges (coturn has no CIDR); private entries are covered above #}
-{%- set own = [] %}
-{%- if turn.deny_own_prefixes and not turn.allowed_peers %}
-{{ salt['test.exception']('jitsi/turn: allowed_peers (the bridges) must be set while own prefixes are denied') }}
-{%- endif %}
-{%- if turn.deny_own_prefixes %}
-{%- for c in own_v4 + own_v6 if not c.startswith(('10.', '172.', '192.168.')) %}
-{%- do own.append(cidr_range(c)) %}
-{%- endfor %}
-{%- endif %}
-{%- for r in turn.denied_peers_v4 + turn.denied_peers_v6 + own + turn.extra_denied_peers %}
+{%- for r in denied_peers %}
 denied-peer-ip={{ r }}
 {%- endfor %}
 {%- for r in turn.allowed_peers %}
