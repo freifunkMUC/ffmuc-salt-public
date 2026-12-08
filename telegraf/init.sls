@@ -47,6 +47,13 @@ systemd-reload-telegraf:
         # allow fetching metrics for wireguard
         CapabilityBoundingSet=CAP_NET_ADMIN CAP_NET_RAW
         AmbientCapabilities=CAP_NET_ADMIN CAP_NET_RAW
+{%- elif 'parker-gateway' in role %}
+  file.managed:
+    - makedirs: True
+    - contents: |
+        [Service]
+        # ping input of in-gateway-modules.conf; no bounding set, the exec inputs need sudo
+        AmbientCapabilities=CAP_NET_RAW
 {% else %}
   file.absent
 {% endif %}
