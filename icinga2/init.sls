@@ -126,6 +126,9 @@ icinga-user:
     - groups:
       - nagios
       - ssl-cert
+    # keep nagios in _kea where Kea runs (dhcp-server adds it); remove_groups would drop it every run
+    - optional_groups:
+      - _kea
     - require:
       - pkg: icinga2-pkg
 
