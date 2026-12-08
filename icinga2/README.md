@@ -61,7 +61,8 @@ nothing until the host has the NetBox tag `icinga2_client`.
 ## BGP and WireGuard
 
 - `bgp_sessions` (`plugins/check_bird_bgp_sessions`): CRITICAL when a BGP protocol in bird is not Established,
-  hard after about 10 minutes. Roles `webserver-external`, `nextgen-gateway`, `freifunk-transit`.
+  hard after about 10 minutes. Every role with BGP sessions: `webserver-external`, `nextgen-gateway`,
+  `freifunk-transit`, `parker-gateway`, `guardian`, `roadwarrior` and the three Jitsi roles.
 - `wireguard_handshakes` (`plugins/check_wireguard_handshakes`): CRITICAL when a peer had no handshake for 600 s,
   including peers that never had one. Role `freifunk-transit` only; the gateways' peers are wgkex nodes.
 - `parker-dns64` (`plugins/check_parker_dns64`): CRITICAL when the dummy interface `dns64` has no global IPv6
