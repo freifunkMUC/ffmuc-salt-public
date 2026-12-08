@@ -2,6 +2,7 @@
 {%- set uplink_vlan = salt['pillar.get']('netbox:config_context:network:uplink_vlan') %}
 {%- set prefixes_v4 = [] %}
 {%- set prefixes_v6 = [] %}
+{%- set ns = namespace(router_id=false) %}
 log syslog all;
 
 protocol device {
@@ -119,6 +120,7 @@ filter EXTERNAL6_OUT {
 {%- for ipaddress in interfaces[iface]['ipaddresses'] %}
 {%- if ipaddress['family']['value'] == 4 %}
 router id {{ ipaddress['address'].split('/')[0] }};
+{%- set ns.router_id = true %}
 protocol bgp {{ iface }}_v4 {
         description "Uplink";
         local {{ ipaddress['address'].split('/')[0] }} as {{ uplink_vlan['local_asn'] }};
@@ -141,6 +143,11 @@ protocol bgp {{ iface }}_v6 {
 {%- endfor %}{# ipaddress in interfaces[iface]['ipaddresses'] #}
 {%- endif %}{# iface == uplink_vlan['interface'] #}
 {%- endfor %}{# iface in interfaces #}
+{%- set primary_ip4 = salt['pillar.get']('netbox:primary_ip4:address', '') %}
+{%- if not ns.router_id and primary_ip4 %}
+# No uplink session: fix the router id, the automatic one follows the interface addresses
+router id {{ primary_ip4.split('/')[0] }};
+{%- endif %}
 
 {%- if 'nextgen-gateway' in salt['pillar.get']('netbox:role:name') %}
 # If we are a Gateway we announced OSPF default routes
@@ -176,8 +183,8 @@ protocol ospf v2 {
                         cost 100;		# Interface metric
                         hello 5;		# Default hello perid 10 is too long
                 };
+                {%- endfor %}
         };
-        {%- endfor %}
         ipv4 {
                 import filter DEFAULT;
                 export none;
