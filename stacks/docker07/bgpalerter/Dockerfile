@@ -3,7 +3,7 @@
 # latest release; only the unreleased `dev` tag has a fixed Node.
 # Swap that Node in (the image is Alpine 3.19, musl like node:*-alpine). Drop
 # this file and go back to the upstream image once a release ships a fixed Node.
-FROM node:22.23.5-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a AS node
+FROM node:22.23.5-alpine@sha256:4e5e4d771c83a7427bf92fa7706b43a3bb0e0374ff2583319a4af2e46e05e694 AS node
 
 FROM nttgin/bgpalerter:v2.0.1@sha256:c65a194221d2186d483008f154002b52c963465f9205d97fac15b2c94e690810
 COPY --from=node /usr/local/bin/node /usr/local/bin/node
