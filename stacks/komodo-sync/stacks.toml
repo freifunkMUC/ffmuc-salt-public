@@ -696,6 +696,23 @@ LDAP_BIND_PASSWORD = [[ICINGAWEB_LDAP_BIND_PASSWORD]]
 """
 
 [[stack]]
+name = "docker07-unifi-os-password-reset"
+tags = ["ffmuc"]
+deploy = false
+[stack.config]
+poll_for_updates = true
+server = "docker07"
+project_name = "unifi-os-password-reset"
+repo = "freifunkMUC/ffmuc-salt-public"
+branch = "main"
+run_directory = "stacks/docker07/unifi-os-password-reset"
+file_paths = ["compose.yaml"]
+environment = """
+UNIFI_PASSWORD = [[UNIFI_OS_PASSWORD_RESET_UNIFI_PASSWORD]]
+SMTP_PASSWORD = [[UNIFI_OS_PASSWORD_RESET_SMTP_PASSWORD]]
+"""
+
+[[stack]]
 name = "docker07-uisp"
 tags = ["ffmuc"]
 deploy = false
