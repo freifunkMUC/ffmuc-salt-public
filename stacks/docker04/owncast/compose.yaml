@@ -6,9 +6,7 @@ services:
     restart: unless-stopped
     volumes:
       - /srv/docker/owncast/data:/app/data # Adjust once you create your own config.yaml
-      - /srv/docker/owncast/db:/db # Remove if you don't want chat persistant
       - /srv/docker/owncast/logo.png:/app/static/logo.png # Remove if you don't want chat persistant
-    command: /app/owncast -database=/db/chat.db
     ports:
       - 1935:1935
     labels:
