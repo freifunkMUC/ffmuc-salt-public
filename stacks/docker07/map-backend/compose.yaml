@@ -1,0 +1,94 @@
+---
+# Map backend (draft, not deployed): yanic as the sink for the collectors' forwarded respondd data and
+# writer of the map JSON, unified-respondd for the controller APs, nginx for the JSON. See the
+# README here. Data lives in /srv/docker/map-backend (uid 65532).
+x-hardening: &hardening
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: "3"
+
+services:
+  yanic:
+    <<: *hardening
+    # Built on deploy from yanic/Dockerfile (source pinned to a commit of freifunkMUC/yanic).
+    build: ./yanic
+    image: local/yanic:2.1.1-batmanv5
+    pull_policy: build
+    user: "65532:65532"
+    volumes:
+      - ./yanic.conf:/etc/yanic/yanic.conf:ro
+      # state.json (cache of all nodes, survives a restart)
+      - /srv/docker/map-backend/state:/state
+      # the public JSON, read by nginx
+      - /srv/docker/map-backend/www:/www
+      # meshviewer.json with owner contacts, not served
+      - /srv/docker/map-backend/internal:/internal
+    ports:
+      # forwarders of gw04 and the pgws: Nebula only
+      - "10.8.0.16:11001:11001/udp"
+    mem_limit: 512m
+    cpus: 1
+    pids_limit: 256
+
+  unified-respondd:
+    <<: *hardening
+    build: ./unified-respondd
+    image: local/unified-respondd:0.2.0
+    pull_policy: build
+    user: "65532:65532"
+    # sends to yanic on [::1]:11002 inside yanic's network namespace
+    network_mode: "service:yanic"
+    depends_on:
+      yanic:
+        condition: service_started
+        restart: true
+    cap_add:
+      # SO_BINDTODEVICE on the configured interface
+      - NET_RAW
+    volumes:
+      # controller credentials, rendered by Salt from the pillar (0600, owner 65532)
+      - /srv/docker/map-backend/unified-respondd.yaml:/etc/unified-respondd/config.yaml:ro
+    tmpfs:
+      - /tmp
+    mem_limit: 256m
+    cpus: 0.5
+    pids_limit: 128
+
+  web:
+    <<: *hardening
+    image: nginxinc/nginx-unprivileged:1.31.7-alpine@sha256:b5047b9b76845eac124358373c6852377c52e4b05834a47647e955dd91cb8f1e
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - /srv/docker/map-backend/www:/www:ro
+    tmpfs:
+      - /tmp:uid=101,gid=101
+    networks:
+      - default
+      - proxy
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=proxy
+      - traefik.http.routers.map-backend.rule=Host(`map-data.ov.ffmuc.net`)
+      - traefik.http.routers.map-backend.entrypoints=https
+      - traefik.http.routers.map-backend.tls=true
+      - traefik.http.routers.map-backend.tls.certresolver=http
+      - traefik.http.services.map-backend.loadbalancer.server.port=8080
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8080/meshviewer.json"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    mem_limit: 128m
+    cpus: 1
+    pids_limit: 64
+
+networks:
+  proxy:
+    external: true
