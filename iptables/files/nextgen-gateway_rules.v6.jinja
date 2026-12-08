@@ -45,9 +45,8 @@ COMMIT
 {%- if salt['pillar.get']('netbox:config_context:iptables:ntp_public', True) %}
 -A INPUT -i {{ uplink['interface'] }} -p udp -m udp --dport 123 -j ACCEPT
 {%- endif %}
-{#- Break-glass SSH from anywhere (NetBox iptables:ssh_public=false turns it off); new connections rate-limited per source #}
+{#- Break-glass SSH from anywhere (NetBox iptables:ssh_public=false turns it off); fail2ban handles failed logins #}
 {%- if salt['pillar.get']('netbox:config_context:iptables:ssh_public', True) %}
--A INPUT -p tcp -m tcp --dport 22 -m conntrack --ctstate NEW -m hashlimit --hashlimit-name ssh6 --hashlimit-mode srcip --hashlimit-srcmask 64 --hashlimit-above 10/minute --hashlimit-burst 20 -j DROP
 -A INPUT -p tcp -m tcp --dport 22 -j ACCEPT
 {%- endif %}
 {%- if grains.id == 'gw04.in.ffmuc.net' %}
