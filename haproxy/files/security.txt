@@ -1,0 +1,4 @@
+Contact: mailto:security@ffmuc.net
+Expires: 2027-12-01T00:00:00.000Z
+Preferred-Languages: de, en
+Canonical: https://ffmuc.net/.well-known/security.txt

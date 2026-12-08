@@ -90,6 +90,7 @@ haproxy-configtest:
       - file: /etc/haproxy/responses/ip_lookup_response.json
       - file: /etc/haproxy/responses/ip_response.html
       - file: /etc/haproxy/responses/ip_response.txt
+      - file: /etc/haproxy/responses/security.txt
 {% if "packetyeeter-collector" in tags %}
       - file: /etc/haproxy/lua/ja4.lua
       - file: /etc/haproxy/lua/ja4h.lua
@@ -210,6 +211,15 @@ packetyeeter-spoe-conf:
 /etc/haproxy/responses/ip_response.txt:
   file.managed:
     - source: salt://haproxy/files/ip_response.txt
+    - user: root
+    - group: root
+    - mode: "0644"
+    - require:
+      - file: /etc/haproxy/responses
+
+/etc/haproxy/responses/security.txt:
+  file.managed:
+    - source: salt://haproxy/files/security.txt
     - user: root
     - group: root
     - mode: "0644"
