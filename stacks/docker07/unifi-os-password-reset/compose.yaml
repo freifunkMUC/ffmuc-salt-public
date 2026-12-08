@@ -1,6 +1,7 @@
 ---
 # Self-service password reset for local UniFi OS users (unifi-passwort.ffmuc.net).
 # UNIFI_PASSWORD and SMTP_PASSWORD come from Komodo (Periphery secrets).
+services:
   password-reset:
     image: ghcr.io/freifunkmuc/unifi-os-password-reset:main@sha256:f1448e99d8035ab687501f809f783fe5f133f9e3dd733b05ad67aad07e76baf3
     restart: unless-stopped
