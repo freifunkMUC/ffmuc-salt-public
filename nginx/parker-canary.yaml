@@ -940,3 +940,13 @@ nodes:
     addresses:
       - "2001:678:e68:108:baae:edff:fee9:70dd"
       - "2001:678:ed0:108:baae:edff:fee9:70dd"
+  # Stranded mesh node: it reaches the firmware server only through the
+  # Wi-Fi offline fallback, so its source is in the Parker client /64 of the mesh.
+  - node_id: "e894f6681964"
+    hostname: "DELNCAH02"
+    model: "TP-Link TL-WDR3600 v1"
+    image_name: "tp-link-tl-wdr3600-v1"
+    branch: stable
+    addresses:
+      - "2001:678:e68:4ac2::/64"
+      - "2001:678:ed0:4ac2::/64"
