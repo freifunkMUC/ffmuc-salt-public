@@ -290,8 +290,8 @@ protocol ospf v2 {
                         cost 100;		# Interface metric
                         hello 5;		# Default hello perid 10 is too long
                 };
+                {%- endfor %}
         };
-        {%- endfor %}
         ipv4 {
                 import filter DEFAULT;
                 export none;
