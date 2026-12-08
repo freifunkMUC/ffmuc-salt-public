@@ -47,6 +47,13 @@ systemd-reload-telegraf:
         # allow fetching metrics for wireguard
         CapabilityBoundingSet=CAP_NET_ADMIN CAP_NET_RAW
         AmbientCapabilities=CAP_NET_ADMIN CAP_NET_RAW
+{%- elif 'parker-gateway' in role %}
+  file.managed:
+    - makedirs: True
+    - contents: |
+        [Service]
+        # ping input of in-gateway-modules.conf; no bounding set, the exec inputs need sudo
+        AmbientCapabilities=CAP_NET_RAW
 {% else %}
   file.absent
 {% endif %}
@@ -309,7 +316,8 @@ remove_asterisk_monitoring:
           service: telegraf
 
 /etc/telegraf/telegraf.d/in-meet-reserve.conf:
-{%- if salt["pillar.get"]("netbox:config_context:meet_reserve:enabled", False) %}
+{#- the config context reaches every host; the signer only runs where the compose stack is deployed #}
+{%- if salt["pillar.get"]("netbox:config_context:meet_reserve:enabled", False) and salt['file.directory_exists']('/srv/docker/meet-reserve') %}
   file.managed:
     - source: salt://telegraf/files/in_meet-reserve.conf
     - template: jinja
