@@ -6,6 +6,8 @@ After=network.service
 Type=simple
 User=yanic
 ExecStart=/usr/local/bin/yanic serve --config /etc/yanic.conf --log-format text --log-level info
+# Drop the harmless "failed to close uncompression" error (truncated respondd packets, ~5000/min); other errors stay.
+LogFilterPatterns=~failed to close uncompression
 Restart=always
 RestartSec=5s
 Environment=PATH=/usr/bin:/usr/local/bin
