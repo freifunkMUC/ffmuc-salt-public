@@ -30,7 +30,8 @@ nginx:
     - watch:
       - cmd: nginx-configtest
 
-# Test configuration before reload
+# Test the configuration before the reload; only runs (and so only reloads nginx)
+# when a file listed in onchanges_in changed, and a failed test blocks the reload.
 nginx-configtest:
   cmd.run:
     - name: /usr/sbin/nginx -t
@@ -38,12 +39,12 @@ nginx-configtest:
 # Disable default configuration from older nginx releases
 /etc/nginx/sites-enabled/default:
   file.absent:
-    - watch_in:
+    - onchanges_in:
       - cmd: nginx-configtest
 
 /etc/nginx/conf.d/default.conf:
   file.absent:
-    - watch_in:
+    - onchanges_in:
       - cmd: nginx-configtest
 
 /etc/nginx/sites-enabled/:
@@ -66,7 +67,7 @@ nginx-configtest:
     - template: jinja
     - require:
       - pkg: nginx
-    - watch_in:
+    - onchanges_in:
       - cmd: nginx-configtest
 
 {% for config in ["cloudflare-realips", "log_json"] %}
@@ -79,6 +80,8 @@ nginx-configtest:
       - pkg: nginx
     - require_in:
       - service: nginx
+    - onchanges_in:
+      - cmd: nginx-configtest
 {% endfor %}{# config #}
 
 
@@ -90,6 +93,8 @@ nginx-configtest:
     - user: www-data
     - group: www-data
     - mode: '0755'
+    - onchanges_in:
+      - cmd: nginx-configtest
 
 
 /etc/logrotate.d/nginx:

@@ -79,11 +79,11 @@ generate_initrd:
         - name: update-initramfs -k all -u
         - watch: []
 
+# cmd.wait, not cmd.run: it only runs when a state with watch_in changed (network files, netplan cleanup)
 systemd-networkd-reload:
-  cmd.run:
+  cmd.wait:  # noqa: 213
     - name: networkctl reload
     - runas: root
-    - onchanges: []
     - require:
       - service: systemd-networkd
 
