@@ -24,10 +24,6 @@
       "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)-r(?<build>\\d+)-ls(?<revision>\\d+)$"
     },
     {
-      "matchDepNames": ["ghcr.io/linuxserver/unifi-network-application"],
-      "versioning": "regex:^(?<compatibility>v?)(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)(?:\\.(?<build>\\d+))?-ls(?<revision>\\d+)$"
-    },
-    {
       "description": "Actions: one PR for minor, patch and digest updates",
       "matchManagers": ["github-actions"],
       "matchUpdateTypes": ["minor", "patch", "digest", "pinDigest"],
@@ -154,7 +150,7 @@
       "allowedVersions": "<19"
     },
     {
-      "description": "MongoDB 8.0 is the LTS line and the newest UniFi Network supports (docker05); 8.1+ are rapid releases with a one-way featureCompatibilityVersion. Komodo (docker06) follows the same pin",
+      "description": "MongoDB 8.0 is the LTS line (Komodo and Graylog on docker06); 8.1+ are rapid releases with a one-way featureCompatibilityVersion",
       "matchPackageNames": ["mongo"],
       "allowedVersions": "<8.1"
     },
