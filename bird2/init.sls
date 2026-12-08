@@ -26,6 +26,8 @@ bird2_config:
         - name: /etc/bird/bird.conf
         - source: salt://bird2/files/bird.conf.jinja2
         - template: jinja
+        # a config bird cannot parse never replaces the running one
+        - check_cmd: /usr/sbin/bird -p -c
         - require:
             - file: /etc/bird
             - service: systemd-networkd
