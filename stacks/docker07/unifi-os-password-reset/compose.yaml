@@ -1,0 +1,40 @@
+---
+# Self-service password reset for local UniFi OS users (unifi-passwort.ffmuc.net).
+# UNIFI_PASSWORD and SMTP_PASSWORD come from Komodo (Periphery secrets).
+services:
+  password-reset:
+    image: ghcr.io/freifunkmuc/unifi-os-password-reset:main@sha256:f1448e99d8035ab687501f809f783fe5f133f9e3dd733b05ad67aad07e76baf3
+    restart: unless-stopped
+    stop_grace_period: 30s
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 64m
+    environment:
+      LISTEN: ":8080"
+      LANG: de
+      PUBLIC_URL: https://unifi-passwort.ffmuc.net
+      TRUSTED_PROXIES: 10.8.0.29,10.8.0.30,10.8.0.39,10.8.0.40  # HAProxy webfrontend03-06
+      # the certificate of UniFi OS is self-signed for unifi.local only
+      UNIFI_URL: https://unifi.local:11443
+      UNIFI_CA_FILE: /unifi-os-ca.pem
+      UNIFI_USERNAME: svc-password-reset
+      UNIFI_PASSWORD: ${UNIFI_PASSWORD:?}
+      SMTP_HOST: mail01-v4.fnmuc.net
+      SMTP_PORT: "465"
+      SMTP_MODE: tls
+      SMTP_USERNAME: no-reply-unifi@ffmuc.net
+      SMTP_PASSWORD: ${SMTP_PASSWORD:?}
+      SMTP_FROM: no-reply-unifi@ffmuc.net
+      SMTP_FROM_NAME: Freifunk München
+    extra_hosts:
+      - "unifi.local:10.80.248.79"  # unifi-os (vm-host02)
+    volumes:
+      - ./unifi-os-ca.pem:/unifi-os-ca.pem:ro
+    ports:
+      - "10.8.0.16:8100:8080"
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"

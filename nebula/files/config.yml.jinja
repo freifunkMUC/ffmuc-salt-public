@@ -490,6 +490,10 @@ firewall:
   - port: 8097
     proto: tcp
     group: webfrontend
+  # unifi-passwort.ffmuc.net (stacks/docker07/unifi-os-password-reset)
+  - port: 8100
+    proto: tcp
+    group: webfrontend
   # Icinga DB Redis (stacks/docker07/icingaweb): only the Icinga 2 master writes to it
   - port: 6380
     proto: tcp
