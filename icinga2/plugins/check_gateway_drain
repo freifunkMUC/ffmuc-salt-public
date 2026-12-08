@@ -4,7 +4,8 @@
 # the brokers stop assigning nodes and evict 10 %/min) must not stay drained.
 # The flag lives in /run, so a reboot clears it; a forgotten one leaves the
 # gateway out of the mesh without any alert. WARNING after --warn hours,
-# CRITICAL after --crit hours. Not drained: OK.
+# CRITICAL after --crit hours. Not drained: OK. A flag written by Salt for the
+# NetBox tag wgkex_disabled (marker line below) is a wanted drain: OK.
 #
 
 import argparse
@@ -13,6 +14,7 @@ import sys
 import time
 
 OK, WARNING, CRITICAL = 0, 1, 2
+MANAGED = "managed by salt: NetBox tag wgkex_disabled"
 
 
 def main():
@@ -30,6 +32,15 @@ def main():
     except OSError as err:
         print(f"UNKNOWN - {args.file}: {err}")
         return 3
+    try:
+        with open(args.file, encoding="utf-8", errors="replace") as flag:
+            managed = flag.read(200).strip() == MANAGED
+    except OSError:
+        managed = False
+    if managed:
+        print(f"OK - drained on purpose for {age:.1f} h (NetBox tag wgkex_disabled) "
+              f"| drain_hours={age:.1f};{args.warn:g};{args.crit:g}")
+        return OK
     code = CRITICAL if age >= args.crit else WARNING if age >= args.warn else OK
     word = {OK: "OK", WARNING: "WARNING", CRITICAL: "CRITICAL"}[code]
     print(f"{word} - drained for {age:.1f} h (undrain: rm {args.file}) "
