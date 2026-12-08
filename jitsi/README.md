@@ -16,3 +16,27 @@ Solltest du Zugriff auf unser Repository haben wollen schildere uns kurz deinen 
 
 
 docker exec -ti salt-salt-master-1 salt 'jvb*.meet.ffmuc.net' cmd.run 'bash -c "salt-call pkg.version jitsi-videobridge2 2>/dev/null | grep 2.3-215 && /usr/share/jitsi-videobridge/graceful_shutdown.sh >/tmp/graceful_update.log && salt-call state.apply jitsi.videobridge >> /tmp/graceful_update.log"' bg=true
+
+## Meet access logs
+
+HAProxy and Jitsi nginx write the room name to the top-level JSON field
+`meet_room` for `meet.ffmuc.net`. The value comes from a room-page path or the
+first `room` parameter on a BOSH/XMPP signaling request. A signaling path prefix
+is a tenant, not a room. Values keep their URI encoding and letter case.
+
+The field is empty (`""`) for requests without a room, other hosts, assets, and reserve
+links or APIs. Invalid values, encoded separators or control bytes, and names
+above 256 bytes before URI encoding are not recorded. HAProxy HTTP redirects do
+not record a room. URI and message fields stay sanitized. JWTs, other query
+parameters, reserve-link secrets, and Referer are not restored.
+
+Any existing extractor that parsed the room from `http_request_uri` or `message`
+must change to read `meet_room` directly.
+Exact Graylog ingestion and dashboard compatibility have not been verified:
+the extractor and dashboard definitions are not in this repository.
+
+Run the offline log tests with HAProxy 3.4 and nginx installed:
+
+```sh
+python3 -m unittest discover -s jitsi/tests -v
+```
