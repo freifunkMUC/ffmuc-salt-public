@@ -8,7 +8,7 @@ services:
       - /srv/docker/owncast/data:/app/data # Adjust once you create your own config.yaml
       - /srv/docker/owncast/logo.png:/app/static/logo.png # Remove if you don't want chat persistant
     ports:
-      - 1935:1935
+      - 10.8.0.31:1935:1935
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.owncast-secure.entrypoints=https"
@@ -21,6 +21,9 @@ services:
     networks:
       - default
       - proxy
+    read_only: true
+    tmpfs:
+      - /tmp
     cap_drop:
       - ALL
     security_opt:
