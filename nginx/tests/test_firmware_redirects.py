@@ -23,6 +23,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 TEMPLATE = os.path.join(os.path.dirname(HERE), "domains", "firmware.ffmuc.net.conf")
 CANARY_FILE = os.path.join(os.path.dirname(HERE), "parker-canary.yaml")
 CANARY_ADDRESS = "2001:db8:109::1"
+CANARY_PREFIX = "2001:db8:10a::/64"
 NGINX = shutil.which("nginx") or (
     "/usr/sbin/nginx" if os.path.exists("/usr/sbin/nginx") else None
 )
@@ -223,11 +224,17 @@ class UnknownHostTest(RedirectTest):
 
 
 class RedirectCanaryTest(RedirectTest):
-    canary = [{"hostname": "canary", "addresses": [CANARY_ADDRESS]}]
+    canary = [{"hostname": "canary", "addresses": [CANARY_ADDRESS, CANARY_PREFIX]}]
 
     def test_listed_classic_goes_to_parker(self):
         for version in ["v2026.11.3", "v2023.8.1", "v2024.3.1-next"]:
             self.assertTarget(version, "gluon-v2025.1.x-parker", client=CANARY_ADDRESS)
+
+    def test_listed_prefix_goes_to_parker(self):
+        self.assertTarget(
+            "v2026.11.3", "gluon-v2025.1.x-parker", client="2001:db8:10a::abcd"
+        )
+        self.assertTarget("v2026.11.3", CLASSIC, client="2001:db8:10b::1")
 
     def test_other_classic_stays(self):
         self.assertTarget("v2026.11.3", CLASSIC)
