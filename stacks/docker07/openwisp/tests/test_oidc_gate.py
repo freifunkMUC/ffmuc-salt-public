@@ -25,6 +25,9 @@ spec = importlib.util.spec_from_file_location(
 )
 gate = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(gate)
+ensure_config_settings = (
+    gate.ensure_config_settings
+)  # the Login tests replace the module attribute
 
 
 class Allowed(unittest.TestCase):
@@ -54,11 +57,42 @@ class FreeSlug(unittest.TestCase):
         self.assertEqual(gate.free_slug("Max", taken.__contains__), "max-3")
 
 
+class ConfigSettings(unittest.TestCase):
+    def test_record_for_every_administered_organization(self):
+        filters, created = [], []
+        memberships = types.SimpleNamespace(
+            filter=lambda **kw: filters.append(kw)
+            or types.SimpleNamespace(values_list=lambda *a, **k: ["org-1", "org-2"])
+        )
+        settings_model = types.SimpleNamespace(
+            objects=types.SimpleNamespace(
+                get_or_create=lambda **kw: created.append(kw) or (None, True)
+            )
+        )
+        modules = {
+            "openwisp_users": types.SimpleNamespace(),
+            "openwisp_users.models": types.SimpleNamespace(
+                OrganizationUser=types.SimpleNamespace(objects=memberships)
+            ),
+            "swapper": types.SimpleNamespace(
+                load_model=lambda app, model: settings_model
+            ),
+        }
+        user = object()
+        with unittest.mock.patch.dict(sys.modules, modules):
+            ensure_config_settings(user)
+        self.assertEqual(filters, [{"user": user, "is_admin": True}])
+        self.assertEqual(
+            created, [{"organization_id": "org-1"}, {"organization_id": "org-2"}]
+        )
+
+
 class Login(unittest.TestCase):
     def login(self, groups, existing=True):
         calls = []
         gate.revoke_user = lambda user: calls.append("revoke")
         gate.ensure_personal_org = lambda user: calls.append("ensure")
+        gate.ensure_config_settings = lambda user: calls.append("settings")
         user = types.SimpleNamespace(is_staff=True, pk=1 if existing else None)
         account = types.SimpleNamespace(extra_data={"userinfo": {"groups": groups}})
         sociallogin = types.SimpleNamespace(
@@ -77,7 +111,7 @@ class Login(unittest.TestCase):
         self.assertEqual(self.login([], existing=False), ([], True))
 
     def test_member_gets_personal_org(self):
-        self.assertEqual(self.login(["openwisp"]), (["ensure"], False))
+        self.assertEqual(self.login(["openwisp"]), (["ensure", "settings"], False))
 
     def test_new_user_is_handled_by_save_user(self):
         self.assertEqual(self.login(["openwisp"], existing=False), ([], False))
