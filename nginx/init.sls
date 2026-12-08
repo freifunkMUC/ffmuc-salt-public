@@ -28,7 +28,8 @@ nginx:
     - watch:
       - cmd: nginx-configtest
 
-# Test configuration before reload
+# Test the configuration before the reload; only runs (and so only reloads nginx)
+# when a file listed in onchanges_in changed, and a failed test blocks the reload.
 nginx-configtest:
   cmd.run:
     - name: /usr/sbin/nginx -t
@@ -60,14 +61,14 @@ nginx-systemd-daemon-reload:
 # Disable default configuration
 /etc/nginx/sites-enabled/default:
   file.absent:
-    - watch_in:
+    - onchanges_in:
       - cmd: nginx-configtest
 
 # Remove nginx package's default.conf (it listens on port 80, HAProxy handles that)
 # firmware.ffmuc.net.conf serves as our default_server
 /etc/nginx/conf.d/default.conf:
   file.absent:
-    - watch_in:
+    - onchanges_in:
       - cmd: nginx-configtest
 
 
@@ -78,7 +79,7 @@ nginx-systemd-daemon-reload:
     - template: jinja
     - require:
       - pkg: nginx-pkg
-    - watch_in:
+    - onchanges_in:
       - cmd: nginx-configtest
 
 
@@ -147,7 +148,7 @@ nginx-systemd-daemon-reload:
     - template: jinja
     - require:
       - pkg: nginx-pkg
-    - watch_in:
+    - onchanges_in:
       - cmd: nginx-configtest
 
 {% if domain == "recorder.ffmuc.net" %}
@@ -197,7 +198,7 @@ nginx-systemd-daemon-reload:
     - makedirs: True
     - require:
       - pkg: nginx-pkg
-    - watch_in:
+    - onchanges_in:
       - cmd: nginx-configtest
 {% endfor %}{# stream #}
 
@@ -211,6 +212,8 @@ nginx-systemd-daemon-reload:
       - pkg: nginx-pkg
     - require_in:
       - service: nginx
+    - onchanges_in:
+      - cmd: nginx-configtest
 {% endfor %}{# config #}
 
 /etc/nginx/sites-enabled/ffmuc.net.include:
@@ -222,6 +225,8 @@ nginx-systemd-daemon-reload:
       - pkg: nginx-pkg
     - require_in:
       - service: nginx
+    - onchanges_in:
+      - cmd: nginx-configtest
 
 {% if "ffmuc.net" in salt['pillar.get']('netbox:config_context:webserver:domains') %}
 /srv/www/ffmuc.net:
