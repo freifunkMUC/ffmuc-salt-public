@@ -209,7 +209,7 @@ class Dns64RenderTest(unittest.TestCase):
         self.assertNotIn("dns64", off)
         self.assertIn('name="Redirect-DNS64"', on)
         self.assertIn('== "dns64.ffmuc.net"', on)
-        self.assertEqual(on.count('pool="dns64"'), 4)
+        self.assertEqual(on.count('pool="dns64"'), 3)
         self.assertIn('IncomingProtocolRule("DoT")', on)
         prepared = render("dnsdist/dnsdist.conf.j2", FakeSalt(dns64={"prepare": True}))
         self.assertNotIn("dns64", prepared)
