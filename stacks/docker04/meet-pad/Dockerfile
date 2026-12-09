@@ -1,5 +1,5 @@
 # Etherpad plus the local expiry plugin (ep_ffmuc_expire), installed at build time.
-FROM etherpad/etherpad:3.3.22@sha256:a6c5adbdf315beac5062e01059fd3021f2f790bfaf1669372a72bb300527b323
+FROM etherpad/etherpad:3.3.24@sha256:6292d5a7a19d713eddfba62da999c901147653355606c2044622174f172d2bc8
 USER root
 COPY ep_ffmuc_expire /opt/etherpad-lite/local_plugins/ep_ffmuc_expire
 RUN cd /opt/etherpad-lite && pnpm run plugins i --path /opt/etherpad-lite/local_plugins/ep_ffmuc_expire \
