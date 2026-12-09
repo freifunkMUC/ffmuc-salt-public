@@ -3,7 +3,7 @@
 # UNIFI_PASSWORD and SMTP_PASSWORD come from Komodo (Periphery secrets).
 services:
   password-reset:
-    image: ghcr.io/freifunkmuc/unifi-os-password-reset:main@sha256:f1448e99d8035ab687501f809f783fe5f133f9e3dd733b05ad67aad07e76baf3
+    image: ghcr.io/freifunkmuc/unifi-os-password-reset:main@sha256:41f28101061b25d0a3b7ec6204b3f9b97ebde85007072bd851d3c00edcb5057e
     restart: unless-stopped
     stop_grace_period: 30s
     read_only: true
