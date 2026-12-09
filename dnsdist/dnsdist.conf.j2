@@ -124,11 +124,12 @@ addTLSLocal("[::]", {{ dot_cert_args }}, { numberOfStoredSessions=0, reusePort=t
 addTLSLocal("[::]", {{ dot_cert_args }}, { numberOfStoredSessions=0, reusePort=true, tcpFastOpenQueueSize=20, minTLSVersion="tls1.2", enableProxyProtocol=false })
 addTLSLocal("[::]", {{ dot_cert_args }}, { numberOfStoredSessions=0, reusePort=true, tcpFastOpenQueueSize=20, minTLSVersion="tls1.2", enableProxyProtocol=false })
 
--- listen for DoQ on external interface
-addDOQLocal("0.0.0.0", {{ doq_cert_args }}, { reusePort=true, enableProxyProtocol=false })
-addDOQLocal("0.0.0.0", {{ doq_cert_args }}, { reusePort=true, enableProxyProtocol=false })
-addDOQLocal("[::]", {{ doq_cert_args }}, { reusePort=true, enableProxyProtocol=false })
-addDOQLocal("[::]", {{ doq_cert_args }}, { reusePort=true, enableProxyProtocol=false })
+-- listen for DoQ on external interface; idle 300 s (as AdGuard DNS) instead of the default 5 s:
+-- clients that reuse a connection after a pause (Little Snitch 7) time out otherwise
+addDOQLocal("0.0.0.0", {{ doq_cert_args }}, { reusePort=true, enableProxyProtocol=false, idleTimeout=300 })
+addDOQLocal("0.0.0.0", {{ doq_cert_args }}, { reusePort=true, enableProxyProtocol=false, idleTimeout=300 })
+addDOQLocal("[::]", {{ doq_cert_args }}, { reusePort=true, enableProxyProtocol=false, idleTimeout=300 })
+addDOQLocal("[::]", {{ doq_cert_args }}, { reusePort=true, enableProxyProtocol=false, idleTimeout=300 })
 
 -- DoH: haproxy sends the client address as PROXY v2 (loopback, and the peer webfrontends for failover)
 -- Other binds set enableProxyProtocol=false, so only DoH requires the header
