@@ -4,7 +4,7 @@ services:
     # Shared document for meet.ffmuc.net, https://meetpad.ffmuc.net.
     # Ephemeral by design: pads go 24 h after the last edit, the data directory is never backed up.
     build: .
-    image: local/meet-pad:3.3.22
+    image: local/meet-pad
     pull_policy: build
     restart: unless-stopped
     user: "5001:0"
