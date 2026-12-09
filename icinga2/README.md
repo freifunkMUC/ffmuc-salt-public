@@ -77,7 +77,7 @@ nothing until the host has the NetBox tag `icinga2_client`.
 - Sessions or tunnels that are down on purpose go into `known_down.yaml` (per host, fnmatch patterns); they are
   still listed in the check output but keep the service OK.
 
-## Regular gateways (gw04-gw07, role `nextgen-gateway`)
+## Regular gateways (gw04 and gw06, role `nextgen-gateway`)
 
 Beyond `gateway-interfaces`/`gateway-daemons` (`services/gateway-extra.conf`, `commands.d/gateway-extra.conf`):
 

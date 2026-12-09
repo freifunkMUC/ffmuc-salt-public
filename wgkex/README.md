@@ -12,7 +12,7 @@
   pillar `wgkex:mqtt:username`/`password` (empty: anonymous), the brokers as `wgkex-broker` with the Periphery secret
   `WGKEX_MQTT_BROKER_PASSWORD` (`WGKEX__MQTT__*` env, needs wgkex with freifunkMUC/wgkex#324), the Parker gateways
   (`parker/wgkex`, pgw01-pgw04) also as `wgkex:mqtt` (the worker user). The master pillar file with
-  `wgkex:mqtt` must target the pgws too, not only `gw0[4-7]`. The user `parker` is only for the old pgw01 pilot. VerneMQ rejects anonymous clients; `vernemq/wgkex-acl.lua` next to
+  `wgkex:mqtt` must target the pgws too, not only `gw0[46]`. The user `parker` is only for the old pgw01 pilot. VerneMQ rejects anonymous clients; `vernemq/wgkex-acl.lua` next to
   each `compose.yaml` allows each user only its own topics, everything else is denied (see MQTT users below).
 - **Parker IPAM** is in the main NetBox `nb.ov.ffmuc.net` (the brokers write it, polld on the pgws reads it):
   - one /50 per site (`parker.sites.<pop>.netbox_filter.prefix` in the stack `wgkex.yaml`), status `container`,
