@@ -52,6 +52,15 @@ salt-repo:
       - cmd: salt-repo-key
 {%- endif %}
 
+# repo.powerdns.com changed Origin/Label (PowerDNS -> Pulp 3) on 09.12.2026; apt refuses that
+# and aborts every refresh. Accept such changes for these two fields only (Suite/Codename/Version stay strict).
+/etc/apt/apt.conf.d/50-allow-releaseinfo-change:
+  file.managed:
+    - contents: |
+        Acquire::AllowReleaseInfoChange::Origin "true";
+        Acquire::AllowReleaseInfoChange::Label "true";
+    - mode: "0644"
+
 /etc/cron.d/apt:
   file.managed:
     - source: salt://apt/update_apt.cron
