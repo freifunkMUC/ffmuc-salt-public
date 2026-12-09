@@ -3,6 +3,8 @@
 # Group members become staff (Django admin access) and get an organization of their own at login (created once): the user is
 # its admin and owner and in the Django group Administrator, so they manage their devices and the users of their organization.
 # Nothing is removed or migrated: existing memberships stay, superusers are left alone.
+# Every organization the user administers gets its configuration settings record at login: the group Administrator may
+# change that record but not add it, so without it registration settings and the shared secret cannot be saved.
 # A user who is no longer in `openwisp` loses the Django groups and all memberships except ownerships when the login is refused
 # (superusers excepted); no organization is created for refused users and none is deleted.
 import logging
@@ -78,6 +80,18 @@ def ensure_personal_org(user):
             user.groups.add(group)
 
 
+def ensure_config_settings(user):
+    """Create the missing configuration settings record (registration, shared secret) of the organizations the user administers."""
+    from openwisp_users.models import OrganizationUser
+    from swapper import load_model
+
+    settings_model = load_model("config", "OrganizationConfigSettings")
+    for org_id in OrganizationUser.objects.filter(user=user, is_admin=True).values_list(
+        "organization_id", flat=True
+    ):
+        settings_model.objects.get_or_create(organization_id=org_id)
+
+
 def revoke_user(user):
     """Refused at login: drop the Operator/Administrator groups and memberships that are not ownerships (not for superusers)."""
     from openwisp_users.models import OrganizationUser
@@ -108,6 +122,7 @@ class GroupGateAdapter(DefaultSocialAccountAdapter):
                 user.is_staff = True
                 user.save(update_fields=["is_staff"])
             ensure_personal_org(user)
+            ensure_config_settings(user)
         super().pre_social_login(request, sociallogin)
 
     def populate_user(self, request, sociallogin, data):
@@ -118,4 +133,5 @@ class GroupGateAdapter(DefaultSocialAccountAdapter):
     def save_user(self, request, sociallogin, form=None):
         user = super().save_user(request, sociallogin, form)
         ensure_personal_org(user)
+        ensure_config_settings(user)
         return user
