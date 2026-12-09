@@ -8,7 +8,7 @@ services:
     # configuration. Before 14.10.2026: startcodex/openldap, see
     # docker-compose.yaml.pre-openldap-docker; its data stays in data/ and
     # config/ on the host for a rollback.
-    image: ghcr.io/freifunkmuc/openldap-docker:2.6.10@sha256:6e02ecb78569f990f05e340e1e21c64033a36636c178bd965ed3741deb814b93
+    image: ghcr.io/freifunkmuc/openldap-docker:2.6.10@sha256:8911f1bd4a88d5eecc99a015d3ea1c616d5efc7c6e82b49ab4480984a0075396
     entrypoint:
       - sh
       - -ec
