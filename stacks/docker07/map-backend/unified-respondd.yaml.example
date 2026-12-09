@@ -1,0 +1,24 @@
+# Example for /srv/docker/map-backend/unified-respondd.yaml (0600, owner 65532, rendered by Salt from the
+# pillar, never in Git). Per controller: the keys of the backend as in the unified_respondd README.
+# Only the first block is the one that changes against the gateway: it sends to yanic in the same netns.
+multicast_enabled: false
+multicast_address: ff05::2:1001
+multicast_port: 1001
+unicast_address: "::1"
+unicast_port: 11002
+interface: lo
+verbose: false
+controllers:
+  - name: <controller>
+    backend: unifi
+    controller_url: <host>
+    controller_port: 443
+    version: UDMP-unifiOS
+    username: <user>
+    password: <password>
+    ssl_verify: true
+    ssid_regex: <regex>
+    nodelist: <meshviewer nodelist URL>
+    fallback_domain: <domain>
+    offloader_mac:
+      <site>: <mac>
