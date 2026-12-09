@@ -1,3 +1,5 @@
+{#- bird.conf.jinja2 indexes the NetBox interfaces and uplink_vlan without defaults; render nothing on hosts without them. #}
+{%- if salt['pillar.get']('netbox:interfaces') and salt['pillar.get']('netbox:config_context:network:uplink_vlan') %}
 include:
     - systemd-networkd
 
@@ -38,3 +40,5 @@ bird2_config:
         - mode: "0644"
         - user: root
         - group: bird
+
+{%- endif %}{# interfaces and uplink_vlan #}
