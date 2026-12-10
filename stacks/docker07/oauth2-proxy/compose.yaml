@@ -37,9 +37,10 @@ services:
       OAUTH2_PROXY_WHITELIST_DOMAINS: .ov.ffmuc.net
       OAUTH2_PROXY_COOKIE_SECURE: "true"
       OAUTH2_PROXY_COOKIE_SAMESITE: lax
-      # as noc's SSO session: at most 10 h, refreshed (role still granted) every 30 min
+      # as noc's SSO session: at most 10 h; refresh below the access token (5 min) and SSO idle (30 min),
+      # or the refresh token is dead at the first refresh and the session is cleared
       OAUTH2_PROXY_COOKIE_EXPIRE: 10h
-      OAUTH2_PROXY_COOKIE_REFRESH: 30m
+      OAUTH2_PROXY_COOKIE_REFRESH: 4m
       # logins only, no per-request log (client addresses)
       OAUTH2_PROXY_REQUEST_LOGGING: "false"
       OAUTH2_PROXY_STANDARD_LOGGING: "true"
