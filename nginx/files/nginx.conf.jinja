@@ -47,7 +47,8 @@ http {
 	ssl_session_cache shared:SSL:32m;
 	ssl_session_timeout 30m;
 
-	resolver 1.1.1.1;
+	# own anycast resolvers plus Quad9 and Cloudflare: nginx rotates through them and moves on after a timeout
+	resolver 5.1.66.255 185.150.99.255 9.9.9.9 1.1.1.1;
 	##
 	# Gzip Settings
 	##

@@ -46,7 +46,8 @@ http {
     ssl_ciphers ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305:DHE-RSA-AES128-GCM-SHA256:DHE-RSA-AES256-GCM-SHA384;
 	ssl_session_cache shared:SSL:32m;
 	ssl_session_timeout 30m;
-	resolver 1.1.1.1;
+	# own anycast resolvers plus Quad9 and Cloudflare: nginx rotates through them and moves on after a timeout
+	resolver 5.1.66.255 185.150.99.255 9.9.9.9 1.1.1.1;
 	##
 	# Gzip Settings
 	##
