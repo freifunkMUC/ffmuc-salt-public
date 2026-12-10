@@ -23,6 +23,11 @@ lighthouse:
 {%- for lighthouse in nebula.lighthouses %}
     - {{ lighthouse }}
 {%- endfor %}
+  # never offer the address of another overlay (nebula0): a tunnel through it loses full-size packets
+  local_allow_list:
+    interfaces:
+      lo: false
+      'nebula.*': false
 
 listen:
   host: "{{ nebula.listen.host }}"
