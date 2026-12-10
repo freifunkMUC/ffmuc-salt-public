@@ -53,9 +53,12 @@ certificatesResolvers:
       storage: acme.json
       dnsChallenge:
         provider: cloudflare
+        # own anycast resolvers first, Quad9 and Cloudflare as fallback (tried in order)
         resolvers:
+          - "5.1.66.255:53"
+          - "185.150.99.255:53"
+          - "9.9.9.9:53"
           - "1.1.1.1:53"
-          - "1.0.0.1:53"
   http:
     acme:
       email: hilfe@ffmuc.bayern
