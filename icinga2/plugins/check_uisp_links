@@ -1,26 +1,32 @@
 #!/bin/bash
 # UISP (docker07): 60 GHz links from unms.device and the newest statistics row, via psql in the container. Runs via sudo.
-# Usage: check_uisp_links [-w warn_min] [-c crit_min] [-i ignore_days] [-s warn_dbm] [-x crit_dbm] | -m (Influx lines); see icinga2/README.md
+# Alerts only on lost links (disconnected); the 5 GHz backup radio and signal levels are shown, not alerted.
+# Usage: check_uisp_links [-w warn_min] [-c crit_min] [-i ignore_days] | -m (Influx lines); see icinga2/README.md
 C=uisp-unms-1
-W=5; CR=10; IG=14; SW=-72; SC=-77; METRICS=0; FRESH=600
-while getopts w:c:i:s:x:m o; do
-  case $o in w) W=$OPTARG ;; c) CR=$OPTARG ;; i) IG=$OPTARG ;; s) SW=$OPTARG ;; x) SC=$OPTARG ;; m) METRICS=1 ;;
+W=5; CR=10; IG=14; METRICS=0; FRESH=600
+while getopts w:c:i:m o; do
+  case $o in w) W=$OPTARG ;; c) CR=$OPTARG ;; i) IG=$OPTARG ;; m) METRICS=1 ;;
     *) echo "UNKNOWN - bad arguments"; exit 3 ;; esac
 done
 for v in "$W" "$CR" "$IG"; do [[ $v =~ ^(0|[1-9][0-9]{0,5})$ ]] || { echo "UNKNOWN - arguments must be integers"; exit 3; }; done
-for v in "$SW" "$SC"; do [[ $v =~ ^-?(0|[1-9][0-9]{0,3})$ ]] || { echo "UNKNOWN - arguments must be integers"; exit 3; }; done
-# id|model|role|connected|maintenance|s disconnected (empty: unknown)|s since newest statistics|signal|remote signal|dl cap|ul cap|link score|name (last, may hold '|')
+# id|model|role|connected|maintenance|s disconnected (empty: unknown)|s since newest statistics|signal|remote signal|dl cap|ul cap|link score|
+# on backup radio|s on backup (empty: not on backup; statistics flag 0 = main)|name (last, may hold '|')
 SQL="select d.device_id, coalesce(d.model, ''), coalesce(d.role, ''), d.connected::int, d.maintenance::int,
  case when d.connected then 0 when coalesce(og.t, d.updated_at) is null then null
    else greatest(0, extract(epoch from now() - coalesce(og.t, d.updated_at)))::bigint end,
  extract(epoch from now() - s.timestamp)::bigint, round(s.signal60g)::int, round(s.remote_signal60g)::int,
  s.downlink_capacity::bigint, s.uplink_capacity::bigint, s.link_score::float8,
+ coalesce('backup' = any(d.wireless_active_interface_ids), false)::int,
+ case when 'backup' = any(d.wireless_active_interface_ids)
+   then extract(epoch from now() - coalesce(b.t, now() - interval '7 days'))::bigint end,
  replace(replace(coalesce(nullif(d.name, ''), d.hostname, d.device_id::text), E'\\n', ' '), E'\\r', ' ')
  from unms.device d
  left join lateral (select min(o.start_at) as t from unms.outage o where o.device_id = d.device_id and o.end_at is null) og on true
+ left join lateral (select max(h.timestamp) as t from unms.statistics_history_device h where h.device_id = d.device_id
+   and h.timestamp > now() - interval '7 days' and h.wireless_active_interface_ids = 0) b on true
  left join lateral (select h.timestamp, h.signal60g, h.remote_signal60g, h.downlink_capacity, h.uplink_capacity, h.link_score
    from unms.statistics_history_device h where h.device_id = d.device_id
-   and h.timestamp > now() - interval '7 days' order by h.timestamp desc limit 1) s on true order by 6 desc nulls first, 13"
+   and h.timestamp > now() - interval '7 days' order by h.timestamp desc limit 1) s on true order by 6 desc nulls first, 15"
 if [ -n "${UISP_TEST_INPUT:-}" ] && [ "$(id -u)" != 0 ]; then   # tests only, ignored as root
   rows=$(cat "$UISP_TEST_INPUT") || { echo "UNKNOWN - test input unreadable"; exit 3; }
 else
@@ -29,10 +35,10 @@ else
     || { echo "UNKNOWN - psql query failed"; exit 3; }
 fi
 esc() { local s=${1//\\/\\\\}; s=${s// /\\ }; s=${s//,/\\,}; echo "${s//=/\\=}"; }
-total=0; conn=0; maint=0; ign=0; down=0; crit=0; warn=0; lines=""; perf=""; minsig=""
-while IFS='|' read -r id model role c m age seen sig rsig dl ul score name; do
+total=0; conn=0; maint=0; ign=0; down=0; bkn=0; crit=0; warn=0; lines=""; perf=""; minsig=""
+while IFS='|' read -r id model role c m age seen sig rsig dl ul score bk bks name; do
   [ -n "$id" ] || continue
-  [[ $c =~ ^[01]$ && $m =~ ^[01]$ && $age =~ ^[0-9]*$ ]] || { echo "UNKNOWN - unparsable row"; exit 3; }
+  [[ $c =~ ^[01]$ && $m =~ ^[01]$ && $age =~ ^[0-9]*$ && $bk =~ ^[01]$ && $bks =~ ^[0-9]*$ ]] || { echo "UNKNOWN - unparsable row"; exit 3; }
   total=$((total + 1))
   # statistics count only from a row not older than $FRESH seconds; anything not a plain number is dropped
   if ! [[ $seen =~ ^[0-9]+$ ]] || [ "$seen" -gt "$FRESH" ]; then sig=""; rsig=""; dl=""; ul=""; score=""; fi
@@ -40,7 +46,7 @@ while IFS='|' read -r id model role c m age seen sig rsig dl ul score name; do
   [[ $dl =~ ^[0-9]+$ ]] || dl=""; [[ $ul =~ ^[0-9]+$ ]] || ul=""
   [[ $score =~ ^[0-9]+(\.[0-9]+)?([eE][-+]?[0-9]+)?$ ]] || score=""
   if [ "$METRICS" = 1 ]; then
-    f="connected=${c}i,maintenance=${m}i"
+    f="connected=${c}i,maintenance=${m}i,backup=${bk}i"
     [ -z "$age" ] || f="$f,disconnected_seconds=${age}i"
     [[ ! $seen =~ ^[0-9]+$ ]] || f="$f,last_seen_seconds=${seen}i"
     [ -z "$sig" ] || f="$f,signal=$sig"
@@ -55,16 +61,13 @@ while IFS='|' read -r id model role c m age seen sig rsig dl ul score name; do
   if [ "$c" = 1 ]; then
     conn=$((conn + 1))
     [ "$m" != 1 ] || continue
+    if [ "$bk" = 1 ]; then bkn=$((bkn + 1)); lines="$lines
+backup: $name on the 5 GHz backup for $(( ${bks:-0} / 60 )) min"; fi
     # worse of local and remote signal
     s=$sig; { [ -z "$s" ] || { [ -n "$rsig" ] && [ "$rsig" -lt "$s" ]; }; } && s=$rsig
     [ -n "$s" ] || continue
     perf="$perf '${name//[\'=]/_}_signal'=$s"
     { [ -z "$minsig" ] || [ "$s" -lt "$minsig" ]; } && minsig=$s
-    if [ "$s" -lt "$SC" ]; then crit=$((crit + 1)); lines="$lines
-CRITICAL: $name signal $s dBm (below $SC)"
-    elif [ "$s" -lt "$SW" ]; then warn=$((warn + 1)); lines="$lines
-WARNING: $name signal $s dBm (below $SW)"
-    fi
     continue
   fi
   if [ "$m" = 1 ]; then maint=$((maint + 1)); lines="$lines
@@ -85,7 +88,7 @@ done <<<"$rows"
 [ "$METRICS" = 1 ] && exit 0
 if [ "$crit" -gt 0 ]; then st=2; elif [ "$warn" -gt 0 ]; then st=1; else st=0; fi
 label=(OK WARNING CRITICAL)
-perf="total=$total;;;0 connected=$conn;;;0 disconnected=$down;;;0 maintenance=$maint;;;0 ignored=$ign;;;0${minsig:+ signal_min=$minsig}$perf"
-echo "${label[$st]} - $total links: $conn connected, $down disconnected, $maint maintenance, $ign ignored (offline > $IG d)${minsig:+, weakest signal $minsig dBm}|$perf"
+perf="total=$total;;;0 connected=$conn;;;0 disconnected=$down;;;0 backup=$bkn;;;0 maintenance=$maint;;;0 ignored=$ign;;;0${minsig:+ signal_min=$minsig}$perf"
+echo "${label[$st]} - $total links: $conn connected ($bkn on 5 GHz backup), $down disconnected, $maint maintenance, $ign ignored (offline > $IG d)${minsig:+, weakest signal $minsig dBm}|$perf"
 [ -z "$lines" ] || echo "${lines#$'\n'}"
 exit $st
