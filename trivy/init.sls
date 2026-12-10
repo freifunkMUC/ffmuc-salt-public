@@ -30,6 +30,14 @@ trivy-binary:
     - require:
       - archive: trivy-release
 
+# releases left behind by version bumps (about 170 MB each), once the symlink points to the current one
+trivy-old-releases-absent:
+  cmd.run:
+    - name: find /usr/local/lib -maxdepth 1 -type d -name 'trivy-*' ! -name 'trivy-{{ trivy_version }}' -exec rm -rf {} +
+    - onlyif: find /usr/local/lib -maxdepth 1 -type d -name 'trivy-*' ! -name 'trivy-{{ trivy_version }}' | grep -q .
+    - require:
+      - file: trivy-binary
+
 trivy-jq:
   pkg.installed:
     - name: jq
