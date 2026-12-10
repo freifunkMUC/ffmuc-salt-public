@@ -1,14 +1,14 @@
 #!/bin/bash
 # UISP (docker07): 60 GHz links from unms.device and the newest statistics row, via psql in the container. Runs via sudo.
-# Alerts only on lost links (disconnected) and on links running on the 5 GHz backup radio; signal levels are perfdata only.
-# Usage: check_uisp_links [-w warn_min] [-c crit_min] [-i ignore_days] [-b backup_min] | -m (Influx lines); see icinga2/README.md
+# Alerts only on lost links (disconnected); the 5 GHz backup radio and signal levels are shown, not alerted.
+# Usage: check_uisp_links [-w warn_min] [-c crit_min] [-i ignore_days] | -m (Influx lines); see icinga2/README.md
 C=uisp-unms-1
-W=5; CR=10; IG=14; BK=15; METRICS=0; FRESH=600
-while getopts w:c:i:b:m o; do
-  case $o in w) W=$OPTARG ;; c) CR=$OPTARG ;; i) IG=$OPTARG ;; b) BK=$OPTARG ;; m) METRICS=1 ;;
+W=5; CR=10; IG=14; METRICS=0; FRESH=600
+while getopts w:c:i:m o; do
+  case $o in w) W=$OPTARG ;; c) CR=$OPTARG ;; i) IG=$OPTARG ;; m) METRICS=1 ;;
     *) echo "UNKNOWN - bad arguments"; exit 3 ;; esac
 done
-for v in "$W" "$CR" "$IG" "$BK"; do [[ $v =~ ^(0|[1-9][0-9]{0,5})$ ]] || { echo "UNKNOWN - arguments must be integers"; exit 3; }; done
+for v in "$W" "$CR" "$IG"; do [[ $v =~ ^(0|[1-9][0-9]{0,5})$ ]] || { echo "UNKNOWN - arguments must be integers"; exit 3; }; done
 # id|model|role|connected|maintenance|s disconnected (empty: unknown)|s since newest statistics|signal|remote signal|dl cap|ul cap|link score|
 # on backup radio|s on backup (empty: not on backup; statistics flag 0 = main)|name (last, may hold '|')
 SQL="select d.device_id, coalesce(d.model, ''), coalesce(d.role, ''), d.connected::int, d.maintenance::int,
@@ -61,13 +61,8 @@ while IFS='|' read -r id model role c m age seen sig rsig dl ul score bk bks nam
   if [ "$c" = 1 ]; then
     conn=$((conn + 1))
     [ "$m" != 1 ] || continue
-    if [ "$bk" = 1 ]; then
-      bkn=$((bkn + 1)); bm=$(( ${bks:-0} / 60 ))
-      if [ "$bm" -ge "$BK" ]; then warn=$((warn + 1)); lines="$lines
-WARNING: $name on the 5 GHz backup for $bm min"
-      else lines="$lines
-backup: $name on the 5 GHz backup for $bm min (warning from $BK)"; fi
-    fi
+    if [ "$bk" = 1 ]; then bkn=$((bkn + 1)); lines="$lines
+backup: $name on the 5 GHz backup for $(( ${bks:-0} / 60 )) min"; fi
     # worse of local and remote signal
     s=$sig; { [ -z "$s" ] || { [ -n "$rsig" ] && [ "$rsig" -lt "$s" ]; }; } && s=$rsig
     [ -n "$s" ] || continue
