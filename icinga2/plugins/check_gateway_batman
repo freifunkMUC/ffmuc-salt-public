@@ -5,8 +5,9 @@
 # clients of that domain from using this gateway; zero neighbours means the
 # domain is cut off (vx- tunnels to the other gateways and the nodes are gone).
 # CRITICAL: a domain not in server mode, or without any neighbour.
-# WARNING: a domain with fewer than --min-neighbours neighbours (default 3;
-# at least 4 on every domain on 03.12.2026, so one gateway in maintenance still passes).
+# WARNING: a domain with fewer than --min-neighbours neighbours (default 1: with two
+# gateways left since 09.12.2026 a node-less domain only sees the other gateway; raise it
+# again with more gateways).
 # Runs as root through sudo (batctl needs it, see icinga2.sudoers).
 #
 
@@ -27,7 +28,7 @@ def batctl(*args):
 
 def main():
     parser = argparse.ArgumentParser(description="Check batman-adv gateway mode and neighbours")
-    parser.add_argument("--min-neighbours", type=int, default=3)
+    parser.add_argument("--min-neighbours", type=int, default=1)
     args = parser.parse_args()
     try:
         links = subprocess.run(
@@ -46,7 +47,8 @@ def main():
             if mode != "server":
                 crit.append(f"{iface} gw_mode {mode}")
             lines = batctl("meshif", iface, "n").splitlines()
-            neigh = sum(1 for line in lines if MAC.search(line))
+            # the first line is the header ("... MainIF/MAC: ...") and holds a MAC too
+            neigh = sum(1 for line in lines[1:] if MAC.search(line))
             counts.append(neigh)
             if neigh == 0:
                 crit.append(f"{iface} no neighbours")
