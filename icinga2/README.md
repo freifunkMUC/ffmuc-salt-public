@@ -82,7 +82,7 @@ nothing until the host has the NetBox tag `icinga2_client`.
 Beyond `gateway-interfaces`/`gateway-daemons` (`services/gateway-extra.conf`, `commands.d/gateway-extra.conf`):
 
 - `gateway-drain` (`check_gateway_drain`): `/run/wgkex/drain` older than 3 h WARNING, 12 h CRITICAL (forgotten drain). A flag written by Salt for the NetBox tag `wgkex_disabled` is a wanted drain and stays OK.
-- `gateway-batman` (`check_gateway_batman`, through sudo): every `bat-<domain>` in gw_mode `server` and with neighbours; CRITICAL on none, WARNING below 3.
+- `gateway-batman` (`check_gateway_batman`, through sudo): every `bat-<domain>` in gw_mode `server` and with neighbours; CRITICAL on none (with two gateways a domain without nodes only sees the other one; header line of `batctl n` not counted).
 - `gateway-wg-peers` (`check_gateway_wg_peers`): share of `wg-*` peers with a handshake in 300 s; WARNING below 80 %, CRITICAL below 50 % (judged from 50 peers up).
 - `gateway-ospf` (`check_gateway_ospf`): bird OSPF neighbours in state Full; CRITICAL on none, WARNING below 2.
 
