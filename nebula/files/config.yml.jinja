@@ -29,6 +29,8 @@ lighthouse:
   local_allow_list:
     interfaces:
       lo: false
+      # never offer the address of another overlay (nebula-meet on nebula1): a tunnel through it loses full-size packets
+      'nebula.*': false
 {%- if 'docker' in grains.id %}{# dont filter gw*-networks #}
       'br-.*': false
 {%- endif %}
