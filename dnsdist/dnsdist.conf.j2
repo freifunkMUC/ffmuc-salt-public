@@ -189,6 +189,12 @@ dbr:setRCodeRate(DNSRCode.NXDOMAIN, 100, 10, "Exceeded NXD rate", 60, DNSAction.
 dbr:setRCodeRate(DNSRCode.SERVFAIL, 50, 10, "Exceeded SERVFAIL rate", 60, DNSAction.Drop)
 dbr:setQTypeRate(DNSQType.PTR, 100, 10, "Exceeded PTR rate", 60, DNSAction.Drop)
 dbr:setQueryRate(1000, 1, "Exceeded query rate", 60, DNSAction.Drop)
+{%- set brate = salt['pillar.get']('netbox:config_context:dnsdist:response_byte_rate', {}) %}
+{%- if brate.get('enabled', True) %}
+-- response volume (default ~800 q/s of 1.2 kB answers for 10 s): UDP gets TC=1 (no amplification, real clients retry over TCP,
+-- RFC 9210 sec. 8); TCP, DoT and DoH pass unchanged
+dbr:setResponseByteRate({{ brate.get('bytes', 1000000) | int }}, {{ brate.get('seconds', 10) | int }}, "Exceeded response byte rate", {{ brate.get('block', 60) | int }}, DNSAction.Truncate)
+{%- endif %}
 {%- set prsd = salt['pillar.get']('netbox:config_context:dnsdist:prsd', {}) %}
 {%- if prsd.get('enabled', False) %}
 -- random-subdomain floods spread over many clients: block a domain (not a TLD) whose answers are mostly SERVFAIL
