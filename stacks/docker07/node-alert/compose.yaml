@@ -3,7 +3,7 @@
 # Secrets come from Komodo (Periphery secrets); data in /srv/docker/node-alert/data (owner 65532, encrypted with DATA_KEY).
 services:
   node-alert:
-    image: ghcr.io/freifunkmuc/node-alert:main@sha256:9130182a689ab4e916aa8d577a687528321cd508ae064098b7b1ac2f20b8efbb
+    image: ghcr.io/freifunkmuc/node-alert:main@sha256:97dc3fbea902341117162265dac5fbc2065ae15fc0ca473dc849a0df0206df78
     restart: unless-stopped
     stop_grace_period: 30s
     read_only: true
@@ -30,6 +30,11 @@ services:
       TELEGRAM_TOKEN: ${TELEGRAM_TOKEN:-}  # empty: channel off
       MATRIX_HOMESERVER: ${MATRIX_TOKEN:+https://matrix.ffmuc.net}  # only with a token
       MATRIX_TOKEN: ${MATRIX_TOKEN:-}
+      # firmware notices (opt-in): parker nodes update from the parker branch; nodes without a branch count as parker
+      FIRMWARE_MANIFEST_URL: https://firmware.ffmuc.net/{branch}/sysupgrade/{branch}.manifest
+      FIRMWARE_BRANCHES: parker,stable,testing,experimental
+      FIRMWARE_DEFAULT_BRANCH: parker
+      FIRMWARE_HELP_URL: https://ffmuc.net/firmware/
     volumes:
       - /srv/docker/node-alert/data:/data
     ports:
