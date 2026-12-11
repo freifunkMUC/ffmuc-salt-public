@@ -1,4 +1,4 @@
-{%- from 'iptables/nebula_map.jinja' import nebula_node_data_list with context %}
+{%- from 'iptables/nebula_map.jinja' import nebula_node_data_list, nebula_meet_data_list with context %}
 # Managed with Salt
 
 *nat
@@ -6,6 +6,20 @@
 :INPUT ACCEPT
 :OUTPUT ACCEPT
 :POSTROUTING ACCEPT
+
+{#- Add SNAT and DNAT rule for nebula traffic to/from hosts in the internal VLAN #}
+{%- for node in nebula_node_data_list %}
+-A PREROUTING -d {{ nat_ip }} -p udp -m udp --dport {{ node.nebula_port }} -j DNAT --to-destination {{ node.minion_address }} -m comment --comment "{{ node.hostname }}"
+{%- endfor %}{# node #}
+{%- for node in nebula_meet_data_list %}
+-A PREROUTING -d {{ nat_ip }} -p udp -m udp --dport {{ node.nebula_port }} -j DNAT --to-destination {{ node.minion_address }} -m comment --comment "{{ node.hostname }} nebula-meet"
+{%- endfor %}{# node #}
+{%- for node in nebula_node_data_list %}
+-A POSTROUTING -s {{ node.minion_address }} -p udp -m udp --sport {{ node.nebula_port }} -j SNAT --to-source {{ nat_ip }}:{{ node.nebula_port }} -m comment --comment "{{ node.hostname }}"
+{%- endfor %}{# node #}
+{%- for node in nebula_meet_data_list %}
+-A POSTROUTING -s {{ node.minion_address }} -p udp -m udp --sport {{ node.nebula_port }} -j SNAT --to-source {{ nat_ip }}:{{ node.nebula_port }} -m comment --comment "{{ node.hostname }} nebula-meet"
+{%- endfor %}{# node #}
 
 -A POSTROUTING -s 10.80.0.0/16 -o {{ uplink_iface }} -j SNAT --to-source {{ nat_ip }}
 -A POSTROUTING -s 10.86.0.0/16 -o {{ uplink_iface }} -j SNAT --to-source {{ nat_ip }}
@@ -42,6 +56,9 @@ grains.id not in node %}
 {#- Allow nebula traffic from Freifunk Netz to internal network #}
 {%- for node in nebula_node_data_list %}
 -A FORWARD -o {{ internal_vlan_if }} -d {{ node.minion_address }} -p udp -m udp --dport {{ node.nebula_port }} -j ACCEPT -m comment --comment "{{ node.hostname }}"
+{%- endfor %}{# node #}
+{%- for node in nebula_meet_data_list %}
+-A FORWARD -o {{ internal_vlan_if }} -d {{ node.minion_address }} -p udp -m udp --dport {{ node.nebula_port }} -j ACCEPT -m comment --comment "{{ node.hostname }} nebula-meet"
 {%- endfor %}{# node #}
 {#- Block all other traffic to internal network #}
 -A FORWARD -i jool -o {{ internal_vlan_if }} -j REJECT --reject-with icmp-port-unreachable

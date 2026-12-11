@@ -187,8 +187,8 @@ protocol bgp {{ iface }}_v6 {
 {%- endif %}{# iface == uplink_vlan['interface'] #}
 {%- endfor %}{# iface in interfaces #}
 
-{%- if role == 'nextgen-gateway' %}
-# If we are a Gateway we announced OSPF default routes
+{%- if role in ['nextgen-gateway', 'parker-gateway'] %}
+# If we are a Gateway we announce OSPF default routes
 protocol ospf v2 {
         area 0 {
                 {%- for iface in salt['pillar.get']('netbox:config_context:network:gateway') %}
@@ -204,7 +204,33 @@ protocol ospf v2 {
                 export filter DEFAULT;
         };
 }
-{%- elif role == 'parker-gateway' %}
+{%- elif 'dummy0' not in interfaces and 'dummy1' not in interfaces %}
+# We aren't a gateway so we want a default route via OSPF
+protocol kernel {
+        ipv4 {                  # Connect protocol to IPv4 table by channel
+              import none;       # Import to table, default is import all
+              export filter DEFAULT;
+        };
+}
+
+protocol ospf v2 {
+        area 0 {
+                {%- for iface in salt['pillar.get']('netbox:config_context:network:gateway') %}
+                interface "{{ iface }}" {
+                        type broadcast;		# Detected by default
+                        cost 100;		# Interface metric
+                        hello 5;		# Default hello perid 10 is too long
+                };
+                {%- endfor %}
+        };
+        ipv4 {
+                import filter DEFAULT;
+                export none;
+        };
+}
+{%- endif %}
+
+{%- if role == 'parker-gateway' %}
 {%- set parker_range = ns.additional_v6_prefix %}
 {%- if not parker_range %}
 {{- raise('No network.additional_v6_prefix (the Parker /50 of the site) in the NetBox config context of ' ~ grains.id ~ '. bird needs it for the parker_range routes.') }}
@@ -273,28 +299,4 @@ protocol bgp ibgp_{{ peer_name | regex_replace('[^A-Za-z0-9]', '_') }} {
 }
 {%- endif %}{# peer_ip4 #}
 {%- endfor %}
-{%- elif 'dummy0' not in interfaces and 'dummy1' not in interfaces %}
-# We aren't a gateway so we want a default route via OSPF
-protocol kernel {
-        ipv4 {                  # Connect protocol to IPv4 table by channel
-              import none;       # Import to table, default is import all
-              export filter DEFAULT;
-        };
-}
-
-protocol ospf v2 {
-        area 0 {
-                {%- for iface in salt['pillar.get']('netbox:config_context:network:gateway') %}
-                interface "{{ iface }}" {
-                        type broadcast;		# Detected by default
-                        cost 100;		# Interface metric
-                        hello 5;		# Default hello perid 10 is too long
-                };
-                {%- endfor %}
-        };
-        ipv4 {
-                import filter DEFAULT;
-                export none;
-        };
-}
 {%- endif %}
