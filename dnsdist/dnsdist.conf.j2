@@ -184,6 +184,7 @@ setDefaultBPFFilter(bpf)
 
 -- set number of queries to be allowed per second from an IP but exclude localhost
 dbr = dynBlockRulesGroup()
+dbr:setQuiet(true) -- no client addresses in the journal
 -- count and block IPv6 clients per /64 (one subscriber or VM owns a whole /64, so /128 rules are trivially rotated)
 dbr:setMasks(32, 64, 0)
 dbr:excludeRange({"127.0.0.1/32", "::1/128", "10.8.0.0/23", "5.1.66.0/24", "185.150.99.0/24", "2001:678:e68:f000::/64", "2001:678:e68:ff00::/64", "2001:678:ed0:f000::/64", "2001:678:ed0:ff00::/64"})
