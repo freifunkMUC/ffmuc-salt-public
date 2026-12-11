@@ -99,27 +99,8 @@ An empty result means the host isn't drained.
 
 ## Demoting the anycast addresses when dnsdist is down (`dns-anycast-health`)
 
-Opt-in per host with the NetBox config context `bird2: {dns_health: {enabled: true}}` on nodes with the tag
-`dnsdist` (gw04, gw06, wf03-06). Off switch: remove the context (or `enabled: false`), the next highstate stops the
-timer and bird announces normally again.
+Opt-in per `dnsdist` host with the NetBox context `bird2: {dns_health: {enabled: true}}` (off: remove it or `enabled: false`).
 
-- **Probe:** `dns-anycast-health.timer` runs every 10 s: `dig +time=1 +tries=1 @127.0.0.1 ffmuc.net SOA`. No answer or
-  REFUSED = failure; NOERROR/NXDOMAIN/SERVFAIL = healthy. **This only proves that dnsdist is alive**, not the
-  recursors: SERVFAIL is a shared recursor or upstream problem that moving traffic does not fix, and a probe through
-  the auth pool would make a gateway depend on the other nodes (its auth pool is the anycast itself). Own recursor
-  failures are for the recursor alerts.
-- **Hysteresis:** 3 failures in a row demote, 3 successes in a row restore (`fail_threshold`, `ok_threshold`,
-  `probe_name`, same context).
-- **Mode:** default `prepend`: the ASN is prepended three times (like a drain), the routes stay. If dnsdist fails
-  everywhere at once (bad config), nothing is lost, and the webfrontends keep their HTTPS routes. `mode: withdraw`
-  rejects the anycast addresses instead (explicit opt-in, only for DNS-only nodes).
-- **Boot:** after a reboot (empty `/run`) or the first run the node starts demoted and is restored after 3 good
-  probes, so it does not attract traffic before dnsdist answers (up to ~10 s of normal announcement until the first
-  timer run). A missing `dig` is logged as an error and changes nothing.
-- **Mechanism:** the script flips `define DNS_ANYCAST_WITHDRAWN` in `/etc/bird/dns-anycast-withdrawn.conf` and runs
-  `birdc configure`; `EXTERNAL_OUT`/`EXTERNAL6_OUT` apply the mode to the anycast addresses on `dummy0` (list
-  `addresses`). The `bgp_drain` grain is independent. Highstates never reset the file.
-- **Log:** `journalctl -u dns-anycast-health` (every failed probe and transition).
-- **Check:** `cat /etc/bird/dns-anycast-withdrawn.conf`, `birdc show route export <proto>_v4`.
-- **No site guard:** a node cannot see its partner. With `prepend` the last node still keeps its routes; with
-  `withdraw` alert on the transition.
+- A timer probes `dig @127.0.0.1 ffmuc.net SOA` every 10 s; 3 failures (no answer or REFUSED) demote, 3 successes restore. After a boot the node starts demoted.
+- `mode: prepend` (default) prepends the ASN three times; `mode: withdraw` rejects the anycast addresses (DNS-only nodes).
+- State: `/etc/bird/dns-anycast-withdrawn.conf`; log: `journalctl -u dns-anycast-health`. Independent of the `bgp_drain` grain.

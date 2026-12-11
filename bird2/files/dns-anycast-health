@@ -1,9 +1,6 @@
 #!/bin/bash
-# Demote the DNS anycast addresses in BGP (bird mode prepend, default, or withdraw) while dnsdist on this node
-# does not answer, restore them after it recovers. After a boot the node starts demoted until it has passed
-# OK_THRESHOLD probes. One probe per run (systemd timer); hysteresis via counters in /run.
-# The state (withdrawn or not) is the bird include file, so it survives reboots. The manual bgp_drain
-# grain is not touched: it only prepends, this only adds a reject (or an extra prepend).
+# Demote the DNS anycast addresses in BGP (prepend or withdraw) while the local dnsdist does not answer.
+# One probe per timer run, hysteresis via counters in /run; state is the bird include file. See bird2/README.md.
 set -u
 
 PROBE_SERVER="${PROBE_SERVER:-127.0.0.1}"
@@ -30,8 +27,7 @@ oks=$(cat "$STATE_DIR/oks" 2>/dev/null || echo 0)
 withdrawn=false
 grep -q 'DNS_ANYCAST_WITHDRAWN = true' "$FLAG" 2>/dev/null && withdrawn=true
 
-# Healthy = dnsdist answers. SERVFAIL counts as healthy: it is a recursor or upstream problem that
-# every node shares, withdrawing would only move it. No answer (timeout, refused socket) or REFUSED = unhealthy.
+# Healthy = any answer except REFUSED; SERVFAIL is shared by all nodes, moving traffic would not help.
 healthy=false
 if out=$(dig +time=1 +tries=1 +noall +comments "@$PROBE_SERVER" "$PROBE_NAME" SOA 2>&1); then
     case "$out" in
