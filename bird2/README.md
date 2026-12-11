@@ -96,3 +96,11 @@ docker compose exec -T salt-master salt 'webfrontend*' grains.get bgp_drain
 ```
 
 An empty result means the host isn't drained.
+
+## Demoting the anycast addresses when dnsdist is down (`dns-anycast-health`)
+
+Opt-in per `dnsdist` host with the NetBox context `bird2: {dns_health: {enabled: true}}` (off: remove it or `enabled: false`).
+
+- A timer probes `dig @127.0.0.1 ffmuc.net SOA` every 10 s; 3 failures (no answer or REFUSED) demote, 3 successes restore. After a boot the node starts demoted.
+- `mode: prepend` (default) prepends the ASN three times; `mode: withdraw` rejects the anycast addresses (DNS-only nodes).
+- State: `/etc/bird/dns-anycast-withdrawn.conf`; log: `journalctl -u dns-anycast-health`. Independent of the `bgp_drain` grain.

@@ -1,0 +1,86 @@
+#!/bin/bash
+# Demote the DNS anycast addresses in BGP (prepend or withdraw) while the local dnsdist does not answer.
+# One probe per timer run, hysteresis via counters in /run; state is the bird include file. See bird2/README.md.
+set -u
+
+PROBE_SERVER="${PROBE_SERVER:-127.0.0.1}"
+PROBE_NAME="${PROBE_NAME:-ffmuc.net}"
+FAIL_THRESHOLD="${FAIL_THRESHOLD:-3}"
+OK_THRESHOLD="${OK_THRESHOLD:-3}"
+FLAG="${FLAG:-/etc/bird/dns-anycast-withdrawn.conf}"
+STATE_DIR="${STATE_DIR:-/run/dns-anycast-health}"
+
+log() { echo "<$1>dns-anycast-health: $2"; }
+
+# A missing dig is a hard error, not a failed probe: change nothing, so a node can never get stuck demoted by it.
+if ! command -v dig > /dev/null; then
+    log 3 "dig not found, doing nothing"
+    exit 1
+fi
+
+# /run is empty after a boot: start demoted so the node attracts traffic only once dnsdist answers.
+mkdir -p "$STATE_DIR"
+fresh=false
+[ -e "$STATE_DIR/seen" ] || fresh=true
+fails=$(cat "$STATE_DIR/fails" 2>/dev/null || echo 0)
+oks=$(cat "$STATE_DIR/oks" 2>/dev/null || echo 0)
+withdrawn=false
+grep -q 'DNS_ANYCAST_WITHDRAWN = true' "$FLAG" 2>/dev/null && withdrawn=true
+
+# Healthy = any answer except REFUSED; SERVFAIL is shared by all nodes, moving traffic would not help.
+healthy=false
+if out=$(dig +time=1 +tries=1 +noall +comments "@$PROBE_SERVER" "$PROBE_NAME" SOA 2>&1); then
+    case "$out" in
+        *"status: NOERROR"* | *"status: NXDOMAIN"* | *"status: SERVFAIL"*) healthy=true ;;
+    esac
+fi
+
+if $healthy; then
+    fails=0
+    oks=$((oks + 1))
+    ((oks > 1000)) && oks=1000
+else
+    oks=0
+    fails=$((fails + 1))
+    ((fails > 1000)) && fails=1000
+    log 4 "probe of $PROBE_NAME @$PROBE_SERVER failed ($fails/$FAIL_THRESHOLD)"
+fi
+echo "$fails" > "$STATE_DIR/fails"
+echo "$oks" > "$STATE_DIR/oks"
+
+set_flag() { # $1 = true|false
+    local old
+    old=$(cat "$FLAG" 2>/dev/null || true)
+    # in place: keeps owner, group and mode that Salt set
+    echo "define DNS_ANYCAST_WITHDRAWN = $1;" > "$FLAG"
+    if birdc configure 2>&1 | grep -qE 'Reconfigur(ed|ation in progress)'; then
+        return 0
+    fi
+    # bird refused the config or is down: put the old state back, the next run retries
+    printf '%s\n' "$old" > "$FLAG"
+    return 1
+}
+
+# The marker is only written once the demotion is in place (or was already), so a failed configure is retried.
+if $fresh; then
+    if $withdrawn || set_flag true; then
+        withdrawn=true
+        touch "$STATE_DIR/seen"
+        log 5 "boot or first run: anycast demoted until $OK_THRESHOLD successful probes"
+    fi
+fi
+
+if ! $withdrawn && ((fails >= FAIL_THRESHOLD)); then
+    if set_flag true; then
+        log 3 "dnsdist unhealthy for $fails probes: DEMOTED the anycast addresses in BGP"
+    else
+        log 3 "dnsdist unhealthy but bird configure failed, anycast still announced"
+    fi
+elif $withdrawn && ((oks >= OK_THRESHOLD)); then
+    if set_flag false; then
+        log 5 "dnsdist healthy for $oks probes: anycast addresses RESTORED"
+    else
+        log 3 "dnsdist healthy but bird configure failed, anycast still withdrawn"
+    fi
+fi
+exit 0
