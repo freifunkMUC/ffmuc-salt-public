@@ -697,6 +697,24 @@ SMTP_PASSWORD = [[UNIFI_OS_PASSWORD_RESET_SMTP_PASSWORD]]
 """
 
 [[stack]]
+name = "docker07-node-alert"
+tags = ["ffmuc"]
+deploy = false
+[stack.config]
+poll_for_updates = true
+server = "docker07"
+project_name = "node-alert"
+repo = "freifunkMUC/ffmuc-salt-public"
+branch = "main"
+run_directory = "stacks/docker07/node-alert"
+file_paths = ["compose.yaml"]
+environment = """
+DATA_KEY = [[NODE_ALERT_DATA_KEY]]
+SMTP_PASSWORD = [[NODE_ALERT_SMTP_PASSWORD]]
+TELEGRAM_TOKEN = [[NODE_ALERT_TELEGRAM_TOKEN]]
+"""
+
+[[stack]]
 name = "docker07-uisp"
 tags = ["ffmuc"]
 deploy = false
