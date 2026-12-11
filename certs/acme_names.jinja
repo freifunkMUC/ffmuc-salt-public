@@ -1,6 +1,4 @@
-{#- Names for ACME DNS-01 via nsupdate with the "letsencrypt" TSIG key.
-    Used by certs/init.sls, the update/cleanup hooks and dns-auth/named.conf.local
-    (update-policy of that key: TXT at exactly these challenge names, nothing else). -#}
+{#- ACME DNS-01 names of the "letsencrypt" TSIG key: hooks in certs/ and its update-policy in dns-auth/named.conf.local. -#}
 
 {#- Certbot certificate "muenchen.freifunk.net": zones we serve, _acme-challenge.<zone> is written in the zone itself. -#}
 {%- set acme_zones = ['muenchen.freifunk.net', 'xn--mnchen-3ya.freifunk.net', 'wertingen.freifunk.net', 'donau-ries.freifunk.net', 'augsburg.freifunk.net'] %}
