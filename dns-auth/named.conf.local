@@ -34,7 +34,8 @@ zone "freifunk.net" {
 	masters		{ 213.160.72.212 key freifunk-net-ffmuc; };
 };
 
-{#- All keys may write whole zones, except "letsencrypt": it only sets TXT at the ACME challenge names (certs/acme_names.jinja). #}
+{#- All keys may write whole zones, except "letsencrypt": it only sets TXT at the ACME challenge names (certs/acme_names.jinja).
+    The wildcard grant for Traefik zones allows TXT at any name below the apex (BIND cannot match _acme-challenge.*), still TXT only. #}
 {%- macro policy(zone) %}
 	update-policy  {
 	{%- for zone_key in update_keys | sort if zone_key != 'letsencrypt' %}
@@ -74,4 +75,7 @@ zone "{{ zone }}" {
 	file "/etc/bind/zones/db.{{ zone }}";
 {{ policy(zone) }}
 };
+{%- endfor %}
+{%- for zone in acme_zones if zone not in zones and zone not in freifunk_net_zones %}
+// WARNING: ACME zone {{ zone }} is not served here, letsencrypt has no grant and certbot renewals will fail
 {%- endfor %}
