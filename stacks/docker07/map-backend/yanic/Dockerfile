@@ -1,6 +1,6 @@
 # yanic of freifunkMUC (batman fork of FreifunkBremen/yanic), the same source as the deb on the gateways.
 # The upstream Containerfile runs as root and tidies modules at build time; this one pins the commit.
-FROM golang:1.27-alpine@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280 AS build
+FROM golang:1.27-alpine@sha256:cf2fc05a29c7c40e7e14c6528ed5ca016d2b82daa1104c8004d9679589c7ed4d AS build
 # renovate: datasource=github-tags depName=freifunkMUC/yanic
 ARG YANIC_TAG=v2.1.1+batmanv5
 ARG YANIC_COMMIT=34099278bb361850053bf763518706928ec045b3
