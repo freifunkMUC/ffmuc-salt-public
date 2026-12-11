@@ -187,7 +187,7 @@ protocol bgp {{ iface }}_v6 {
 {%- endif %}{# iface == uplink_vlan['interface'] #}
 {%- endfor %}{# iface in interfaces #}
 
-{%- if role in ['nextgen-gateway', 'parker-gateway'] %}
+{%- if role == 'parker-gateway' %}
 # If we are a Gateway we announce OSPF default routes
 protocol ospf v2 {
         area 0 {

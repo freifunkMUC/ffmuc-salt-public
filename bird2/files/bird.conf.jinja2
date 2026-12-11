@@ -149,24 +149,7 @@ protocol bgp {{ iface }}_v6 {
 router id {{ primary_ip4.split('/')[0] }};
 {%- endif %}
 
-{%- if 'nextgen-gateway' in salt['pillar.get']('netbox:role:name') %}
-# If we are a Gateway we announced OSPF default routes
-protocol ospf v2 {
-        area 0 {
-                {%- for iface in salt['pillar.get']('netbox:config_context:network:gateway') %}
-                interface "{{ iface }}" {
-                        type broadcast;		# Detected by default
-                        cost 10;		# Interface metric
-                        hello 5;		# Default hello perid 10 is too long
-                };
-                {%- endfor %}
-        };
-        ipv4 {
-                import none;
-                export filter DEFAULT;
-        };
-}
-{%- elif 'dummy0' not in interfaces and 'dummy1' not in interfaces %}
+{%- if 'dummy0' not in interfaces and 'dummy1' not in interfaces %}
 # We aren't a gateway so we want a default route via OSPF
 protocol kernel {
         ipv4 {                  # Connect protocol to IPv4 table by channel

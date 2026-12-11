@@ -68,7 +68,7 @@ nothing until the host has the NetBox tag `icinga2_client`.
 - `parker-dns64` (`plugins/check_parker_dns64`): CRITICAL when the dummy interface `dns64` has no global IPv6
   address, or when the recursor on that address gives no `64:ff9b::/96` AAAA answer for `ipv4only.arpa`.
   Role `parker-gateway`.
-- Parker gateways (`services/parker.conf`, role `parker-gateway`): `bgp_sessions` (as above), `gateway-ospf` (as below), `parker-daemons` (bird,
+- Parker gateways (`services/parker.conf`, role `parker-gateway`): `bgp_sessions` (as above), `gateway-ospf` (`check_gateway_ospf`, bird OSPF neighbours in state Full; CRITICAL on none, WARNING below 2), `parker-daemons` (bird,
   wgkex-worker, polld, yanic, parker-respondd, nginx, jool, parker-xpgw-counters active), `parker-nat64` (ping to
   `64:ff9b::1.1.1.1`/`8.8.8.8` through jool), `parker-wireguard` (peers on `wg-nodes` with a handshake < 180 s; WARNING
   below 150, CRITICAL below 30), `parker-wgkex` (metrics on 127.0.0.1:9101, established MQTT session, queue depth),
@@ -84,7 +84,6 @@ Beyond `gateway-interfaces`/`gateway-daemons` (`services/gateway-extra.conf`, `c
 - `gateway-drain` (`check_gateway_drain`): `/run/wgkex/drain` older than 3 h WARNING, 12 h CRITICAL (forgotten drain). A flag written by Salt for the NetBox tag `wgkex_disabled` is a wanted drain and stays OK.
 - `gateway-batman` (`check_gateway_batman`, through sudo): every `bat-<domain>` in gw_mode `server` and with neighbours; CRITICAL on none (with two gateways a domain without nodes only sees the other one; header line of `batctl n` not counted).
 - `gateway-wg-peers` (`check_gateway_wg_peers`): share of `wg-*` peers with a handshake in 300 s; WARNING below 80 %, CRITICAL below 50 % (judged from 50 peers up).
-- `gateway-ospf` (`check_gateway_ospf`): bird OSPF neighbours in state Full; CRITICAL on none, WARNING below 2. Roles `nextgen-gateway` and `parker-gateway`.
 
 ## Backups and heartbeat
 
