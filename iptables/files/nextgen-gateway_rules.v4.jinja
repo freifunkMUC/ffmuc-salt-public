@@ -39,7 +39,7 @@ COMMIT
 -A INPUT -i lo -j ACCEPT
 -A INPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
 -A INPUT -p icmp -j ACCEPT
-{#- Management: overlay and internal VLANs (SSH, Icinga, SNMP, OSPF, pdns-recursor) #}
+{#- Management: overlay and internal VLANs (SSH, Icinga, SNMP, pdns-recursor) #}
 -A INPUT -i {{ nebula.interface }} -j ACCEPT
 {%- for internal_vlan_if in salt['pillar.get']('netbox:config_context:network:gateway') %}
 -A INPUT -i {{ internal_vlan_if }} -j ACCEPT
