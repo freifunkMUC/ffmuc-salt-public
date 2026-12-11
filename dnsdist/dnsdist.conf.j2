@@ -253,9 +253,29 @@ newServer({address="127.0.0.1:553", name="local-auth", pool="auth", {{ auth_chec
   newServer({address="5.1.66.255", name="anycast01", pool="auth", {{ auth_check }}})
 {%- endif %}{# authoritative #}
 
+{#- in/in.meet only for our hosts (Salt mine, NetBox dnsdist:internal_zones.allow), others get REFUSED;
+    no rule without mine data or with internal_zones.enabled: false #}
+{%- set iz = salt['pillar.get']('netbox:config_context:dnsdist:internal_zones', {}) %}
+{%- set iz_zones = (iz.get('zones') or ['in.ffmuc.net', 'in.meet.ffmuc.net']) | select('match', '^[a-z0-9.-]+$') | list %}
+{%- set iz_mine = [] %}
+{%- for fun in ['minion_address', 'minion_address6', 'minion_overlay_address', 'minion_external_ip', 'minion_external_ip6'] %}
+  {%- for v in salt['mine.get']('*', fun).values() %}
+    {%- for a in (v if v is not string else [v]) | ipaddr %}
+      {%- do iz_mine.append(a.split('/')[0] ~ ('/64' if ':' in a else '')) %}
+    {%- endfor %}
+  {%- endfor %}
+{%- endfor %}
+{%- if iz.get('enabled', True) and iz_mine and iz_zones %}
+local internalZonesSrc = newNMG()
+{%- for a in (['127.0.0.1', '::1'] + ddr_anycast_ips + iz_mine + ((iz.get('allow') or []) | ipaddr)) | unique | sort %}
+internalZonesSrc:addMask("{{ a }}")
+{%- endfor %}
+addAction(AndRule({makeRule({"{{ iz_zones | join('", "') }}"}), NotRule(NetmaskGroupRule(internalZonesSrc, true))}), RCodeAction(DNSRCode.REFUSED), {name="Refuse-Internal-Zones"})
+{%- endif %}
+
 {%- if dns64_enabled %}
 -- DNS64 endpoint: SNI {{ dns64_name }} (DoT, DoQ), HTTP host {{ dns64_name }} (DoH, haproxy/nginx keep it) or optional own addresses.
--- Before the auth redirects: DDR and the internal zones are resolved by the DNS64 recursor (public view). RD=0 stays regular.
+-- Before the auth redirects: DDR is resolved by the DNS64 recursor (public view). RD=0 stays regular.
 local function isDNS64Name(dq)
   local name = serverName(dq)
   return name ~= nil and name:gsub(":%d+$", ""):gsub("%.$", ""):lower() == "{{ dns64_name }}"
