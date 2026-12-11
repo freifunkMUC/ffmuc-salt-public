@@ -531,6 +531,7 @@ ffmuc-cloudflare-domains-cert:
 # Certificate for freifunk.net domains
 #
 
+{% from "certs/acme_names.jinja" import acme_zones, acme_aliases with context %}
 # Required for running nsupdate with certbot
 bind9-utils:
   pkg.installed
@@ -562,13 +563,12 @@ muenchen.freifunk.net-wildcard-cert:
         /opt/certbot-venv/bin/certbot certonly -n --agree-tos -m hilfe@ffmuc.net
         --manual --manual-auth-hook /var/lib/cache/salt/update-dns.sh --manual-cleanup-hook /var/lib/cache/salt/cleanup-dns.sh
         --preferred-challenges dns --expand
-        -d "muenchen.freifunk.net" -d "*.muenchen.freifunk.net"
-        -d "xn--mnchen-3ya.freifunk.net" -d "*.xn--mnchen-3ya.freifunk.net"
-        -d "wertingen.freifunk.net" -d "*.wertingen.freifunk.net"
-        -d "donau-ries.freifunk.net" -d "*.donau-ries.freifunk.net"
-        -d "augsburg.freifunk.net" -d "*.augsburg.freifunk.net"
-        -d "map.ffdon.net"
-        -d "map.freifunk-donau-ries.de"
+{%- for zone in acme_zones %}
+        -d "{{ zone }}" -d "*.{{ zone }}"
+{%- endfor %}
+{%- for name in acme_aliases %}
+        -d "{{ name }}"
+{%- endfor %}
     - unless: >
         test -f /etc/letsencrypt/live/muenchen.freifunk.net/fullchain.pem &&
         openssl x509 -noout -checkend 2592000 -in /etc/letsencrypt/live/muenchen.freifunk.net/fullchain.pem &&
