@@ -103,11 +103,25 @@ def regex_match(value, pattern):
     return match.groups() if match else None
 
 
+def ipaddr(values):
+    """Salt's ipaddr filter on a list: keeps valid addresses and networks."""
+    valid = []
+    for value in values:
+        try:
+            ipaddress.ip_interface(value)
+        except ValueError:
+            continue
+        valid.append(value)
+    return valid
+
+
 def render(path, salt, grains_id=NODE):
     env = jinja2.Environment(
         loader=jinja2.FileSystemLoader(REPO), extensions=["jinja2.ext.do"]
     )
     env.filters["regex_match"] = regex_match
+    env.filters["ipaddr"] = ipaddr
+    env.tests["match"] = lambda value, pattern: re.match(pattern, value) is not None
     env.filters["regex_replace"] = lambda value, pattern, repl: re.sub(
         pattern, repl, value
     )
