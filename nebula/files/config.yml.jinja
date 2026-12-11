@@ -496,6 +496,10 @@ firewall:
   - port: 8100
     proto: tcp
     group: webfrontend
+  # knotenalarm.ffmuc.net (stacks/docker07/node-alert)
+  - port: 8101
+    proto: tcp
+    group: webfrontend
   # Icinga DB Redis (stacks/docker07/icingaweb): only the Icinga 2 master writes to it
   - port: 6380
     proto: tcp
