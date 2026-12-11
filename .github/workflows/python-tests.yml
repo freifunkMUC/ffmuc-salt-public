@@ -56,3 +56,5 @@ jobs:
         run: python3 -m unittest discover -s stacks/docker07/openwisp/tests -v
       - name: turn relay nightly run
         run: python3 -m unittest discover -s turn-relay-apply/tests -v
+      - name: nebula reload states
+        run: python3 -m unittest discover -s nebula/tests -v

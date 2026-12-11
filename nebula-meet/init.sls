@@ -89,37 +89,44 @@ nebula-meet-service-file:
     - require:
         - file: /etc/nebula-meet/config.yml
 
+# validate config before service start/restart (package upgrade or unit change) or SIGHUP reload (config.yml or PKI changes)
+nebula-meet-config-test:
+  cmd.run:
+    - name: /usr/bin/nebula -test -config /etc/nebula-meet/config.yml
+    - onchanges:
+        - file: /etc/nebula-meet/config.yml
+        - file: /etc/nebula-meet/ca.crt
+        - file: /etc/nebula-meet/{{ cert_name }}.crt
+        - file: /etc/nebula-meet/{{ cert_name }}.key
+        - pkg: nebula-pkg
+
 nebula-meet-service:
   service.running:
     - enable: True
-    #- reload: True
     - name: nebula-meet
     - require:
-      - file: nebula-meet-service-file
-      - file: /etc/nebula-meet/config.yml
-      - pkg: nebula-pkg
-    - watch:
+        - file: nebula-meet-service-file
         - file: /etc/nebula-meet/config.yml
+        - file: /etc/nebula-meet/ca.crt
+        - file: /etc/nebula-meet/{{ cert_name }}.crt
+        - file: /etc/nebula-meet/{{ cert_name }}.key
+        - pkg: nebula-pkg
+        - cmd: nebula-meet-config-test
+    - watch:
         - cmd: systemd-reload-nebula-meet
+        - pkg: nebula-pkg
 
-{#- CA bundle, cert and key are re-read on SIGHUP without dropping tunnels (config.yml changes still restart) #}
-nebula-meet-reload-pki:
+{#- config.yml, CA bundle, cert and key are re-read on SIGHUP without dropping tunnels; package upgrades and unit changes still restart #}
+nebula-meet-reload:
   cmd.run:
     - name: /usr/bin/nebula -test -config /etc/nebula-meet/config.yml && systemctl reload nebula-meet
     - onchanges:
+        - file: /etc/nebula-meet/config.yml
         - file: /etc/nebula-meet/ca.crt
         - file: /etc/nebula-meet/{{ cert_name }}.crt
         - file: /etc/nebula-meet/{{ cert_name }}.key
     # skip right after a restart in the same run: the fresh process has read the files, and a SIGHUP during startup leaves nebula1 down
     - unless: test $(( $(date +%s) - $(date -d "$(systemctl show nebula-meet -p ActiveEnterTimestamp --value)" +%s) )) -lt 60
-    - require:
-        - service: nebula-meet-service
-
-nebula-meet-restart-on-upgrade:
-  cmd.run:
-    - name: /usr/bin/nebula -test -config /etc/nebula-meet/config.yml && systemctl restart nebula-meet
-    - onchanges:
-        - pkg: nebula-pkg
     - require:
         - service: nebula-meet-service
 

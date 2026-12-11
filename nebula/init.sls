@@ -74,8 +74,7 @@ generate_ssh_host_ed25519_key:
         - file: /etc/nebula/{{ cert_name }}.crt
         - file: /etc/nebula/{{ cert_name }}.key
 
-# restarting (not reloading) on config.yml or package changes keeps a package upgrade from running the new binary
-# only after a second restart racing the first one; ca/cert/key changes only reload (nebula-reload-pki)
+# validate config before service start/restart (package upgrade) or SIGHUP reload (config.yml or PKI changes)
 nebula-config-test:
   cmd.run:
     - name: /usr/bin/nebula -test -config /etc/nebula/config.yml
@@ -98,14 +97,14 @@ nebula-service:
         - pkg: nebula-pkg
         - cmd: nebula-config-test
     - watch:
-        - file: /etc/nebula/config.yml
         - pkg: nebula-pkg
 
-{#- CA bundle, cert and key are re-read on SIGHUP without dropping tunnels (config.yml changes and package upgrades still restart) #}
-nebula-reload-pki:
+{#- config.yml, CA bundle, cert and key are re-read on SIGHUP without dropping tunnels; package upgrades still restart #}
+nebula-reload:
   cmd.run:
     - name: /usr/bin/nebula -test -config /etc/nebula/config.yml && systemctl reload nebula
     - onchanges:
+        - file: /etc/nebula/config.yml
         - file: /etc/nebula/ca.crt
         - file: /etc/nebula/{{ cert_name }}.crt
         - file: /etc/nebula/{{ cert_name }}.key
