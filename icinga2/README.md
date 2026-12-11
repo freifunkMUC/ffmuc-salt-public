@@ -65,6 +65,7 @@ nothing until the host has the NetBox tag `icinga2_client`.
   `freifunk-transit`, `parker-gateway`, `guardian`, `roadwarrior` and the three Jitsi roles.
 - `wireguard_handshakes` (`plugins/check_wireguard_handshakes`): CRITICAL when a peer had no handshake for 600 s,
   including peers that never had one. Role `freifunk-transit` only; the gateways' peers are wgkex nodes.
+- `dns-recursor-canary` (`plugins/check_dns_recursor_canary`): asks every recursor backend of the local dnsdist (port 1653 `newServer` lines of `/etc/dnsdist/dnsdist.conf`) for five canary names (`--name`, `--backend` override). CRITICAL when a backend gives SERVFAIL/timeout where another answers (chashed sends one name to one backend), WARNING when a name fails on all backends. At most 40 first-try queries, 2 s timeout. Runs through sudo (the conf is root only; sudoers allows no arguments). Hosts tagged `dnsdist` and `recursor`.
 - `parker-dns64` (`plugins/check_parker_dns64`): CRITICAL when the dummy interface `dns64` has no global IPv6
   address, or when the recursor on that address gives no `64:ff9b::/96` AAAA answer for `ipv4only.arpa`.
   Role `parker-gateway`.
