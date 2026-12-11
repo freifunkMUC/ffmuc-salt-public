@@ -22,9 +22,9 @@ if ! command -v dig > /dev/null; then
 fi
 
 # /run is empty after a boot: start demoted so the node attracts traffic only once dnsdist answers.
-fresh=false
-[ -d "$STATE_DIR" ] || fresh=true
 mkdir -p "$STATE_DIR"
+fresh=false
+[ -e "$STATE_DIR/seen" ] || fresh=true
 fails=$(cat "$STATE_DIR/fails" 2>/dev/null || echo 0)
 oks=$(cat "$STATE_DIR/oks" 2>/dev/null || echo 0)
 withdrawn=false
@@ -55,7 +55,8 @@ echo "$oks" > "$STATE_DIR/oks"
 set_flag() { # $1 = true|false
     local old
     old=$(cat "$FLAG" 2>/dev/null || true)
-    echo "define DNS_ANYCAST_WITHDRAWN = $1;" > "$FLAG.new" && mv "$FLAG.new" "$FLAG"
+    # in place: keeps owner, group and mode that Salt set
+    echo "define DNS_ANYCAST_WITHDRAWN = $1;" > "$FLAG"
     if birdc configure 2>&1 | grep -qE 'Reconfigur(ed|ation in progress)'; then
         return 0
     fi
@@ -64,9 +65,11 @@ set_flag() { # $1 = true|false
     return 1
 }
 
-if $fresh && ! $withdrawn; then
-    if set_flag true; then
+# The marker is only written once the demotion is in place (or was already), so a failed configure is retried.
+if $fresh; then
+    if $withdrawn || set_flag true; then
         withdrawn=true
+        touch "$STATE_DIR/seen"
         log 5 "boot or first run: anycast demoted until $OK_THRESHOLD successful probes"
     fi
 fi
