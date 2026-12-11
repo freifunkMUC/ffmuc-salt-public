@@ -97,26 +97,29 @@ docker compose exec -T salt-master salt 'webfrontend*' grains.get bgp_drain
 
 An empty result means the host isn't drained.
 
-## Withdrawing the anycast addresses when dnsdist is down (`dns-anycast-health`)
+## Demoting the anycast addresses when dnsdist is down (`dns-anycast-health`)
 
 Opt-in per host with the NetBox config context `bird2: {dns_health: {enabled: true}}` on nodes with the tag
 `dnsdist` (gw04, gw06, wf03-06). Off switch: remove the context (or `enabled: false`), the next highstate stops the
-timer and bird announces again.
+timer and bird announces normally again.
 
 - **Probe:** `dns-anycast-health.timer` runs every 10 s: `dig +time=1 +tries=1 @127.0.0.1 ffmuc.net SOA`. No answer or
-  REFUSED = failure; NOERROR/NXDOMAIN/SERVFAIL = healthy (SERVFAIL is a shared recursor or upstream problem that
-  moving traffic does not fix).
-- **Hysteresis:** 3 failures in a row withdraw, 3 successes in a row announce again (`fail_threshold`,
-  `ok_threshold`, `probe_name`, in the same context).
+  REFUSED = failure; NOERROR/NXDOMAIN/SERVFAIL = healthy. **This only proves that dnsdist is alive**, not the
+  recursors: SERVFAIL is a shared recursor or upstream problem that moving traffic does not fix, and a probe through
+  the auth pool would make a gateway depend on the other nodes (its auth pool is the anycast itself). Own recursor
+  failures are for the recursor alerts.
+- **Hysteresis:** 3 failures in a row demote, 3 successes in a row restore (`fail_threshold`, `ok_threshold`,
+  `probe_name`, same context).
+- **Mode:** default `prepend`: the ASN is prepended three times (like a drain), the routes stay. If dnsdist fails
+  everywhere at once (bad config), nothing is lost, and the webfrontends keep their HTTPS routes. `mode: withdraw`
+  rejects the anycast addresses instead (explicit opt-in, only for DNS-only nodes).
+- **Boot:** after a reboot (empty `/run`) or the first run the node starts demoted and is restored after 3 good
+  probes, so it does not attract traffic before dnsdist answers (up to ~10 s of normal announcement until the first
+  timer run). A missing `dig` is logged as an error and changes nothing.
 - **Mechanism:** the script flips `define DNS_ANYCAST_WITHDRAWN` in `/etc/bird/dns-anycast-withdrawn.conf` and runs
-  `birdc configure`; `EXTERNAL_OUT`/`EXTERNAL6_OUT` then reject the anycast addresses (only the ones on `dummy0`, list
-  `addresses`). `mode: prepend` instead prepends the ASN three times (like a drain), so the node stays as backup.
-  The `bgp_drain` grain is not touched and keeps working independently. Highstates never reset the file.
-- **Log:** every transition and every failed probe is in the journal: `journalctl -u dns-anycast-health`.
+  `birdc configure`; `EXTERNAL_OUT`/`EXTERNAL6_OUT` apply the mode to the anycast addresses on `dummy0` (list
+  `addresses`). The `bgp_drain` grain is independent. Highstates never reset the file.
+- **Log:** `journalctl -u dns-anycast-health` (every failed probe and transition).
 - **Check:** `cat /etc/bird/dns-anycast-withdrawn.conf`, `birdc show route export <proto>_v4`.
-- **Shared addresses:** on the webfrontends HAProxy (HTTPS, DoH/DoT/DoQ) uses the same anycast addresses, so
-  a withdrawal moves all traffic to the other webfrontend of the site. That is the same effect as a drain without the
-  delay. Not a problem as long as the partner is up.
-- **No site guard:** a node cannot see its partner, so it cannot know it is the last one at the site. If the
-  partner is down, withdrawing makes it worse. Use `mode: prepend` there or alert on the transition (journal) and
-  on `DNS_ANYCAST_WITHDRAWN = true`.
+- **No site guard:** a node cannot see its partner. With `prepend` the last node still keeps its routes; with
+  `withdraw` alert on the transition.

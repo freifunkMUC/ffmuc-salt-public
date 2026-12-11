@@ -1,6 +1,7 @@
 #!/bin/bash
-# Withdraw the DNS anycast addresses from BGP while dnsdist on this node does not answer, announce them
-# again after it recovers. One probe per run (systemd timer); hysteresis via counters in /run.
+# Demote the DNS anycast addresses in BGP (bird mode prepend, default, or withdraw) while dnsdist on this node
+# does not answer, restore them after it recovers. After a boot the node starts demoted until it has passed
+# OK_THRESHOLD probes. One probe per run (systemd timer); hysteresis via counters in /run.
 # The state (withdrawn or not) is the bird include file, so it survives reboots. The manual bgp_drain
 # grain is not touched: it only prepends, this only adds a reject (or an extra prepend).
 set -u
@@ -14,6 +15,15 @@ STATE_DIR="${STATE_DIR:-/run/dns-anycast-health}"
 
 log() { echo "<$1>dns-anycast-health: $2"; }
 
+# A missing dig is a hard error, not a failed probe: change nothing, so a node can never get stuck demoted by it.
+if ! command -v dig > /dev/null; then
+    log 3 "dig not found, doing nothing"
+    exit 1
+fi
+
+# /run is empty after a boot: start demoted so the node attracts traffic only once dnsdist answers.
+fresh=false
+[ -d "$STATE_DIR" ] || fresh=true
 mkdir -p "$STATE_DIR"
 fails=$(cat "$STATE_DIR/fails" 2>/dev/null || echo 0)
 oks=$(cat "$STATE_DIR/oks" 2>/dev/null || echo 0)
@@ -54,15 +64,22 @@ set_flag() { # $1 = true|false
     return 1
 }
 
+if $fresh && ! $withdrawn; then
+    if set_flag true; then
+        withdrawn=true
+        log 5 "boot or first run: anycast demoted until $OK_THRESHOLD successful probes"
+    fi
+fi
+
 if ! $withdrawn && ((fails >= FAIL_THRESHOLD)); then
     if set_flag true; then
-        log 3 "dnsdist unhealthy for $fails probes: WITHDRAWN the anycast addresses from BGP"
+        log 3 "dnsdist unhealthy for $fails probes: DEMOTED the anycast addresses in BGP"
     else
         log 3 "dnsdist unhealthy but bird configure failed, anycast still announced"
     fi
 elif $withdrawn && ((oks >= OK_THRESHOLD)); then
     if set_flag false; then
-        log 5 "dnsdist healthy for $oks probes: ANNOUNCED the anycast addresses again"
+        log 5 "dnsdist healthy for $oks probes: anycast addresses RESTORED"
     else
         log 3 "dnsdist healthy but bird configure failed, anycast still withdrawn"
     fi

@@ -60,6 +60,10 @@ bird2_config:
 
 
 {%- if dns_health_on %}
+dns-anycast-health-dig:
+    pkg.installed:
+        - name: bind9-dnsutils
+
 /usr/local/sbin/dns-anycast-health:
     file.managed:
         - source: salt://bird2/files/dns-anycast-health
@@ -89,6 +93,7 @@ dns-anycast-health.timer:
         - require:
             - cmd: dns-anycast-health-daemon-reload
             - file: /usr/local/sbin/dns-anycast-health
+            - pkg: dns-anycast-health-dig
             - file: bird2_config
         - watch:
             - file: /etc/systemd/system/dns-anycast-health.timer

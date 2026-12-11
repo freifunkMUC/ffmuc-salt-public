@@ -2,7 +2,7 @@
 Description=Probe dnsdist for the DNS anycast BGP withdrawal
 
 [Timer]
-OnBootSec=60s
+OnBootSec=10s
 OnUnitActiveSec=10s
 AccuracySec=1s
 
