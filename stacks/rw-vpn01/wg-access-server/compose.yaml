@@ -31,7 +31,7 @@ services:
       - /srv/docker/wg-access-server/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
       - /srv/docker/wg-access-server/haproxy-certs:/certs:ro
   acme-sh:
-    image: neilpang/acme.sh@sha256:fa65e605cadeb87ed492d6e1e676b2ea32cdf3545342521b012537469a2e265e
+    image: neilpang/acme.sh@sha256:c2ad24068662dbf458f123ba431aede68f67dd6da8c6aaddc5a84c443a61198d
     restart: always
     network_mode: host
     command: daemon
