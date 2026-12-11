@@ -58,7 +58,7 @@ services:
       start_period: 10s
 
   app:
-    image: nextcloud:35.0.3-fpm@sha256:7a57204ac80a5fb1bf814e8ecdc7ea532f8ec20dfe6a24889cfd8630a1084d60
+    image: nextcloud:35.0.4-fpm@sha256:fcb9e287763d4a6fde8235d4a23f9812affb02735d05d11417d12d7baba3cae0
     restart: unless-stopped
     depends_on:
       - db
@@ -101,7 +101,7 @@ services:
 
   # Background jobs every 5 minutes (needs `occ background:cron` once; the app container only serves requests)
   cron:
-    image: nextcloud:35.0.3-fpm@sha256:7a57204ac80a5fb1bf814e8ecdc7ea532f8ec20dfe6a24889cfd8630a1084d60
+    image: nextcloud:35.0.4-fpm@sha256:fcb9e287763d4a6fde8235d4a23f9812affb02735d05d11417d12d7baba3cae0
     entrypoint: /cron.sh
     restart: unless-stopped
     depends_on:
