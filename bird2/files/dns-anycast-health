@@ -1,0 +1,70 @@
+#!/bin/bash
+# Withdraw the DNS anycast addresses from BGP while dnsdist on this node does not answer, announce them
+# again after it recovers. One probe per run (systemd timer); hysteresis via counters in /run.
+# The state (withdrawn or not) is the bird include file, so it survives reboots. The manual bgp_drain
+# grain is not touched: it only prepends, this only adds a reject (or an extra prepend).
+set -u
+
+PROBE_SERVER="${PROBE_SERVER:-127.0.0.1}"
+PROBE_NAME="${PROBE_NAME:-ffmuc.net}"
+FAIL_THRESHOLD="${FAIL_THRESHOLD:-3}"
+OK_THRESHOLD="${OK_THRESHOLD:-3}"
+FLAG="${FLAG:-/etc/bird/dns-anycast-withdrawn.conf}"
+STATE_DIR="${STATE_DIR:-/run/dns-anycast-health}"
+
+log() { echo "<$1>dns-anycast-health: $2"; }
+
+mkdir -p "$STATE_DIR"
+fails=$(cat "$STATE_DIR/fails" 2>/dev/null || echo 0)
+oks=$(cat "$STATE_DIR/oks" 2>/dev/null || echo 0)
+withdrawn=false
+grep -q 'DNS_ANYCAST_WITHDRAWN = true' "$FLAG" 2>/dev/null && withdrawn=true
+
+# Healthy = dnsdist answers. SERVFAIL counts as healthy: it is a recursor or upstream problem that
+# every node shares, withdrawing would only move it. No answer (timeout, refused socket) or REFUSED = unhealthy.
+healthy=false
+if out=$(dig +time=1 +tries=1 +noall +comments "@$PROBE_SERVER" "$PROBE_NAME" SOA 2>&1); then
+    case "$out" in
+        *"status: NOERROR"* | *"status: NXDOMAIN"* | *"status: SERVFAIL"*) healthy=true ;;
+    esac
+fi
+
+if $healthy; then
+    fails=0
+    oks=$((oks + 1))
+    ((oks > 1000)) && oks=1000
+else
+    oks=0
+    fails=$((fails + 1))
+    ((fails > 1000)) && fails=1000
+    log 4 "probe of $PROBE_NAME @$PROBE_SERVER failed ($fails/$FAIL_THRESHOLD)"
+fi
+echo "$fails" > "$STATE_DIR/fails"
+echo "$oks" > "$STATE_DIR/oks"
+
+set_flag() { # $1 = true|false
+    local old
+    old=$(cat "$FLAG" 2>/dev/null || true)
+    echo "define DNS_ANYCAST_WITHDRAWN = $1;" > "$FLAG.new" && mv "$FLAG.new" "$FLAG"
+    if birdc configure 2>&1 | grep -qE 'Reconfigur(ed|ation in progress)'; then
+        return 0
+    fi
+    # bird refused the config or is down: put the old state back, the next run retries
+    printf '%s\n' "$old" > "$FLAG"
+    return 1
+}
+
+if ! $withdrawn && ((fails >= FAIL_THRESHOLD)); then
+    if set_flag true; then
+        log 3 "dnsdist unhealthy for $fails probes: WITHDRAWN the anycast addresses from BGP"
+    else
+        log 3 "dnsdist unhealthy but bird configure failed, anycast still announced"
+    fi
+elif $withdrawn && ((oks >= OK_THRESHOLD)); then
+    if set_flag false; then
+        log 5 "dnsdist healthy for $oks probes: ANNOUNCED the anycast addresses again"
+    else
+        log 3 "dnsdist healthy but bird configure failed, anycast still withdrawn"
+    fi
+fi
+exit 0

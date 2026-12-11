@@ -1,0 +1,10 @@
+[Unit]
+Description=Withdraw the DNS anycast addresses from BGP while dnsdist is down
+After=bird.service dnsdist.service
+
+[Service]
+Type=oneshot
+Environment=PROBE_NAME={{ cfg.get('probe_name', 'ffmuc.net') }}
+Environment=FAIL_THRESHOLD={{ cfg.get('fail_threshold', 3) }}
+Environment=OK_THRESHOLD={{ cfg.get('ok_threshold', 3) }}
+ExecStart=/usr/local/sbin/dns-anycast-health

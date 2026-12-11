@@ -3,7 +3,17 @@
 {%- set prefixes_v4 = [] %}
 {%- set prefixes_v6 = [] %}
 {%- set ns = namespace(router_id=false) %}
+{#- DNS anycast withdrawal (see README): the timer dns-anycast-health flips DNS_ANYCAST_WITHDRAWN in the include file #}
+{%- set dns_health = salt['pillar.get']('netbox:config_context:bird2:dns_health', {}) %}
+{%- set dns_health_on = dns_health.get('enabled', False) and 'dnsdist' in salt['pillar.get']('netbox:tag_list', []) %}
+{%- set dns_health_mode = dns_health.get('mode', 'withdraw') %}
+{%- set dns_anycast = dns_health.get('addresses', ['5.1.66.255', '185.150.99.255', '2001:678:e68:f000::', '2001:678:ed0:f000::']) %}
+{%- set any4 = [] %}
+{%- set any6 = [] %}
 log syslog all;
+{%- if dns_health_on %}
+include "/etc/bird/dns-anycast-withdrawn.conf";
+{%- endif %}
 
 protocol device {
 }
@@ -54,6 +64,7 @@ protocol kernel {
 }
 {%- endif %}{# iface == 'dummy0' #}
 {%- do prefixes_v4.append(ipaddress['address']) %}
+{%- if ipaddress['address'].split('/')[0] in dns_anycast %}{% do any4.append(ipaddress['address']) %}{% endif %}
 {%- else %}{# ipaddress is v6 #}
 {%- if iface == 'dummy0' %}
 protocol kernel {
@@ -72,6 +83,7 @@ protocol kernel {
 }
 {%- endif %}{# iface == 'dummy0' #}
 {%- do prefixes_v6.append(ipaddress['address']) %}
+{%- if ipaddress['address'].split('/')[0] in dns_anycast %}{% do any6.append(ipaddress['address']) %}{% endif %}
 {%- endif %}{# ipaddress is v4 #}
 {%- endfor %}{# ipaddress in interfaces[iface] #}
 {%- endif %}{# 'dummy' in iface #}
@@ -94,6 +106,18 @@ filter DEFAULT6 {
 {%- for iface in interfaces|sort %}
 {%- if iface == uplink_vlan['interface'] %}
 filter EXTERNAL_OUT {
+{%- if dns_health_on and any4 %}
+  # DNS health (dns-anycast-health): dnsdist on this node does not answer
+  if net ~ {{ any4 | string | regex_replace('\'','') }} && DNS_ANYCAST_WITHDRAWN then {
+    {%- if dns_health_mode == 'prepend' %}
+    bgp_path.prepend({{ uplink_vlan['local_asn'] }});
+    bgp_path.prepend({{ uplink_vlan['local_asn'] }});
+    bgp_path.prepend({{ uplink_vlan['local_asn'] }});
+    {%- else %}
+    reject;
+    {%- endif %}
+  }
+{%- endif %}
   if net ~ {{ prefixes_v4 | string | regex_replace('\'','') }} then {
     {%- if salt['grains.get']('bgp_drain', False) %}
     # drained (grain bgp_drain): longer AS path so the site router prefers the other nodes
@@ -107,6 +131,18 @@ filter EXTERNAL_OUT {
 }
 
 filter EXTERNAL6_OUT {
+{%- if dns_health_on and any6 %}
+  # DNS health (dns-anycast-health): dnsdist on this node does not answer
+  if net ~ {{ any6 | string | regex_replace('\'','') }} && DNS_ANYCAST_WITHDRAWN then {
+    {%- if dns_health_mode == 'prepend' %}
+    bgp_path.prepend({{ uplink_vlan['local_asn'] }});
+    bgp_path.prepend({{ uplink_vlan['local_asn'] }});
+    bgp_path.prepend({{ uplink_vlan['local_asn'] }});
+    {%- else %}
+    reject;
+    {%- endif %}
+  }
+{%- endif %}
   if net ~ {{ prefixes_v6 | string | regex_replace('\'','') }} then {
     {%- if salt['grains.get']('bgp_drain', False) %}
     bgp_path.prepend({{ uplink_vlan['local_asn'] }});

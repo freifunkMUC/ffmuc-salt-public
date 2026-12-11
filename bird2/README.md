@@ -96,3 +96,27 @@ docker compose exec -T salt-master salt 'webfrontend*' grains.get bgp_drain
 ```
 
 An empty result means the host isn't drained.
+
+## Withdrawing the anycast addresses when dnsdist is down (`dns-anycast-health`)
+
+Opt-in per host with the NetBox config context `bird2: {dns_health: {enabled: true}}` on nodes with the tag
+`dnsdist` (gw04, gw06, wf03-06). Off switch: remove the context (or `enabled: false`), the next highstate stops the
+timer and bird announces again.
+
+- **Probe:** `dns-anycast-health.timer` runs every 10 s: `dig +time=1 +tries=1 @127.0.0.1 ffmuc.net SOA`. No answer or
+  REFUSED = failure; NOERROR/NXDOMAIN/SERVFAIL = healthy (SERVFAIL is a shared recursor or upstream problem that
+  moving traffic does not fix).
+- **Hysteresis:** 3 failures in a row withdraw, 3 successes in a row announce again (`fail_threshold`,
+  `ok_threshold`, `probe_name`, in the same context).
+- **Mechanism:** the script flips `define DNS_ANYCAST_WITHDRAWN` in `/etc/bird/dns-anycast-withdrawn.conf` and runs
+  `birdc configure`; `EXTERNAL_OUT`/`EXTERNAL6_OUT` then reject the anycast addresses (only the ones on `dummy0`, list
+  `addresses`). `mode: prepend` instead prepends the ASN three times (like a drain), so the node stays as backup.
+  The `bgp_drain` grain is not touched and keeps working independently. Highstates never reset the file.
+- **Log:** every transition and every failed probe is in the journal: `journalctl -u dns-anycast-health`.
+- **Check:** `cat /etc/bird/dns-anycast-withdrawn.conf`, `birdc show route export <proto>_v4`.
+- **Shared addresses:** on the webfrontends HAProxy (HTTPS, DoH/DoT/DoQ) uses the same anycast addresses, so
+  a withdrawal moves all traffic to the other webfrontend of the site. That is the same effect as a drain without the
+  delay. Not a problem as long as the partner is up.
+- **No site guard:** a node cannot see its partner, so it cannot know it is the last one at the site. If the
+  partner is down, withdrawing makes it worse. Use `mode: prepend` there or alert on the transition (journal) and
+  on `DNS_ANYCAST_WITHDRAWN = true`.
