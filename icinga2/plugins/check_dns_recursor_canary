@@ -1,0 +1,141 @@
+#!/usr/bin/python3
+#
+# Icinga plugin: dnsdist balances with chashed, so one name always lands on the
+# same pdns-recursor; one backend with a broken cache entry breaks that name for
+# everyone. Ask every recursor backend of the local dnsdist (port 1653 newServer
+# lines of /etc/dnsdist/dnsdist.conf, or --backend) for a few canary names.
+# A SERVFAIL/timeout/other error on a backend while another backend answers
+# (NOERROR/NXDOMAIN) is CRITICAL; a name that fails everywhere is WARNING
+# (likely upstream). A failed query is retried once; at most --max-queries sent.
+#
+
+import argparse
+import random
+import re
+import socket
+import struct
+import sys
+import time
+from concurrent.futures import ThreadPoolExecutor
+
+OK, WARNING, CRITICAL, UNKNOWN = 0, 1, 2, 3
+# DNSSEC-signed and unsigned names across TLDs, plus our own zone
+DEFAULT_NAMES = ["denic.de", "example.net", "iana.org", "ffmuc.net", "heise.de"]
+RCODES = {0: "NOERROR", 1: "FORMERR", 2: "SERVFAIL", 3: "NXDOMAIN", 4: "NOTIMP", 5: "REFUSED"}
+
+
+def build_query(name):
+    qid = random.randrange(65536)
+    head = struct.pack(">HHHHHH", qid, 0x0100, 1, 0, 0, 1)  # RD, one EDNS OPT
+    qname = b"".join(bytes([len(p)]) + p.encode("ascii") for p in name.strip(".").split(".")) + b"\0"
+    opt = b"\0" + struct.pack(">HHIH", 41, 1232, 0x8000, 0)  # DO bit: recursor validates
+    return qid, head + qname + struct.pack(">HH", 1, 1) + opt
+
+
+def ask(addr, name, timeout):
+    """One A query over UDP; returns (result, ms) with result an rcode name or 'TIMEOUT'."""
+    qid, packet = build_query(name)
+    family = socket.AF_INET6 if ":" in addr[0] else socket.AF_INET
+    start = time.monotonic()
+    with socket.socket(family, socket.SOCK_DGRAM) as sock:
+        sock.settimeout(timeout)
+        try:
+            sock.sendto(packet, addr)
+            while True:
+                data, peer = sock.recvfrom(4096)
+                if len(data) >= 12 and struct.unpack(">H", data[:2])[0] == qid and peer[0] == addr[0]:
+                    break
+        except OSError:  # includes socket.timeout and connection refused
+            return "TIMEOUT", (time.monotonic() - start) * 1000
+    flags = struct.unpack(">H", data[2:4])[0]
+    if data[2] & 0x02:  # TC: the recursor answered, only too big for UDP
+        return "NOERROR", (time.monotonic() - start) * 1000
+    return RCODES.get(flags & 0xF, f"RCODE{flags & 0xF}"), (time.monotonic() - start) * 1000
+
+
+def query(addr, name, timeout):
+    result = ask(addr, name, timeout)
+    if result[0] not in ("NOERROR", "NXDOMAIN"):
+        result = ask(addr, name, timeout)
+    return result
+
+
+def conf_backends(path):
+    """Recursor backends (port 1653, default pool) as written by dnsdist.conf.j2."""
+    found = []
+    with open(path, encoding="utf-8") as conf:
+        for line in conf:
+            if line.lstrip().startswith("--") or "newServer" not in line or "pool=" in line:
+                continue
+            m = re.search(r'address="([^"]+):1653"', line)
+            if m:
+                name = re.search(r'name="([^"]+)"', line)
+                found.append((name.group(1) if name else m.group(1), m.group(1), 1653))
+    return found
+
+
+def parse_backend(text):
+    m = re.fullmatch(r"(?:(\w[\w.-]*)=)?(?:\[([0-9a-f:]+)\]|([0-9.]+))(?::(\d+))?", text)
+    if not m:
+        raise ValueError(f"bad backend {text!r} (use [name=]addr[:port])")
+    host = m.group(2) or m.group(3)
+    return (m.group(1) or host, host, int(m.group(4) or 53))
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Compare pdns-recursor backends on canary names")
+    parser.add_argument("--conf", default="/etc/dnsdist/dnsdist.conf")
+    parser.add_argument("--backend", action="append", metavar="[NAME=]ADDR[:PORT]",
+                        help="replaces the backend list read from --conf (repeatable)")
+    parser.add_argument("--name", action="append", help="canary name (repeatable), replaces the defaults")
+    parser.add_argument("--timeout", type=float, default=2.0)
+    parser.add_argument("--max-queries", type=int, default=30)
+    args = parser.parse_args()
+
+    try:
+        backends = [parse_backend(b) for b in args.backend] if args.backend else conf_backends(args.conf)
+    except (OSError, ValueError) as err:
+        print(f"UNKNOWN - {err}")
+        return UNKNOWN
+    names = args.name or DEFAULT_NAMES
+    if len(backends) < 2:
+        print(f"UNKNOWN - {len(backends)} backend(s) found, nothing to compare")
+        return UNKNOWN
+    if len(backends) * len(names) * 2 > args.max_queries:
+        print(f"UNKNOWN - {len(backends)} backends x {len(names)} names x 2 tries exceeds --max-queries {args.max_queries}")
+        return UNKNOWN
+
+    jobs = [(b, n) for b in backends for n in names]
+    with ThreadPoolExecutor(max_workers=len(backends)) as pool:
+        results = list(pool.map(lambda j: query((j[0][1], j[0][2]), j[1], args.timeout), jobs))
+    answers = {(b[0], n): r for (b, n), r in zip(jobs, results)}
+
+    diverging, upstream = [], []
+    for n in names:
+        good = [b[0] for b in backends if answers[(b[0], n)][0] in ("NOERROR", "NXDOMAIN")]
+        bad = [(b[0], answers[(b[0], n)][0]) for b in backends if b[0] not in good]
+        if bad and good:
+            diverging += [f"{b} {n} {r}" for b, r in bad]
+        elif bad:
+            upstream.append(n)
+
+    perf = []
+    for b in backends:
+        res = [answers[(b[0], n)] for n in names]
+        failed = sum(r[0] not in ("NOERROR", "NXDOMAIN") for r in res)
+        avg = sum(r[1] for r in res) / len(res)
+        perf.append(f"'{b[0]}_failed'={failed};;;0;{len(names)} '{b[0]}_ms'={avg:.1f}ms;;;0;{args.timeout * 1000:g}")
+    perf = " ".join(perf)
+
+    if diverging:
+        print(f"CRITICAL - backend answers differ: {', '.join(diverging)} | {perf}")
+        return CRITICAL
+    if upstream:
+        print(f"WARNING - failing on all {len(backends)} backends (upstream?): {', '.join(upstream)} | {perf}")
+        return WARNING
+    print(f"OK - {len(names)} names answered by {len(backends)} backends | {perf}")
+    return OK
+
+
+if __name__ == "__main__":
+    sys.exit(main())
