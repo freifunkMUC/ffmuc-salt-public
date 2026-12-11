@@ -1,13 +1,6 @@
 #!/usr/bin/python3
-#
-# Icinga plugin: dnsdist balances with chashed, so one name always lands on the
-# same pdns-recursor; one backend with a broken cache entry breaks that name for
-# everyone. Ask every recursor backend of the local dnsdist (port 1653 newServer
-# lines of /etc/dnsdist/dnsdist.conf, root only: run through sudo; or --backend) for a few canary names.
-# A SERVFAIL/timeout/other error on a backend while another backend answers
-# (NOERROR/NXDOMAIN) is CRITICAL; a name that fails everywhere is WARNING
-# (likely upstream); nothing answers at all: CRITICAL. A failed query is retried once.
-#
+# Ask every recursor backend of the local dnsdist (chashed: one broken backend breaks its names for everyone)
+# for canary names. One backend failing where others answer: CRITICAL; a name failing everywhere: WARNING.
 
 import argparse
 import random
