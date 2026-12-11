@@ -16,6 +16,9 @@ nagios	ALL=NOPASSWD:	/usr/sbin/birdc show ospf neighbors
 # Gateways: batman-adv gateway mode and neighbours (batctl needs root)
 nagios	ALL=NOPASSWD:	/usr/local/share/monitoring-plugins/check_gateway_batman
 
+# DNS: canary check reads the root-only dnsdist.conf for the backend list (no arguments allowed)
+nagios	ALL=NOPASSWD:	/usr/local/share/monitoring-plugins/check_dns_recursor_canary ""
+
 # DHCP
 nagios  ALL=NOPASSWD:	/usr/local/sbin/dhcpd-pool
 

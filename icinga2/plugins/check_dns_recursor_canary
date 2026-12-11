@@ -3,7 +3,7 @@
 # Icinga plugin: dnsdist balances with chashed, so one name always lands on the
 # same pdns-recursor; one backend with a broken cache entry breaks that name for
 # everyone. Ask every recursor backend of the local dnsdist (port 1653 newServer
-# lines of /etc/dnsdist/dnsdist.conf, or --backend) for a few canary names.
+# lines of /etc/dnsdist/dnsdist.conf, root only: run through sudo; or --backend) for a few canary names.
 # A SERVFAIL/timeout/other error on a backend while another backend answers
 # (NOERROR/NXDOMAIN) is CRITICAL; a name that fails everywhere is WARNING
 # (likely upstream). A failed query is retried once; at most --max-queries sent.
@@ -19,7 +19,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 
 OK, WARNING, CRITICAL, UNKNOWN = 0, 1, 2, 3
-# DNSSEC-signed and unsigned names across TLDs, plus our own zone
+# signed: denic.de, example.net, iana.org; unsigned: ffmuc.net (our own zone), heise.de (checked 11.12.2026)
 DEFAULT_NAMES = ["denic.de", "example.net", "iana.org", "ffmuc.net", "heise.de"]
 RCODES = {0: "NOERROR", 1: "FORMERR", 2: "SERVFAIL", 3: "NXDOMAIN", 4: "NOTIMP", 5: "REFUSED"}
 
