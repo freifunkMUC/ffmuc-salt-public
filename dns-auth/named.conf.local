@@ -9,6 +9,7 @@
 {%- set zones = salt['config.get']('netbox:config_context:dns_zones:zones') %}
 {%- set freifunk_net_zones = salt['config.get']('netbox:config_context:dns_zones:freifunk_net_zones') %}
 {%- set freifunk_net_axfr = salt['config.get']('netbox:config_context:dns_zones:freifunk_net_axfr_key') %}
+{%- from "certs/acme_names.jinja" import acme_zones, acme_aliases, acme_host_zones with context %}
 {%- set reverse_zones = salt['config.get']('reverse_dns:zones', {}) %}
 
 
@@ -33,36 +34,44 @@ zone "freifunk.net" {
 	masters		{ 213.160.72.212 key freifunk-net-ffmuc; };
 };
 
+{#- All keys may write whole zones, except "letsencrypt": it only sets TXT at the ACME challenge names (certs/acme_names.jinja). #}
+{%- macro policy(zone) %}
+	update-policy  {
+	{%- for zone_key in update_keys | sort if zone_key != 'letsencrypt' %}
+		grant {{ zone_key }} zonesub {{ update_keys[zone_key]['type'] }};
+	{%- endfor %}
+	{%- if 'letsencrypt' in update_keys %}
+	{%- if zone in acme_zones %}
+		grant letsencrypt name _acme-challenge.{{ zone }}. TXT;
+	{%- endif %}
+	{%- for label in acme_aliases.items() | selectattr(1, 'equalto', zone) | map(attribute=0) | map('regex_replace', '\\..*', '') | unique | sort %}
+		grant letsencrypt name _acme-challenge.{{ label }}.{{ zone }}. TXT;
+	{%- endfor %}
+	{%- if zone in acme_host_zones %}
+		grant letsencrypt wildcard *.{{ zone }}. TXT;
+	{%- endif %}
+	{%- endif %}
+	};
+{%- endmacro %}
+
 {%- for zone in zones %}
 zone "{{ zone }}" {
 	type master;
 	file "/etc/bind/zones/db.{{ zone }}";
-	update-policy  {
-	{%- for zone_key in update_keys | sort %}
-		grant {{ zone_key }} zonesub {{ update_keys[zone_key]['type'] }};
-	{%- endfor %}
-	};
+{{ policy(zone) }}
 };
 {%- endfor %}
 {%- for zone in freifunk_net_zones %}
 zone "{{ zone }}" {
 	type master;
 	file "/etc/bind/zones/db.{{ zone }}";
-	update-policy  {
-	{%- for zone_key in update_keys | sort %}
-		grant {{ zone_key }} zonesub {{ update_keys[zone_key]['type'] }}; 
-	{%- endfor %}
-	};
+{{ policy(zone) }}
 };
 {%- endfor %}
 {%- for zone in reverse_zones.values() | sort %}
 zone "{{ zone }}" {
 	type master;
 	file "/etc/bind/zones/db.{{ zone }}";
-	update-policy  {
-	{%- for zone_key in update_keys | sort %}
-		grant {{ zone_key }} zonesub {{ update_keys[zone_key]['type'] }};
-	{%- endfor %}
-	};
+{{ policy(zone) }}
 };
 {%- endfor %}

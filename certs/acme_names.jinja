@@ -1,0 +1,13 @@
+{#- Names for ACME DNS-01 via nsupdate with the "letsencrypt" TSIG key.
+    Used by certs/init.sls, the update/cleanup hooks and dns-auth/named.conf.local
+    (update-policy of that key: TXT at exactly these challenge names, nothing else). -#}
+
+{#- Certbot certificate "muenchen.freifunk.net": zones we serve, _acme-challenge.<zone> is written in the zone itself. -#}
+{%- set acme_zones = ['muenchen.freifunk.net', 'xn--mnchen-3ya.freifunk.net', 'wertingen.freifunk.net', 'donau-ries.freifunk.net', 'augsburg.freifunk.net'] %}
+
+{#- Names in zones we do not serve: _acme-challenge.<name> is a CNAME into one of ours. -#}
+{%- set acme_aliases = {'map.ffdon.net': 'donau-ries.freifunk.net', 'map.freifunk-donau-ries.de': 'donau-ries.freifunk.net'} %}
+
+{#- Traefik (lego exec, certs/files/traefik-dns-update.sh.jinja) writes _acme-challenge.<host>.<zone> for any host label
+    in these zones; the host names come from the Docker labels, so they are granted as wildcard. -#}
+{%- set acme_host_zones = ['ov.ffmuc.net'] %}
