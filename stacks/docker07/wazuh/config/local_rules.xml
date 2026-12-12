@@ -47,7 +47,7 @@
     <group>web_scan,recon,</group>
   </rule>
 
-  <!-- Scanners probing many exploit paths that all answer 404 (gw04 12.12.2026): dashboard only -->
+  <!-- Scanners whose probes all answer 404: dashboard only -->
   <rule id="100122" level="6">
     <if_sid>31153</if_sid>
     <id>^404$</id>

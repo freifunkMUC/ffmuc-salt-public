@@ -130,7 +130,7 @@ nebula-meet-reload:
     - require:
         - service: nebula-meet-service
 
-{#- a SIGHUP or restart can leave the tun down (lighthouse01 11.12.2026); bring it up if it is down #}
+{#- a SIGHUP or restart can leave the tun down; bring it up if it is down #}
 nebula-meet-tun-up:
   cmd.run:
     - name: ip link set {{ nebula.interface }} up
