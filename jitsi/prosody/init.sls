@@ -156,7 +156,6 @@ remove-temporary-files:
         After=nebula.service
         [Service]
         LimitNOFILE=65000:65000
-        # Prosody normally needs ~0.5 GB; cap a leak so only Prosody restarts, not the host (OOM 12.12.2026)
         MemoryHigh=3G
         MemoryMax=4G
 
