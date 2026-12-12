@@ -367,4 +367,32 @@ prosody-smacks-h-cleanup-timer:
     - require:
       - cmd: systemd-reload-prosody-smacks-h-cleanup
 
+{#- Temporary: mod_bosh (13.0.8) keeps an already finished request in session.requests when a deferred
+    (out-of-order) request dies before it is processed; such sessions never expire. Remove once fixed upstream. #}
+/usr/local/sbin/prosody-bosh-cleanup:
+  file.managed:
+    - source: salt://jitsi/prosody/files/prosody-bosh-cleanup.sh
+    - mode: '0755'
+
+{%- for unit in ["service", "timer"] %}
+/etc/systemd/system/prosody-bosh-cleanup.{{ unit }}:
+  file.managed:
+    - source: salt://jitsi/prosody/files/prosody-bosh-cleanup.{{ unit }}
+{%- endfor %}
+
+systemd-reload-prosody-bosh-cleanup:
+  cmd.run:
+    - name: systemctl --system daemon-reload
+    - onchanges:
+      - file: /etc/systemd/system/prosody-bosh-cleanup.service
+      - file: /etc/systemd/system/prosody-bosh-cleanup.timer
+
+prosody-bosh-cleanup-timer:
+  service.running:
+    - name: prosody-bosh-cleanup.timer
+    - enable: True
+    - require:
+      - file: /usr/local/sbin/prosody-bosh-cleanup
+      - cmd: systemd-reload-prosody-bosh-cleanup
+
 {% endif %}{# if jitsi.prosody.enabled #}

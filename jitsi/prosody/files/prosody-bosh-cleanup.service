@@ -1,0 +1,8 @@
+[Unit]
+Description=Close BOSH sessions whose held requests already finished (temporary mod_bosh workaround)
+
+[Service]
+Type=oneshot
+User=prosody
+TimeoutStartSec=120
+ExecStart=/usr/local/sbin/prosody-bosh-cleanup

@@ -1,0 +1,10 @@
+[Unit]
+Description=Close leaked BOSH sessions every 15 minutes
+
+[Timer]
+OnBootSec=15min
+OnUnitActiveSec=15min
+Unit=prosody-bosh-cleanup.service
+
+[Install]
+WantedBy=timers.target
