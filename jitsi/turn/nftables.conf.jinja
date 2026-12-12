@@ -31,8 +31,8 @@ table inet turnfw {
 		ip6 saddr @bgp6 tcp dport 179 accept
 
 		# SSH from admin ranges only, new connections rate limited
-		ip saddr @ssh4 tcp dport 22 ct state new limit rate {{ fw.ssh_rate }} accept
-		ip6 saddr @ssh6 tcp dport 22 ct state new limit rate {{ fw.ssh_rate }} accept
+		ip saddr @ssh4 tcp dport 22 ct state new limit rate {{ fw.ssh_rate }} burst {{ fw.ssh_burst }} packets accept
+		ip6 saddr @ssh6 tcp dport 22 ct state new limit rate {{ fw.ssh_rate }} burst {{ fw.ssh_burst }} packets accept
 
 		# TURN: tcp ({{ turn.listening_port }}, {{ turn.tls_listening_port }}) with a per-source SYN limit
 		tcp dport { {{ turn.listening_port }}, {{ turn.tls_listening_port }} } tcp flags & (syn|ack) == syn add @flood_syn4 { ip saddr limit rate over {{ fw.syn_rate }} burst {{ fw.syn_burst }} packets } drop

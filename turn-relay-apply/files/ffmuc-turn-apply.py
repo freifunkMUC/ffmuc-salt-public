@@ -109,7 +109,7 @@ def coturn_active(relay):
 def cancel_fw_guard(relay):
     """New salt-ssh session after the apply: stops the firewall dead-man timer."""
     value, err = salt_ssh(relay, STATUS_TIMEOUT, *CANCEL)
-    return value == 0, err
+    return type(value) is int and value == 0, err
 
 
 def run(test):

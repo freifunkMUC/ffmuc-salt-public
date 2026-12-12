@@ -68,6 +68,7 @@ turn:
       turn1.meet.ffmuc.net: {v4: [172.31.0.65], v6: ["2001:678:ed0:fff0::1"]}
       turn2.meet.ffmuc.net: {v4: [172.31.0.33], v6: ["2001:678:e68:fff0::1"]}
     ssh_rate: 10/minute
+    ssh_burst: 30           # salt-ssh opens several connections per call
     syn_rate: 60/second
     syn_burst: 120
     udp_pps: 6000/second

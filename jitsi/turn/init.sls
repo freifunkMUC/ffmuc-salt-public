@@ -239,17 +239,30 @@ nftables:
       - pkg: nftables
 
 # dead-man switch on a guarded run: the caller cancels turn-fw-revert.timer from a new SSH session
+{%- set nft_load %}
+set -e
+{%- if salt['pillar.get']('turn_fw_guard', False) %}
+systemctl stop turn-fw-revert.timer turn-fw-revert.service 2>/dev/null || true
+systemctl reset-failed turn-fw-revert.service 2>/dev/null || true
+systemd-run --unit=turn-fw-revert --on-active={{ fw.revert_seconds }}s /usr/sbin/nft flush ruleset
+{%- endif %}
+/usr/sbin/nft -f /etc/nftables.conf
+{%- endset %}
 turn-nftables-load:
   cmd.run:
-    - name: |
-        set -e
-{%- if salt['pillar.get']('turn_fw_guard', False) %}
-        systemctl stop turn-fw-revert.timer 2>/dev/null || true
-        systemd-run --unit=turn-fw-revert --on-active={{ fw.revert_seconds }}s /usr/sbin/nft flush ruleset
-{%- endif %}
-        /usr/sbin/nft -f /etc/nftables.conf
+    - name: {{ nft_load | json }}
     - shell: /bin/bash
     - onchanges:
       - file: /etc/nftables.conf
+
+# a load that failed after the file changed is retried on the next run
+turn-nftables-loaded:
+  cmd.run:
+    - name: {{ nft_load | json }}
+    - shell: /bin/bash
+    - unless: /usr/sbin/nft list table inet turnfw
+    - require:
+      - file: /etc/nftables.conf
+      - cmd: turn-nftables-load
 {%- endif %}
 {%- endif %}
