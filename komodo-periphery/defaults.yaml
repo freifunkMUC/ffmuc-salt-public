@@ -7,8 +7,8 @@ komodo:
     # renovate: datasource=github-releases depName=moghtech/komodo extractVersion=^v(?<version>.+)$
     version: 2.4.0
     sha256:
-      x86_64: 46d50313970aea59d293bbe237648f4becea74e8abc2f30f1bb62b73456fc72e
-      aarch64: f49dc4cfab0046563cab9d7f3910e92e083f7742161a8b877bd60e2e74550feb
+      x86_64: ff36cbf8310cdb2497c57189eaa445b3830a0a82580881c41d74b037a4baf369
+      aarch64: a16afafc8887c0cc7066a13658bcda4bd45e6b20f5055be4266e9845bcc232c8
     interface: nebula0
     port: 8120
     allowed_ips:
