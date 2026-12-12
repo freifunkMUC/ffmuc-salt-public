@@ -1,0 +1,320 @@
+---
+# Classic nodes excluded from the default stable flip to Parker on firmware.ffmuc.net.
+# nginx matches the source address of the autoupdater request.
+# Includes strand-risk meshes (11 meshes) and held uplinks/inner hops of waiting ordered meshes.
+nodes:
+  - hostname: "Ettringen_Buecherei_Buero"
+    reason: "strand-risk (Ettringen_Buecherei_Buero)"
+    addresses:
+      - "2001:678:e68:108:3631:c4ff:fe9d:7977"
+      - "2001:678:ed0:108:3631:c4ff:fe9d:7977"
+  - hostname: "Ettringen_Buecherei_Saal"
+    reason: "strand-risk (Ettringen_Buecherei_Buero)"
+    addresses:
+      - "2001:678:e68:108:3a10:d5ff:fee3:fd81"
+      - "2001:678:ed0:108:3a10:d5ff:fee3:fd81"
+  - hostname: "Ettringen_Engel_Apotheke"
+    reason: "strand-risk (Ettringen_Buecherei_Buero)"
+    addresses:
+      - "2001:678:e68:108:f6f2:6dff:fe2c:ed92"
+      - "2001:678:ed0:108:f6f2:6dff:fe2c:ed92"
+  - hostname: "Ettringen_Ost_Outdoor"
+    reason: "strand-risk (Ettringen_Buecherei_Buero)"
+    addresses:
+      - "2001:678:e68:108:265a:4cff:feea:3bc8"
+      - "2001:678:ed0:108:265a:4cff:feea:3bc8"
+  - hostname: "Ettringen_Rathaus_Nord"
+    reason: "strand-risk (Ettringen_Buecherei_Buero)"
+    addresses:
+      - "2001:678:e68:108:8ede:f9ff:fedb:ddf0"
+      - "2001:678:ed0:108:8ede:f9ff:fedb:ddf0"
+  - hostname: "Stiftsbogen_144"
+    reason: "strand-risk (Stiftsbogen_144)"
+    addresses:
+      - "2001:678:e68:104:a2f3:c1ff:febf:9b24"
+      - "2001:678:ed0:104:a2f3:c1ff:febf:9b24"
+  - hostname: "Stiftsbogen_DL1PS_1"
+    reason: "strand-risk (Stiftsbogen_144)"
+    addresses:
+      - "2001:678:e68:104:1ad6:c7ff:fefd:19da"
+      - "2001:678:ed0:104:1ad6:c7ff:fefd:19da"
+  - hostname: "FRIEDRICHS-LEMON"
+    reason: "strand-risk (FRIEDRICHS-OFFLOADER)"
+    addresses:
+      - "2001:678:e68:106:9683:c4ff:fe0c:4ccf"
+      - "2001:678:ed0:106:9683:c4ff:fe0c:4ccf"
+  - hostname: "FRIEDRICHS-OFFLOADER"
+    reason: "strand-risk (FRIEDRICHS-OFFLOADER)"
+    addresses:
+      - "2001:678:e68:106:eade:27ff:fefe:70ca"
+      - "2001:678:ed0:106:eade:27ff:fefe:70ca"
+  - hostname: "Friedrichs-EBE-003"
+    reason: "strand-risk (FRIEDRICHS-OFFLOADER)"
+    addresses:
+      - "2001:678:e68:106:62e3:27ff:fe53:14cc"
+      - "2001:678:ed0:106:62e3:27ff:fe53:14cc"
+  - hostname: "Friedrichs-EBE-004"
+    reason: "strand-risk (FRIEDRICHS-OFFLOADER)"
+    addresses:
+      - "2001:678:e68:106:62e3:27ff:fe53:db6"
+      - "2001:678:ed0:106:62e3:27ff:fe53:db6"
+  - hostname: "Friedrichs-EBE-005"
+    reason: "strand-risk (FRIEDRICHS-OFFLOADER)"
+    addresses:
+      - "2001:678:e68:106:62e3:27ff:fe24:5bae"
+      - "2001:678:ed0:106:62e3:27ff:fe24:5bae"
+  - hostname: "SanRiemo_Underground"
+    reason: "strand-risk (rio-riem-338)"
+    addresses:
+      - "2001:678:e68:102:5e49:79ff:fe39:28f7"
+      - "2001:678:ed0:102:5e49:79ff:fe39:28f7"
+  - hostname: "rio-riem-079"
+    reason: "strand-risk (rio-riem-338)"
+    addresses:
+      - "2001:678:e68:102:3a10:d5ff:fe32:b52e"
+      - "2001:678:ed0:102:3a10:d5ff:fe32:b52e"
+  - hostname: "rio-riem-238"
+    reason: "strand-risk (rio-riem-338)"
+    addresses:
+      - "2001:678:e68:102:a96:d7ff:fe74:f099"
+      - "2001:678:ed0:102:a96:d7ff:fe74:f099"
+  - hostname: "rio-riem-338"
+    reason: "strand-risk (rio-riem-338)"
+    addresses:
+      - "2001:678:e68:102:9a9b:cbff:fe51:63b6"
+      - "2001:678:ed0:102:9a9b:cbff:fe51:63b6"
+  - hostname: "rio-riem-547"
+    reason: "strand-risk (rio-riem-338)"
+    addresses:
+      - "2001:678:e68:102:e228:6dff:fe2f:6a0"
+      - "2001:678:ed0:102:e228:6dff:fe2f:6a0"
+  - hostname: "rio-riem-605"
+    reason: "strand-risk (rio-riem-338)"
+    addresses:
+      - "2001:678:e68:102:9ec7:a6ff:fe46:139"
+      - "2001:678:ed0:102:9ec7:a6ff:fe46:139"
+  - hostname: "rio-riem-936-5c497"
+    reason: "strand-risk (rio-riem-338)"
+    addresses:
+      - "2001:678:e68:102:5e49:79ff:fe58:57d9"
+      - "2001:678:ed0:102:5e49:79ff:fe58:57d9"
+  - hostname: "rio-riem-984"
+    reason: "strand-risk (rio-riem-338)"
+    addresses:
+      - "2001:678:e68:102:e228:6dff:fe1b:2de6"
+      - "2001:678:ed0:102:e228:6dff:fe1b:2de6"
+  - hostname: "rio-riem-9ad"
+    reason: "strand-risk (rio-riem-338)"
+    addresses:
+      - "2001:678:e68:102:6664:4aff:fee3:29ad"
+      - "2001:678:ed0:102:6664:4aff:fee3:29ad"
+  - hostname: "ffRudHGM0"
+    reason: "strand-risk (ffRudHGM3)"
+    addresses:
+      - "2001:678:e68:191:d66e:eff:fe29:1835"
+      - "2001:678:ed0:191:d66e:eff:fe29:1835"
+  - hostname: "ffRudHGM3"
+    reason: "strand-risk (ffRudHGM3)"
+    addresses:
+      - "2001:678:e68:191:e6c3:2aff:fe46:fe40"
+      - "2001:678:ed0:191:e6c3:2aff:fe46:fe40"
+  - hostname: "Gauting_Pippin_6"
+    reason: "strand-risk (Gauting_Pippin_6)"
+    addresses:
+      - "2001:678:e68:10a:c24a:ff:fe38:d16e"
+      - "2001:678:ed0:10a:c24a:ff:fe38:d16e"
+  - hostname: "Feel-Festival-AP01"
+    reason: "strand-risk (Feel-Festival-Offload01)"
+    addresses:
+      - "2001:678:e68:109:1ad6:c7ff:fe86:a40b"
+      - "2001:678:e68:4ad0:1ad6:c7ff:fe86:a40b"
+      - "2001:678:ed0:109:1ad6:c7ff:fe86:a40b"
+      - "2001:678:ed0:4ad6:1ad6:c7ff:fe86:a40b"
+  - hostname: "ffbel-20-2"
+    reason: "strand-risk (ffbel-20-1)"
+    addresses:
+      - "2001:678:e68:191:32b5:c2ff:febd:7306"
+      - "2001:678:ed0:191:32b5:c2ff:febd:7306"
+  - hostname: "Glaukos"
+    reason: "strand-risk (Glaukos)"
+    addresses:
+      - "2001:678:e68:103:9683:c4ff:fe09:4ac2"
+  - hostname: "Vulcanus"
+    reason: "strand-risk (Glaukos)"
+    addresses:
+      - "2001:678:e68:103:ee08:6bff:fe89:52be"
+  - hostname: "Gauting_Bahnhof_1"
+    reason: "strand-risk (Gauting_Kirchheim_Offloader)"
+    addresses:
+      - "2001:678:e68:10a:c24a:ff:fe38:d40e"
+      - "2001:678:ed0:10a:c24a:ff:fe38:d40e"
+  - hostname: "Gauting_Bahnhof_2"
+    reason: "strand-risk (Gauting_Kirchheim_Offloader)"
+    addresses:
+      - "2001:678:e68:10a:62e3:27ff:feb2:dc4e"
+      - "2001:678:ed0:10a:62e3:27ff:feb2:dc4e"
+  - hostname: "Gauting_Bahnhof_6"
+    reason: "strand-risk (Gauting_Kirchheim_Offloader)"
+    addresses:
+      - "2001:678:e68:10a:f29f:c2ff:fe88:f533"
+      - "2001:678:ed0:10a:f29f:c2ff:fe88:f533"
+  - hostname: "Gauting_Bahnhof_7"
+    reason: "strand-risk (Gauting_Kirchheim_Offloader)"
+    addresses:
+      - "2001:678:e68:10a:f29f:c2ff:fe88:f21a"
+      - "2001:678:ed0:10a:f29f:c2ff:fe88:f21a"
+  - hostname: "Gauting_Bahnhof_up"
+    reason: "strand-risk (Gauting_Kirchheim_Offloader)"
+    addresses:
+      - "2001:678:e68:10a:20a:cdff:fe2a:ab5a"
+      - "2001:678:ed0:10a:20a:cdff:fe2a:ab5a"
+  - hostname: "Gauting_Kirchheim_Mesh"
+    reason: "strand-risk (Gauting_Kirchheim_Offloader)"
+    addresses:
+      - "2001:678:e68:10a:6666:b3ff:fede:ef34"
+      - "2001:678:ed0:10a:6666:b3ff:fede:ef34"
+  - hostname: "Gauting_Kirchheim_Offloader"
+    reason: "strand-risk (Gauting_Kirchheim_Offloader)"
+    addresses:
+      - "2001:678:e68:10a:fa1a:67ff:fea5:f426"
+      - "2001:678:ed0:10a:fa1a:67ff:fea5:f426"
+  - hostname: "Wörthsee1"
+    reason: "strand-risk (ffmuc-a0f3c13cda6e)"
+    addresses:
+      - "2001:678:e68:108:de39:6fff:fe52:884b"
+      - "2001:678:ed0:108:de39:6fff:fe52:884b"
+  - hostname: "freifunk-ush-siedlerstr_2021"
+    reason: "strand-risk (freifunk-ush-siedlerstr_2021)"
+    addresses:
+      - "2001:678:e68:101:3ecd:57ff:fe73:3ab"
+      - "2001:678:ed0:101:3ecd:57ff:fe73:3ab"
+  - hostname: "AG-Zus-DV-AP4"
+    reason: "ordered-hold (AG-Zus-DV-AP1, d=0)"
+    addresses:
+      - "2001:678:e68:109:2e3a:fdff:fe24:32c3"
+      - "2001:678:e68:4ad0:2e3a:fdff:fe24:32c3"
+      - "2001:678:ed0:109:2e3a:fdff:fe24:32c3"
+      - "2001:678:ed0:4ad6:2e3a:fdff:fe24:32c3"
+  - hostname: "Gauting_JuZ_2"
+    reason: "ordered-hold (Gauting_JuZ_2, d=0)"
+    addresses:
+      - "2001:678:e68:10a:16cc:20ff:fe97:d45e"
+      - "2001:678:ed0:10a:16cc:20ff:fe97:d45e"
+  - hostname: "Freifunk_RPD_Eishalle_Offloader"
+    reason: "ordered-hold (Freifunk_RPD_Eishalle_Offloader, d=0)"
+    addresses:
+      - "2001:678:e68:107:201:2eff:fe95:fdce"
+      - "2001:678:ed0:107:201:2eff:fe95:fdce"
+  - hostname: "ffNoe-Stadt-Offloader-1"
+    reason: "ordered-hold (ffNoe-Stadt-Offloader-1, d=0)"
+    addresses:
+      - "2001:678:e68:191:250:56ff:feb5:236e"
+      - "2001:678:ed0:191:250:56ff:feb5:236e"
+  - hostname: "Oberbocksberg_DL1PS_2"
+    reason: "ordered-hold (Oberbocksberg_DL1PS_2, d=0)"
+    addresses:
+      - "2001:678:e68:109:76ac:b9ff:fe93:29c1"
+      - "2001:678:ed0:109:76ac:b9ff:fe93:29c1"
+  - hostname: "ffmuc-9c9d7e11f842"
+    reason: "ordered-hold (ffmuc-9c9d7e11f842, d=0)"
+    addresses:
+      - "2001:678:e68:103:9e9d:7eff:fe11:f842"
+      - "2001:678:e68:48b4:9e9d:7eff:fe11:f842"
+      - "2001:678:e68:48f4:9e9d:7eff:fe11:f842"
+      - "2001:678:ed0:103:9e9d:7eff:fe11:f842"
+      - "2001:678:ed0:490a:9e9d:7eff:fe11:f842"
+  - hostname: "freifunk-Tela-Offloader"
+    reason: "ordered-hold (freifunk-Tela-Offloader, d=0)"
+    addresses:
+      - "2001:678:e68:103:76fe:48ff:fe25:66d6"
+      - "2001:678:ed0:103:76fe:48ff:fe25:66d6"
+  - hostname: "ffBel-72-08"
+    reason: "ordered-hold (ffBel-83-05, d=0)"
+    addresses:
+      - "2001:678:e68:191:e0e:76ff:fecf:3e1d"
+      - "2001:678:ed0:191:e0e:76ff:fecf:3e1d"
+  - hostname: "ffBel-72-02"
+    reason: "ordered-hold (ffBel-83-05, d=0)"
+    addresses:
+      - "2001:678:e68:191:e0e:76ff:fecf:55ee"
+      - "2001:678:ed0:191:e0e:76ff:fecf:55ee"
+  - hostname: "ffBel-83-05"
+    reason: "ordered-hold (ffBel-83-05, d=0)"
+    addresses:
+      - "2001:678:e68:191:e0e:76ff:fecf:55f5"
+      - "2001:678:ed0:191:e0e:76ff:fecf:55f5"
+  - hostname: "ffBel-83-03"
+    reason: "ordered-hold (ffBel-83-05, d=0)"
+    addresses:
+      - "2001:678:e68:191:3e84:6aff:feaa:1911"
+      - "2001:678:ed0:191:3e84:6aff:feaa:1911"
+  - hostname: "ffBel-72-03"
+    reason: "ordered-hold (ffBel-83-05, d=0)"
+    addresses:
+      - "2001:678:e68:191:6aff:7bff:feef:4fa6"
+      - "2001:678:ed0:191:6aff:7bff:feef:4fa6"
+  - hostname: "ffbel-32-offloader"
+    reason: "ordered-hold (ffBel-83-05, d=0)"
+    addresses:
+      - "2001:678:e68:191:da3a:ddff:fe5e:e611"
+      - "2001:678:ed0:191:da3a:ddff:fe5e:e611"
+  - hostname: "ffBel-72-04"
+    reason: "ordered-hold (ffBel-83-05, d=0)"
+    addresses:
+      - "2001:678:e68:191:e6c3:2aff:fe47:116"
+      - "2001:678:ed0:191:e6c3:2aff:fe47:116"
+  - hostname: "ffmuc-100percentparty"
+    reason: "ordered-hold (ffmuc-auer-27.6, d=0)"
+    addresses:
+      - "2001:678:e68:100:8ede:f9ff:fec3:7569"
+      - "2001:678:ed0:100:8ede:f9ff:fec3:7569"
+  - hostname: "ffmuc-auer-27.6"
+    reason: "ordered-hold (ffmuc-auer-27.6, d=0)"
+    addresses:
+      - "2001:678:e68:100:b2b9:8aff:fe6e:b925"
+      - "2001:678:ed0:100:b2b9:8aff:fe6e:b925"
+  - hostname: "Danielhof Zuhaus"
+    reason: "ordered-hold (Danielhof Zuhaus, d=0)"
+    addresses:
+      - "2001:678:e68:106:2e3a:fdff:fe28:be6e"
+      - "2001:678:ed0:106:2e3a:fdff:fe28:be6e"
+  - hostname: "Danielhof Austragler 1"
+    reason: "ordered-hold (Danielhof Zuhaus, d=1)"
+    addresses:
+      - "2001:678:e68:106:da84:66ff:fec4:d140"
+      - "2001:678:ed0:106:da84:66ff:fec4:d140"
+  - hostname: "P34_RGB_02"
+    reason: "ordered-hold (P34_RGB_0, d=0)"
+    addresses:
+      - "2001:678:e68:100:e0e:76ff:fecf:2e9c"
+      - "2001:678:ed0:100:e0e:76ff:fecf:2e9c"
+  - hostname: "P34_RGB_0"
+    reason: "ordered-hold (P34_RGB_0, d=0)"
+    addresses:
+      - "2001:678:e68:100:e0e:76ff:fecf:2ea3"
+      - "2001:678:ed0:100:e0e:76ff:fecf:2ea3"
+  - hostname: "Freifunk_RSt-Bad_Tölz"
+    reason: "ordered-hold (Freifunk_RSt-Bad_Tölz, d=0)"
+    addresses:
+      - "2001:678:e68:103:929a:4aff:fe1a:d8f6"
+      - "2001:678:ed0:103:929a:4aff:fe1a:d8f6"
+  - hostname: "DarkwingDuck"
+    reason: "ordered-hold (DarkwingDuck, d=0)"
+    addresses:
+      - "2001:678:e68:105:223:7dff:fefb:5fcc"
+      - "2001:678:ed0:105:223:7dff:fefb:5fcc"
+  - hostname: "Gauting_KJG_up"
+    reason: "ordered-hold (Gauting_KJG_up, d=0)"
+    addresses:
+      - "2001:678:e68:10a:16cc:20ff:fea9:7ae"
+      - "2001:678:ed0:10a:16cc:20ff:fea9:7ae"
+  - hostname: "Winzerer Gemeinschaftsraum Büro"
+    reason: "ordered-hold (Winzerer Gemeinschaftsraum Büro, d=0)"
+    addresses:
+      - "2001:678:e68:101:d66e:eff:fed0:27f4"
+      - "2001:678:ed0:101:d66e:eff:fed0:27f4"
+  - hostname: "Winzerer Keller Verteilerkasten"
+    reason: "ordered-hold (Winzerer Gemeinschaftsraum Büro, d=0)"
+    addresses:
+      - "2001:678:e68:101:ee08:6bff:feec:4f3a"
+      - "2001:678:ed0:101:ee08:6bff:feec:4f3a"

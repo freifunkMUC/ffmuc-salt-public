@@ -21,9 +21,9 @@ import yaml
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TEMPLATE = os.path.join(os.path.dirname(HERE), "domains", "firmware.ffmuc.net.conf")
-CANARY_FILE = os.path.join(os.path.dirname(HERE), "parker-canary.yaml")
-CANARY_ADDRESS = "2001:db8:109::1"
-CANARY_PREFIX = "2001:db8:10a::/64"
+EXCLUDE_FILE = os.path.join(os.path.dirname(HERE), "parker-exclude.yaml")
+EXCLUDE_ADDRESS = "2001:db8:109::1"
+EXCLUDE_PREFIX = "2001:db8:10a::/64"
 NGINX = shutil.which("nginx") or (
     "/usr/sbin/nginx" if os.path.exists("/usr/sbin/nginx") else None
 )
@@ -31,27 +31,28 @@ NGINX = shutil.which("nginx") or (
 USER_AGENT = "Gluon Autoupdater (using libuclient)"
 BRANCHES = ["experimental", "testing", "stable"]
 CLASSIC = "gluon-v2025.1.x_v2023.1.x"
+PARKER = "gluon-v2025.1.x-parker"
 
 
 def render(nodes=None):
-    """Render the template. nodes=None uses nginx/parker-canary.yaml."""
+    """Render the template. nodes=None uses nginx/parker-exclude.yaml."""
     with open(TEMPLATE) as f:
         text = f.read()
     if nodes is None:
-        with open(CANARY_FILE) as f:
-            canary = yaml.safe_load(f)
+        with open(EXCLUDE_FILE) as f:
+            exclude = yaml.safe_load(f)
     else:
-        canary = {"nodes": nodes}
+        exclude = {"nodes": nodes}
     # Salt provides import_yaml; plain jinja2 does not
     text = text.replace(
-        '{%- import_yaml "nginx/parker-canary.yaml" as parker_canary %}',
-        "{%- set parker_canary = canary %}",
+        '{%- import_yaml "nginx/parker-exclude.yaml" as parker_exclude %}',
+        "{%- set parker_exclude = exclude %}",
     )
     return (
         jinja2.Environment()
         .from_string(text)
         .render(
-            canary=canary,
+            exclude=exclude,
             domain="firmware.ffmuc.net",
             sslListen="SSL_LISTEN",
             sslListen6="SSL_LISTEN6",
@@ -68,26 +69,42 @@ def free_port():
 class RenderTest(unittest.TestCase):
     def test_import_line_exists(self):
         with open(TEMPLATE) as f:
-            self.assertIn('import_yaml "nginx/parker-canary.yaml"', f.read())
+            self.assertIn('import_yaml "nginx/parker-exclude.yaml"', f.read())
 
     def test_empty_list(self):
         conf = render([])
-        self.assertIn("geo $parkerCanary {\n    default 0;\n}", conf)
+        self.assertIn("geo $parkerExclude {\n    default 0;\n}", conf)
 
     def test_nodes(self):
-        conf = render([{"hostname": "a", "addresses": ["2001:db8::1", "2001:db8::2"]}])
-        self.assertIn("    2001:db8::1 1; # a\n    2001:db8::2 1; # a\n}", conf)
+        conf = render(
+            [
+                {
+                    "hostname": "a",
+                    "reason": "strand-risk (m)",
+                    "addresses": ["2001:db8::1", "2001:db8::2"],
+                }
+            ]
+        )
+        self.assertIn(
+            "    2001:db8::1 1; # strand-risk (m) a\n"
+            "    2001:db8::2 1; # strand-risk (m) a\n}",
+            conf,
+        )
+
+    def test_nodes_without_reason(self):
+        conf = render([{"hostname": "a", "addresses": ["2001:db8::1"]}])
+        self.assertIn("    2001:db8::1 1; # a\n}", conf)
 
 
 @unittest.skipUnless(NGINX, "nginx not installed")
 class RedirectTest(unittest.TestCase):
-    canary = None
+    exclude = None
 
     @classmethod
     def setUpClass(cls):
         cls.tmp = tempfile.mkdtemp()
         cls.port = free_port()
-        conf = render(cls.canary)
+        conf = render(cls.exclude)
         conf = conf.replace("listen SSL_LISTEN6 ssl default_server;", "")
         conf = conf.replace("SSL_LISTEN ssl default_server", "127.0.0.1:%d" % cls.port)
         conf = re.sub(r"^\s*ssl_certificate.*$", "", conf, flags=re.M)
@@ -132,8 +149,8 @@ class RedirectTest(unittest.TestCase):
         conn.close()
         return resp.status, resp.getheader("Location")
 
-    def assertTarget(self, version, directory, client="192.0.2.1"):
-        for branch in BRANCHES:
+    def assertTarget(self, version, directory, client="192.0.2.1", branches=BRANCHES):
+        for branch in branches:
             path = "/%s/sysupgrade/%s.manifest" % (branch, branch)
             status, location = self.get(path, version, client=client)
             self.assertEqual(status, 302, (version, branch))
@@ -141,14 +158,20 @@ class RedirectTest(unittest.TestCase):
                 location,
                 "https://firmware.ffmuc.net/%s/%s/sysupgrade/%s.manifest"
                 % (directory, branch, branch),
-                version,
+                (version, branch),
             )
 
 
 class RedirectDefaultTest(RedirectTest):
-    def test_classic(self):
-        self.assertTarget("v2026.11.3", CLASSIC)
-        self.assertTarget("v2023.8.1", CLASSIC)
+    def test_stable_flips_to_parker(self):
+        for version in ["v2023.8.1", "v2024.3.1-next", "v2025.1.0", "v2026.11.3"]:
+            self.assertTarget(version, PARKER, branches=["stable"])
+
+    def test_testing_and_experimental_stay_on_classic(self):
+        for version in ["v2023.8.1", "v2024.3.1-next", "v2025.1.0", "v2026.11.3"]:
+            self.assertTarget(version, CLASSIC, branches=["testing", "experimental"])
+
+    def test_main_and_next_unchanged(self):
         self.assertTarget("v2026.11.3-next", "gluon-next")
         self.assertTarget("v2026.11.3-main", "gluon-main")
 
@@ -156,8 +179,8 @@ class RedirectDefaultTest(RedirectTest):
         self.assertTarget(None, "gluon-v2021.1.x")
 
     def test_parker(self):
-        self.assertTarget("v2026.11.2-parker11", "gluon-v2025.1.x-parker")
-        self.assertTarget("v2026.11.2-parker12", "gluon-v2025.1.x-parker")
+        self.assertTarget("v2026.11.2-parker11", PARKER)
+        self.assertTarget("v2026.11.2-parker12", PARKER)
 
     def test_parker_next(self):
         self.assertTarget("v2026.11.2-parker-next2", "gluon-v2026.1.x_v2025.1.x-parker")
@@ -223,37 +246,99 @@ class UnknownHostTest(RedirectTest):
         self.assertTrue(location.startswith("https://5.1.66.255/gluon-"))
 
 
-class RedirectCanaryTest(RedirectTest):
-    canary = [{"hostname": "canary", "addresses": [CANARY_ADDRESS, CANARY_PREFIX]}]
+class RedirectExcludeTest(RedirectTest):
+    exclude = [{"hostname": "excluded", "addresses": [EXCLUDE_ADDRESS, EXCLUDE_PREFIX]}]
 
-    def test_listed_classic_goes_to_parker(self):
+    def test_excluded_address_stays_on_classic(self):
         for version in ["v2026.11.3", "v2023.8.1", "v2024.3.1-next"]:
-            self.assertTarget(version, "gluon-v2025.1.x-parker", client=CANARY_ADDRESS)
+            self.assertTarget(version, CLASSIC, client=EXCLUDE_ADDRESS)
 
-    def test_listed_prefix_goes_to_parker(self):
+    def test_excluded_prefix_stays_on_classic(self):
         self.assertTarget(
-            "v2026.11.3", "gluon-v2025.1.x-parker", client="2001:db8:10a::abcd"
+            "v2026.11.3", CLASSIC, client="2001:db8:10a::abcd", branches=["stable"]
         )
-        self.assertTarget("v2026.11.3", CLASSIC, client="2001:db8:10b::1")
-
-    def test_other_classic_stays(self):
-        self.assertTarget("v2026.11.3", CLASSIC)
-        self.assertTarget("v2026.11.3", CLASSIC, client="2001:db8:109::2")
-
-    def test_listed_without_upgrade_path_stays(self):
-        self.assertTarget(None, "gluon-v2021.1.x", client=CANARY_ADDRESS)
         self.assertTarget(
-            "v2022.10.1", "gluon-v2023.1.x_v2021.1.x", client=CANARY_ADDRESS
+            "v2026.11.3", PARKER, client="2001:db8:10b::1", branches=["stable"]
         )
-        self.assertTarget("v2026.11.3-next", "gluon-next", client=CANARY_ADDRESS)
-        self.assertTarget("v2026.11.3-main", "gluon-main", client=CANARY_ADDRESS)
 
-    def test_listed_parker_next_stays(self):
+    def test_other_clients_flip_on_stable_only(self):
+        for client in ["192.0.2.1", "2001:db8:109::2"]:
+            self.assertTarget("v2026.11.3", PARKER, client=client, branches=["stable"])
+            self.assertTarget(
+                "v2026.11.3",
+                CLASSIC,
+                client=client,
+                branches=["testing", "experimental"],
+            )
+
+    def test_excluded_without_upgrade_path_stays(self):
+        self.assertTarget(None, "gluon-v2021.1.x", client=EXCLUDE_ADDRESS)
+        self.assertTarget(
+            "v2022.10.1", "gluon-v2023.1.x_v2021.1.x", client=EXCLUDE_ADDRESS
+        )
+        self.assertTarget("v2026.11.3-next", "gluon-next", client=EXCLUDE_ADDRESS)
+        self.assertTarget("v2026.11.3-main", "gluon-main", client=EXCLUDE_ADDRESS)
+
+    def test_excluded_parker_next_stays(self):
         self.assertTarget(
             "v2026.11.2-parker-next2",
             "gluon-v2026.1.x_v2025.1.x-parker",
-            client=CANARY_ADDRESS,
+            client=EXCLUDE_ADDRESS,
         )
+
+
+class ErxBlockedTest(RedirectTest):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        for target in (CLASSIC, PARKER):
+            sysupgrade_dir = os.path.join(cls.tmp, target, "stable", "sysupgrade")
+            os.makedirs(sysupgrade_dir, exist_ok=True)
+            for name in (
+                "gluon-ffmuc-v2026.11.2-ubiquiti-edgerouter-x-sysupgrade.bin",
+                "gluon-ffmuc-v2026.11.2-ubiquiti-edgerouter-x-sfp-sysupgrade.bin",
+                "gluon-ffmuc-v2026.11.2-ubiquiti-unifi-6-lite-sysupgrade.bin",
+            ):
+                with open(os.path.join(sysupgrade_dir, name), "wb") as f:
+                    f.write(b"ok")
+
+    def test_erx_on_v2023_blocked_on_classic_and_parker(self):
+        for target in (CLASSIC, PARKER):
+            for suffix in ("", "-sfp"):
+                path = (
+                    "/%s/stable/sysupgrade/"
+                    "gluon-ffmuc-v2026.11.2-ubiquiti-edgerouter-x%s-sysupgrade.bin"
+                    % (target, suffix)
+                )
+                for version in (
+                    "v2023.8.1",
+                    "v2024.1.0",
+                    "v2024.3.1-next",
+                    "v2025.1.0",
+                ):
+                    status, _ = self.get(path, version)
+                    self.assertEqual(status, 409, (target, suffix, version))
+
+    def test_erx_on_v2025_and_parker_allowed(self):
+        for target in (CLASSIC, PARKER):
+            for suffix in ("", "-sfp"):
+                path = (
+                    "/%s/stable/sysupgrade/"
+                    "gluon-ffmuc-v2026.11.2-ubiquiti-edgerouter-x%s-sysupgrade.bin"
+                    % (target, suffix)
+                )
+                for version in ("v2026.11.3", "v2026.11.2-parker12"):
+                    status, _ = self.get(path, version)
+                    self.assertEqual(status, 200, (target, suffix, version))
+
+    def test_other_models_not_blocked_on_v2023(self):
+        for target in (CLASSIC, PARKER):
+            path = (
+                "/%s/stable/sysupgrade/"
+                "gluon-ffmuc-v2026.11.2-ubiquiti-unifi-6-lite-sysupgrade.bin" % target
+            )
+            status, _ = self.get(path, "v2023.8.1")
+            self.assertEqual(status, 200, target)
 
 
 del RedirectTest
