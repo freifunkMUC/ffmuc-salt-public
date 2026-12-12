@@ -142,6 +142,8 @@ class Main(unittest.TestCase):
 
         def salt_ssh(relay, timeout, *args):
             calls.append((relay.split(".")[0],) + args)
+            if args[0] == "cmd.retcode":
+                return (1 if getattr(self, "cancel_fails", False) else 0), None
             return fake(relay, *args), None
 
         with tempfile.TemporaryDirectory() as tmp, mock.patch.multiple(
@@ -161,11 +163,29 @@ class Main(unittest.TestCase):
             [(c[0], c[1]) for c in calls],
             [
                 ("turn2", "state.apply"),
+                ("turn2", "cmd.retcode"),
                 ("turn2", "service.status"),
                 ("turn1", "state.apply"),
+                ("turn1", "cmd.retcode"),
                 ("turn1", "service.status"),
             ],
         )
+        self.assertTrue(all(ta.GUARD in c for c in calls if c[1] == "state.apply"))
+
+    def test_guard_not_cancelled_stops(self):
+        self.cancel_fails = True
+        code, calls = self.run_main(
+            lambda r, *a: True if a[0] == "service.status" else CLEAN
+        )
+        self.assertEqual(code, 1)
+        self.assertEqual([c[1] for c in calls], ["state.apply", "cmd.retcode"])
+
+    def test_guard_cancelled_after_failed_apply(self):
+        code, calls = self.run_main(
+            lambda r, *a: result(state("cmd", "x", result=False))
+        )
+        self.assertEqual(code, 1)
+        self.assertEqual([c[1] for c in calls], ["state.apply", "cmd.retcode"])
 
     def test_restart_waits_before_status(self):
         restart = result(
