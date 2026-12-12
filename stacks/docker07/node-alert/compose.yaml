@@ -3,20 +3,26 @@
 # Secrets come from Komodo (Periphery secrets); data in /srv/docker/node-alert/data (owner 65532, encrypted with DATA_KEY).
 services:
   node-alert:
-    image: ghcr.io/freifunkmuc/node-alert:main@sha256:4bc32eb562b481f0fa0c31f17fed77fe92b3cd670bb56ce333412fbcaca94fc3
+    image: ghcr.io/freifunkmuc/node-alert:main@sha256:1ce44511be2aa22090dfa7b68e9c401c54d4c2330108a439ca15cd5535f9fa46
     restart: unless-stopped
     stop_grace_period: 30s
     read_only: true
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
-    mem_limit: 256m
+    mem_limit: 512m
     pids_limit: 128
     environment:
       LISTEN: ":8080"
       BASE_URL: https://knotenalarm.ffmuc.net
-      DATA_URL: https://map.ffmuc.net/data/meshviewer.json
       SITE_NAME: Freifunk München
-      NODE_URL: https://map.ffmuc.net/#!/de/map/{id}
+      # own map read directly; all other communities from the federated map's export (same host)
+      SOURCES: ffmuc=https://map.ffmuc.net/data/meshviewer.json
+      SOURCE_FFMUC_NODE_URL: https://map.ffmuc.net/#!/de/map/{id}
+      LEGACY_SOURCE: ffmuc
+      FEDERATION: "true"
+      FEDERATION_URL: http://10.8.0.16:8097/api/federation/export
+      FIRMWARE_SOURCES: ffmuc
+      GOMEMLIMIT: 400MiB
       PRIVACY_URL: https://ffmuc.net/privacy/
       IMPRINT_URL: https://ffmuc.net/impressum/
       TRUST_PROXY: "true"  # HAProxy on the webfrontends overwrites X-Forwarded-For; only they reach the port (nebula)
