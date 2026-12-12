@@ -1,0 +1,62 @@
+{#- turn, fw and bgp come from the state (context), no imports here: see jitsi/turn/init.sls -#}
+#!/usr/sbin/nft -f
+# Managed by Salt (jitsi/turn). TURN relay with bird (BGP); the stock file is nftables.conf.pre-turn-hardening.
+flush ruleset
+
+table inet turnfw {
+	set ssh4 { type ipv4_addr; flags interval; auto-merge; elements = { {{ fw.ssh_allow_v4 | join(', ') }} } }
+	set ssh6 { type ipv6_addr; flags interval; auto-merge; elements = { {{ fw.ssh_allow_v6 | join(', ') }} } }
+	set bgp4 { type ipv4_addr; elements = { {{ bgp.v4 | join(', ') }} } }
+	set bgp6 { type ipv6_addr; elements = { {{ bgp.v6 | join(', ') }} } }
+	set flood_syn4 { type ipv4_addr; flags dynamic,timeout; size 65535; timeout 60s; }
+	set flood_syn6 { type ipv6_addr; flags dynamic,timeout; size 65535; timeout 60s; }
+	set flood_udp4 { type ipv4_addr; flags dynamic,timeout; size 65535; timeout 60s; }
+	set flood_udp6 { type ipv6_addr; flags dynamic,timeout; size 65535; timeout 60s; }
+	set private4 { type ipv4_addr; flags interval; elements = { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.0.0.0/24, 192.168.0.0/16, 198.18.0.0/15 } }
+	set private6 { type ipv6_addr; flags interval; elements = { fc00::/7, fe80::/10, ::1 } }
+
+	chain input {
+		type filter hook input priority filter; policy drop;
+		iif lo accept
+		ct state established,related accept
+		ct state invalid drop
+
+		# ICMP / ICMPv6 (neighbour discovery and PMTU must work), rate limited
+		ip protocol icmp icmp type { echo-request, destination-unreachable, time-exceeded, parameter-problem } limit rate 20/second burst 50 packets accept
+		meta l4proto ipv6-icmp icmpv6 type { destination-unreachable, packet-too-big, time-exceeded, parameter-problem, nd-router-solicit, nd-router-advert, nd-neighbor-solicit, nd-neighbor-advert } accept
+		meta l4proto ipv6-icmp icmpv6 type echo-request limit rate 20/second burst 50 packets accept
+
+		# BGP only from the upstream neighbours (bird)
+		ip saddr @bgp4 tcp dport 179 accept
+		ip6 saddr @bgp6 tcp dport 179 accept
+
+		# SSH from admin ranges only, new connections rate limited
+		ip saddr @ssh4 tcp dport 22 ct state new limit rate {{ fw.ssh_rate }} accept
+		ip6 saddr @ssh6 tcp dport 22 ct state new limit rate {{ fw.ssh_rate }} accept
+
+		# TURN: tcp ({{ turn.listening_port }}, {{ turn.tls_listening_port }}) with a per-source SYN limit
+		tcp dport { {{ turn.listening_port }}, {{ turn.tls_listening_port }} } tcp flags & (syn|ack) == syn add @flood_syn4 { ip saddr limit rate over {{ fw.syn_rate }} burst {{ fw.syn_burst }} packets } drop
+		tcp dport { {{ turn.listening_port }}, {{ turn.tls_listening_port }} } tcp flags & (syn|ack) == syn add @flood_syn6 { ip6 saddr limit rate over {{ fw.syn_rate }} burst {{ fw.syn_burst }} packets } drop
+		tcp dport { {{ turn.listening_port }}, {{ turn.tls_listening_port }} } accept
+
+		# ACME HTTP-01: certbot's standalone server listens on 80 only while it renews (otherwise a reset)
+		tcp dport 80 ct state new limit rate {{ fw.acme_rate }} accept
+
+		# TURN: udp with a per-source packet limit, then the relay range
+		udp dport { {{ turn.listening_port }} } add @flood_udp4 { ip saddr limit rate over {{ fw.udp_pps }} burst {{ fw.udp_burst }} packets } drop
+		udp dport { {{ turn.listening_port }} } add @flood_udp6 { ip6 saddr limit rate over {{ fw.udp_pps }} burst {{ fw.udp_burst }} packets } drop
+		udp dport { {{ turn.listening_port }} } accept
+		udp dport {{ turn.min_port }}-{{ turn.max_port }} accept
+	}
+
+	chain forward {
+		type filter hook forward priority filter; policy drop;
+	}
+
+	chain output {
+		type filter hook output priority filter; policy accept;
+		# defence in depth next to denied-peer-ip: the relay user never talks to private ranges
+		meta skuid "turnserver" ip daddr @private4 drop
+		meta skuid "turnserver" ip6 daddr @private6 drop
+	}
+}

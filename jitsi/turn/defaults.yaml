@@ -1,7 +1,7 @@
 # coturn on turn1/turn2; override per host in the NetBox context jitsi.turn (managed, secret, ...).
 ---
 turn:
-  # false = the state does nothing (the hosts stay as the Ansible role left them)
+  # false = the state does nothing (the hosts stay as they are)
   managed: false
   secret: ~
   realm: default-realm
@@ -54,8 +54,27 @@ turn:
   # TURN user cannot send from a trusted source address. The bridges sit inside them: list their
   # public addresses (IP or IP-IP) in allowed_peers; rendering fails if that list is empty.
   deny_own_prefixes: true
+  # true = deny every peer; only allowed_peers stay reachable (for clients that relay to the bridges only).
+  deny_all_peers: false
   extra_denied_peers: []
   allowed_peers: []
+  # nftables ruleset (/etc/nftables.conf, input policy drop); managed: false leaves the file alone.
+  firewall:
+    managed: true
+    ssh_allow_v4: [141.98.138.0/24, 185.150.99.0/24, 46.226.127.0/24, 5.1.66.0/24]
+    ssh_allow_v6: ["2001:678:e68::/48", "2001:678:ed0::/48"]
+    # bird's upstream neighbours per relay (tcp/179)
+    bgp_peers:
+      turn1.meet.ffmuc.net: {v4: [172.31.0.65], v6: ["2001:678:ed0:fff0::1"]}
+      turn2.meet.ffmuc.net: {v4: [172.31.0.33], v6: ["2001:678:e68:fff0::1"]}
+    ssh_rate: 10/minute
+    syn_rate: 60/second
+    syn_burst: 120
+    udp_pps: 6000/second
+    udp_burst: 12000
+    acme_rate: 50/second burst 100 packets
+    # with pillar turn_fw_guard=true the load arms a timer that flushes the ruleset unless cancelled
+    revert_seconds: 120
   sysctl:
     net.core.rmem_max: 4194304
     net.core.wmem_max: 4194304

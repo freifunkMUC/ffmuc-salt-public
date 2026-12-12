@@ -11,7 +11,11 @@ or whose coturn is not active afterwards: the other relay is then left untouched
 
 Prints per relay the result counts and the IDs of changed or failed states, never
 diffs, comments or salt-ssh's stderr (the config holds the shared secret). With
---test nothing is changed. Exit code 1 on any failure, so the unit shows as failed.
+--test nothing is changed.
+
+A real run passes the pillar turn_fw_guard: a changed nftables ruleset is loaded behind
+a timer that flushes it again. A second salt-ssh session (proof that SSH still works)
+cancels the timer; if it fails, the relay is open again after the timer and the run stops. Exit code 1 on any failure, so the unit shows as failed.
 Only one run at a time (lock file); salt-ssh is killed inside the master container
 when it takes too long.
 """
@@ -29,6 +33,12 @@ SETTLE = 30  # seconds between a restart and the check that coturn stayed up
 APPLY_TIMEOUT = 900  # state.apply; the first run pulls the image and packages
 STATUS_TIMEOUT = 60
 LOCK = "/run/ffmuc-turn-apply.lock"
+GUARD = 'pillar={"turn_fw_guard": true}'
+CANCEL = (
+    "cmd.retcode",
+    "systemctl stop turn-fw-revert.timer 2>/dev/null; true",
+    "python_shell=True",
+)
 
 
 def salt_ssh(relay, timeout, *args):
@@ -96,14 +106,29 @@ def coturn_active(relay):
     return value is True, err
 
 
+def cancel_fw_guard(relay):
+    """New salt-ssh session after the apply: stops the firewall dead-man timer."""
+    value, err = salt_ssh(relay, STATUS_TIMEOUT, *CANCEL)
+    return value == 0, err
+
+
 def run(test):
     for relay in RELAYS:
-        args = ["state.apply", "jitsi.turn"] + (["test=True"] if test else [])
+        args = ["state.apply", "jitsi.turn"] + (["test=True"] if test else [GUARD])
         value, err = salt_ssh(relay, APPLY_TIMEOUT, *args)
         if err:
             ok, restarted, lines = False, False, [err]
         else:
             ok, restarted, lines = summarize(value, test)
+        if not test:
+            # also after a failed apply: the ruleset may have been loaded before the failure
+            cancelled, cerr = cancel_fw_guard(relay)
+            if not cancelled:
+                lines.append(
+                    "firewall guard NOT cancelled%s, the ruleset is flushed by the timer"
+                    % (" (%s)" % cerr if cerr else "")
+                )
+            ok = ok and cancelled
         for line in lines:
             print("%s: %s" % (relay, line))
         if ok and not test:

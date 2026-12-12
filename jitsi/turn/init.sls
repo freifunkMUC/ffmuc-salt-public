@@ -1,7 +1,7 @@
 ###
 # coturn (upstream container) on turn1/turn2; the Ubuntu package stays installed but masked for rollback.
 # Opt-in: nothing happens until the NetBox context jitsi.turn has managed: true; only turn?.meet hosts may run it.
-# The nftables ruleset is not managed here (the existing Ansible role owns /etc/nftables.conf until a later change).
+# Firewall: /etc/nftables.conf (turn.firewall); a guarded load (pillar turn_fw_guard) needs a cancel from a new session.
 ###
 {%- from "jitsi/turn/map.jinja" import turn with context %}
 {%- if turn.managed %}
@@ -22,10 +22,13 @@
 {#- the map reads jitsi_role from its caller's context; Salt renders with strict undefined #}
 {%- set jitsi_role = 'turn' %}
 {%- from "iptables/jitsi_map.jinja" import own_v4, own_v6 with context %}
-{%- if turn.deny_own_prefixes and not turn.allowed_peers %}
-{{ salt['test.exception']('jitsi/turn: allowed_peers (the bridges) must be set while own prefixes are denied') }}
+{%- if (turn.deny_own_prefixes or turn.deny_all_peers) and not turn.allowed_peers %}
+{{ salt['test.exception']('jitsi/turn: allowed_peers (the bridges) must be set while own prefixes or all peers are denied') }}
 {%- endif %}
 {%- set denied_peers = turn.denied_peers_v4 + turn.denied_peers_v6 %}
+{%- if turn.deny_all_peers %}
+{%- do denied_peers.extend(['0.0.0.0-255.255.255.255', '::-ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff']) %}
+{%- endif %}
 {%- if turn.deny_own_prefixes %}
 {#- own prefixes as ranges (coturn has no CIDR); the private ones are in the lists above #}
 {%- for c in own_v4 + own_v6 if not c.startswith(('10.', '172.', '192.168.')) %}
@@ -38,7 +41,7 @@ coturn-ubuntu-pkg:
   pkg.installed:
     - name: coturn
 
-# --- Docker engine from Docker's apt repository; no iptables handling (host networking, nftables is Ansible's)
+# --- Docker engine from Docker's apt repository; no iptables handling (host networking, nftables below)
 /etc/docker/daemon.json:
   file.managed:
     - makedirs: True
@@ -209,4 +212,44 @@ coturn-upstream:
     - watch:
       - file: /etc/systemd/system/coturn-upstream.service
       - cmd: coturn-image
+{%- set fw = turn.firewall %}
+{%- if fw.managed %}
+{%- set bgp = fw.bgp_peers.get(grains.id) %}
+{%- if not bgp or not bgp.v4 or not bgp.v6 or not fw.ssh_allow_v4 or not fw.ssh_allow_v6 %}
+{{ salt['test.exception']('jitsi/turn: firewall needs bgp_peers for ' ~ grains.id ~ ' and SSH sources (lock-out protection)') }}
+{%- endif %}
+# --- firewall
+nftables:
+  pkg.installed: []
+  service.enabled:
+    - require:
+      - pkg: nftables
+
+/etc/nftables.conf:
+  file.managed:
+    - source: salt://jitsi/turn/nftables.conf.jinja
+    - template: jinja
+    - context:
+        turn: {{ turn | json }}
+        fw: {{ fw | json }}
+        bgp: {{ bgp | json }}
+    - mode: "0644"
+    - check_cmd: /usr/sbin/nft -c -f
+    - require:
+      - pkg: nftables
+
+# dead-man switch on a guarded run: the caller cancels turn-fw-revert.timer from a new SSH session
+turn-nftables-load:
+  cmd.run:
+    - name: |
+        set -e
+{%- if salt['pillar.get']('turn_fw_guard', False) %}
+        systemctl stop turn-fw-revert.timer 2>/dev/null || true
+        systemd-run --unit=turn-fw-revert --on-active={{ fw.revert_seconds }}s /usr/sbin/nft flush ruleset
+{%- endif %}
+        /usr/sbin/nft -f /etc/nftables.conf
+    - shell: /bin/bash
+    - onchanges:
+      - file: /etc/nftables.conf
+{%- endif %}
 {%- endif %}
