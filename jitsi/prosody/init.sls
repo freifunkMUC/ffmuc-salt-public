@@ -156,6 +156,16 @@ remove-temporary-files:
         After=nebula.service
         [Service]
         LimitNOFILE=65000:65000
+        # Prosody normally needs ~0.5 GB; cap a leak so only Prosody restarts, not the host (OOM 12.12.2026)
+        MemoryHigh=3G
+        MemoryMax=4G
+
+{#- cgroup limits take effect on daemon-reload, no restart of the running Prosody #}
+prosody-override-daemon-reload:
+  cmd.run:
+    - name: systemctl daemon-reload
+    - onchanges:
+      - file: /etc/systemd/system/prosody.service.d/override.conf
 
 {#- adduser under internal_plain writes the account and then fails on enable (that provider has none) with exit 1;
     the account file decides (internal_plain ignores the disabled flag it leaves) #}
