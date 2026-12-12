@@ -4,6 +4,7 @@
 {%- from "jitsi/map.jinja" import jitsi with context %}
 
 {% if jitsi.prosody.enabled %}
+{%- set lua_version = jitsi.prosody.lua_version | string %}
 
 prosody-repo-key:
   cmd.run:
@@ -37,8 +38,8 @@ prosody-dependencies:
       - lua-sec
       - lua-unbound
       - luarocks
-      - lua5.3
-      - liblua5.3-dev
+      - lua{{ lua_version }}
+      - liblua{{ lua_version }}-dev
 
 old-prosody:
   pkg.removed:
@@ -46,14 +47,22 @@ old-prosody:
     - required_in:
       pkg: prosody
 
+{#- /usr/bin/prosody runs `env lua`; without this pin the interpreter depends on install order.
+    The restart (watch on prosody and prosody-v@N) is intended: running processes keep the old Lua. #}
+prosody-lua-interpreter:
+  cmd.run:
+    - name: update-alternatives --set lua-interpreter /usr/bin/lua{{ lua_version }}
+    - unless: test "$(readlink -f /etc/alternatives/lua-interpreter)" = /usr/bin/lua{{ lua_version }}
+    - require:
+      - pkg: prosody-dependencies
 
 {% for luapkg in [
   "net-url 0.9-1"
 ] %}
 luarocks-{{ luapkg }}:
   cmd.run:
-    - name: "luarocks install {{ luapkg }}"
-    - unless: "luarocks list --porcelain {{ luapkg.split(' ')[0] }} | grep -q '{{ luapkg.split(' ')[1] }}'"
+    - name: "luarocks --lua-version={{ lua_version }} install {{ luapkg }}"
+    - unless: "luarocks --lua-version={{ lua_version }} list --porcelain {{ luapkg.split(' ')[0] }} | grep -q '{{ luapkg.split(' ')[1] }}'"
     - require:
       - pkg: prosody-dependencies
 {% endfor %}{# luapkg #}
@@ -79,6 +88,8 @@ prosody:
     - enable: True
     #- reload: True
     - watch:
+      - cmd: prosody-lua-interpreter
+      - cmd: luarocks-net-url 0.9-1
       - file: /etc/prosody/prosody.cfg.lua
       - file: /etc/prosody/conf.d/{{ jitsi.public_domain }}.cfg.lua
       - file: /usr/local/share/ffmuc-prosody-plugins/mod_ffmuc_signed_rooms.lua
@@ -261,6 +272,8 @@ prosody-v@{{ i }}:
       - file: /etc/prosody-v{{ i }}/certs
       - file: copy-prosody-plugins
     - watch:
+      - cmd: prosody-lua-interpreter
+      - cmd: luarocks-net-url 0.9-1
       - file: /etc/prosody-v{{ i }}/prosody.cfg.lua
       - file: /etc/systemd/system/prosody-v@.service
 

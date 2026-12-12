@@ -93,6 +93,7 @@ jitsi:
   prosody:
     enabled: false
     version: 1nightly136-1~buster
+    lua_version: "5.3"  # Lua for prosody and prosody-v@N (lua-interpreter alternative)
     auth_backend: internal_hashed  # service accounts on the auth and recorder domains
 
   jitsi_meet_prosody:
