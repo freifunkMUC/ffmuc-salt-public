@@ -84,6 +84,9 @@ haproxy-configtest:
       - file: /etc/haproxy/haproxy.cfg
       - file: /etc/haproxy/maps/abuse_ips.map
       - file: /etc/haproxy/maps/abuse_rooms.map
+      - file: /etc/haproxy/maps/abuse_uas.map
+      - file: /etc/haproxy/maps/abuse_ja4.map
+      - file: /etc/haproxy/maps/abuse_ja4h.map
       - file: /etc/haproxy/errors/403.http
       - file: /etc/haproxy/errors/503.http
       - file: /etc/haproxy/responses/ip_response.json
@@ -238,6 +241,33 @@ packetyeeter-spoe-conf:
 /etc/haproxy/maps/abuse_rooms.map:
   file.managed:
     - source: salt://haproxy/files/abuse_rooms.map
+    - user: root
+    - group: root
+    - mode: "0644"
+    - require:
+      - file: /etc/haproxy/maps
+
+/etc/haproxy/maps/abuse_uas.map:
+  file.managed:
+    - source: salt://haproxy/files/abuse_uas.map
+    - user: root
+    - group: root
+    - mode: "0644"
+    - require:
+      - file: /etc/haproxy/maps
+
+/etc/haproxy/maps/abuse_ja4.map:
+  file.managed:
+    - source: salt://haproxy/files/abuse_ja4.map
+    - user: root
+    - group: root
+    - mode: "0644"
+    - require:
+      - file: /etc/haproxy/maps
+
+/etc/haproxy/maps/abuse_ja4h.map:
+  file.managed:
+    - source: salt://haproxy/files/abuse_ja4h.map
     - user: root
     - group: root
     - mode: "0644"
