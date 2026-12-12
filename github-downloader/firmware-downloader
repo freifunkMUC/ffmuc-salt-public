@@ -68,7 +68,7 @@ then
         echo '---' >> "extracted/$branch"
     done
     mkdir -p "$FIRMWARE_DIR"
-    cp -r extracted/*/debug extracted/*/images/* extracted/*/packages "$FIRMWARE_DIR"/
+    cp -R extracted/*/debug extracted/*/images/* extracted/*/packages "$FIRMWARE_DIR"/
     cp extracted/*.manifest "$FIRMWARE_DIR/sysupgrade/"
     rm -r "$TEMP_DIR"
 else

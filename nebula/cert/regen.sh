@@ -32,7 +32,7 @@ rm ca.crt ca.key
 # nebula-cert >= 1.10 defaults to v2 certificates, which hosts older than
 # 1.10 cannot use. Stay on v1 until the whole mesh runs a v2-capable version.
 ca_version_args=()
-if nebula-cert ca -help 2>&1 | grep -q -- '-version'; then
+if grep -q -- '-version' <<<"$(nebula-cert ca -help 2>&1)"; then
   ca_version_args=(-version 1)
 fi
 nebula-cert ca ${ca_version_args[@]+"${ca_version_args[@]}"} -duration 87600h -name "Freifunk Muenchen Nebula CA G2"
