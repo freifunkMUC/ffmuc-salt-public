@@ -113,6 +113,15 @@ nebula-reload:
     - require:
         - service: nebula-service
 
+{#- a SIGHUP or restart can leave the tun down (lighthouse01 11.12.2026); bring it up if it is down #}
+nebula-tun-up:
+  cmd.run:
+    - name: ip link set {{ nebula.interface }} up
+    - unless: ip -br link show {{ nebula.interface }} | grep -qw UP
+    - require:
+        - service: nebula-service
+        - cmd: nebula-reload
+
 {% else %}
 {# remove old config to allow migration to new file destination #}
 /etc/nebula/ca.crt:
