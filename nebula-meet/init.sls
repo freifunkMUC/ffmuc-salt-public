@@ -130,6 +130,15 @@ nebula-meet-reload:
     - require:
         - service: nebula-meet-service
 
+{#- a SIGHUP or restart can leave the tun down (lighthouse01 11.12.2026); bring it up if it is down #}
+nebula-meet-tun-up:
+  cmd.run:
+    - name: ip link set {{ nebula.interface }} up
+    - unless: ip -br link show {{ nebula.interface }} | grep -qw UP
+    - require:
+        - service: nebula-meet-service
+        - cmd: nebula-meet-reload
+
 {#- the nebula package ships a default nebula.service without config; keep it off unless the main nebula state is used #}
 {%- from "nebula/map.jinja" import nebula as nebula_main with context %}
 {% if not nebula_main.enabled %}
