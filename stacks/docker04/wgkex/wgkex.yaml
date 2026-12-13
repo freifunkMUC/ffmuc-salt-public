@@ -36,9 +36,6 @@ workers:
   gw04.in.ffmuc.net:
     id: 104
     weight: 25
-  gw06:
-    id: 106
-    weight: 25
   pgw01:
     id: 1
     weight: 25
