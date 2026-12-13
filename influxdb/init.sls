@@ -16,9 +16,13 @@ influx-db-repo2:
     - require:
       - cmd: influx-db-repo-key2
 
+{#- package `influxdb` is the 1.x line (2.x is `influxdb2`); pinned so a release is a reviewed PR #}
+{#- renovate: datasource=deb depName=influxdb registryUrl=https://repos.influxdata.com/debian?suite=stable&components=main&binaryArch=amd64 versioning=deb #}
+{%- set influxdb_version = '1.13.2-1' %}
 influxdb-pkg:
   pkg.installed:
     - name: influxdb
+    - version: '{{ influxdb_version }}'
     - require:
       - pkgrepo: influx-db-repo2
 
