@@ -51,7 +51,7 @@ services:
       - ./config/rspamd/maps/local_bl_sender_sha256.map:/etc/rspamd/maps/local_bl_sender_sha256.map:ro
       - ./config/rspamd/plugins.d/kits_header_google_group.lua:/etc/rspamd/plugins.d/kits_header_google_group.lua
       - ./config/rspamd/modules.d/kits_header_google_group.conf:/etc/rspamd/modules.d/kits_header_google_group.conf
-      - ./config/rspamd/override.d/composites.conf:/etc/rspamd/override.d/composites.conf
+      - ./config/rspamd/override.d/composites.conf:/tmp/docker-mailserver/rspamd/override.d/composites.conf:ro
       - ./config/rspamd/override.d/dkim_signing.conf:/etc/rspamd/override.d/dkim_signing.conf:ro
     cap_add:
       - NET_ADMIN
