@@ -22,11 +22,13 @@ update-repo:
     - onchanges:
       - file: haproxy-ppa
 
+{#- renovate: datasource=deb depName=haproxy-awslc registryUrl=https://www.haproxy.com/download/haproxy/performance/ubuntu/ha34?suite=noble&components=main&binaryArch=amd64 versioning=deb #}
+{%- set haproxy_version = '3.4.9-0+ha34+ubuntu24.04u1' %}
+{#- The repo builds each version per Ubuntu release (suffix ubuntu<release>u<n>): pin the upstream part, match the host's release #}
 haproxy:
   pkg.installed:
     - name: haproxy-awslc
-    {# renovate: datasource=deb depName=haproxy-awslc registryUrl=https://www.haproxy.com/download/haproxy/performance/ubuntu/ha34?suite=noble&components=main&binaryArch=amd64 versioning=deb #}
-    - version: 3.4.9-0+ha34+ubuntu24.04u1
+    - version: "{{ haproxy_version.split('+ubuntu')[0] }}+ubuntu{{ grains['osrelease'] }}*"
 
 {# haproxy runs chrooted and logs to /dev/log; haproxy.service bind-mounts the journal socket to
    /var/lib/haproxy/dev/log (BindReadOnlyPaths). The package's rsyslog snippet additionally creates its own
