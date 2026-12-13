@@ -42,7 +42,7 @@ COMMIT
 {#- NAT64 side: nothing here is for the gateway itself. ICMP is accepted above. #}
 -A INPUT -i jool -j DROP
 {#- Management: overlay and internal VLANs, the iBGP/BFD VLAN (interface with the primary IPv4, as in parker/bird2) #}
-{%- set mgmt_ifaces = [nebula.interface] + salt['pillar.get']('netbox:config_context:network:gateway', []) %}
+{%- set mgmt_ifaces = [nebula.interface] + (salt['pillar.get']('netbox:config_context:network:gateway', {}) | list) %}
 {%- set primary_ip4 = salt['pillar.get']('netbox:primary_ip4:address', '') %}
 {%- for iface, details in salt['pillar.get']('netbox:interfaces', {}).items() | sort if primary_ip4 and primary_ip4 in details['ipaddresses'] | map(attribute='address') | list %}
 {%- do mgmt_ifaces.append(iface) %}
@@ -55,11 +55,15 @@ COMMIT
 {%- if nebula.listen.port %}
 -A INPUT ! -i wg-nodes -p udp -m udp --dport {{ nebula.listen.port }} -j ACCEPT
 {%- endif %}
+{#- Public: HTTP (map data, also used by external monitoring) and NTP, as on the nextgen gateways #}
+-A INPUT -p tcp -m tcp --dport 80 -j ACCEPT
+{%- if salt['pillar.get']('netbox:config_context:iptables:ntp_public', True) %}
+-A INPUT -i {{ uplink['interface'] }} -p udp -m udp --dport 123 -j ACCEPT
+{%- endif %}
 {%- if uplink.get('neighbor_v4') %}
 -A INPUT -i {{ uplink['interface'] }} -p tcp -m tcp --dport 179 -s {{ uplink['neighbor_v4'] }} -j ACCEPT
 {%- endif %}
-{#- SNMP pollers from NetBox, extra ports from the NetBox context; SSH from anywhere, rate-limited per source.
-    HTTP 80 (map data) is for the webfrontends over Nebula only (covered above). #}
+{#- SNMP pollers and extra ports from NetBox; SSH as on the other roles (ssh_sources, else public) #}
 {{ snmp(false) }}
 {{ extra(false) }}
 {{ ssh([], false) }}
