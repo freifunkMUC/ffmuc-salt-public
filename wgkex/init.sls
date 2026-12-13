@@ -8,8 +8,12 @@
     stays stopped after a reboot. #}
 {%- set wgkex_disabled = 'wgkex_disabled' in salt['pillar.get']('netbox:tag_list', []) %}
 
+{#- python3-venv gives ensurepip (Ubuntu 26.04 does not install it) #}
 python3-virtualenv:
-  pkg.installed
+  pkg.installed:
+    - pkgs:
+      - python3-virtualenv
+      - python3-venv
 
 /srv/wgkex:
   file.directory:
@@ -26,12 +30,22 @@ python3-virtualenv:
     - force_reset: True
     - force_fetch: True
 
+{#- After a release upgrade the venv points at the old interpreter (or lacks pip): rebuild it #}
+/srv/wgkex/wgkex/venv-stale:
+  file.absent:
+    - name: /srv/wgkex/wgkex/venv
+    - unless: test -x /srv/wgkex/wgkex/venv/bin/pip && test "$(readlink -f /srv/wgkex/wgkex/venv/bin/python3)" = "$(readlink -f /usr/bin/python3)"
+
 /srv/wgkex/wgkex/venv:
   virtualenv.managed:
     - name: /srv/wgkex/wgkex/venv
-    - requirements: /srv/wgkex/wgkex/requirements.txt
+    - requirements: /srv/wgkex/wgkex/requirements_lock.txt  {# exact pins with hashes, as tested upstream #}
     - user: wgkex
     - runas: wgkex  {# workaround for https://github.com/saltstack/salt/issues/59088 #}
+    - require:
+      - pkg: python3-virtualenv
+      - file: /srv/wgkex/wgkex/venv-stale
+      - git: /srv/wgkex/wgkex
 
 /etc/systemd/system/wgkex.service:
   file.managed:
@@ -92,6 +106,7 @@ wgkex-service:
         - file: /etc/wgkex.yaml
         - file: /etc/systemd/system/wgkex.service
         - git: /srv/wgkex/wgkex
+        - virtualenv: /srv/wgkex/wgkex/venv
 
 {%- endif %}
 

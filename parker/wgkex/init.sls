@@ -60,7 +60,7 @@ python3-virtualenv:
 /srv/wgkex/wgkex-git/venv:
   virtualenv.managed:
     - name: /srv/wgkex/wgkex-git/venv
-    - requirements: /srv/wgkex/wgkex-git/requirements.txt
+    - requirements: /srv/wgkex/wgkex-git/requirements_lock.txt  {# exact pins with hashes, as tested upstream #}
     - user: wgkex
     - runas: wgkex  {# workaround for https://github.com/saltstack/salt/issues/59088 #}
     - require:
@@ -95,5 +95,6 @@ wgkex-service-worker:
     - watch:
         - file: /etc/wgkex.yaml
         - git: /srv/wgkex/wgkex-git
+        - virtualenv: /srv/wgkex/wgkex-git/venv
 
 {% endif %}
