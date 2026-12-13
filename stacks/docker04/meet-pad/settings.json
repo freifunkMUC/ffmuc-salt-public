@@ -22,5 +22,5 @@
   "cleanup": {"enabled": false},
   "updates": {"tier": "off"},
   "privacy": {"updateCheck": false, "pluginCatalog": false},
-  "ep_ffmuc_expire": {"delay": 86400, "interval": 600}
+  "ep_ffmuc_meetpad": {"delay": 86400, "interval": 600}
 }
