@@ -41,7 +41,7 @@ services:
 
   # Replaces the code in the volume with the image's; keeps the mount points of the host files.
   matomo-install:
-    image: matomo:5.14.3-fpm-alpine@sha256:9dd9e01efee9e6b3790142706404463f3dea32cbca3d3c62ea551ceaa7eab020
+    image: matomo:6.0.0-fpm-alpine@sha256:4dd9e78ff4ac26b46fe5a1d9d81f89304eea06d1ac4e14e6e2dfdace9d35d084
     user: "82:82"
     restart: "no"
     cap_drop: [ALL]
@@ -65,12 +65,12 @@ services:
         mv "/tmp/Matomo-Plugin-RebelOIDC-$$VERSION" plugins/RebelOIDC
     environment:
       # renovate: datasource=github-tags depName=Digitalist-Open-Cloud/Matomo-Plugin-RebelOIDC
-      VERSION: 5.2.1
-      SHA256: 293a9f3477a18177f131fd824b72f35e10f629e54eeb49431cdfc962156854c3
+      VERSION: 6.0.1
+      SHA256: fc1cfbcf094fa8a9a000acfd3b18771114d2e5e66e6750c62a08f67bef594f5f
 
   # Migrates the database after a new version, does nothing otherwise.
   matomo-update:
-    image: matomo:5.14.3-fpm-alpine@sha256:9dd9e01efee9e6b3790142706404463f3dea32cbca3d3c62ea551ceaa7eab020
+    image: matomo:6.0.0-fpm-alpine@sha256:4dd9e78ff4ac26b46fe5a1d9d81f89304eea06d1ac4e14e6e2dfdace9d35d084
     user: "82:82"
     restart: "no"
     cap_drop: [ALL]
@@ -89,7 +89,7 @@ services:
     command: ["php", "console", "core:update", "--yes", "--no-interaction"]
 
   matomo-app:
-    image: matomo:5.14.3-fpm-alpine@sha256:9dd9e01efee9e6b3790142706404463f3dea32cbca3d3c62ea551ceaa7eab020
+    image: matomo:6.0.0-fpm-alpine@sha256:4dd9e78ff4ac26b46fe5a1d9d81f89304eea06d1ac4e14e6e2dfdace9d35d084
     user: "82:82"
     restart: always
     cap_drop: [ALL]
@@ -109,7 +109,7 @@ services:
       - /var/www/html/tmp:uid=82,gid=82
 
   matomo-cron:
-    image: matomo:5.14.3-fpm-alpine@sha256:9dd9e01efee9e6b3790142706404463f3dea32cbca3d3c62ea551ceaa7eab020
+    image: matomo:6.0.0-fpm-alpine@sha256:4dd9e78ff4ac26b46fe5a1d9d81f89304eea06d1ac4e14e6e2dfdace9d35d084
     user: "82:82"
     restart: unless-stopped
     cap_drop: [ALL]
