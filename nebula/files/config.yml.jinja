@@ -470,6 +470,16 @@ firewall:
   - port: 11001
     proto: tcp
     group: webfrontend
+  # Map backend (stacks/docker07/map-backend): the collector (gw04) and the Parker gateways forward respondd data to
+  # the yanic sink. Large datagrams exceed the tun MTU; later fragments have no port and need "fragment".
+  {%- for forwarder in ["gw04.in.ffmuc.net"] + (salt["mine.get"]("netbox:role:name:parker-gateway", "minion_id", tgt_type="pillar") | sort) %}
+  - port: 11001
+    proto: udp
+    host: {{ forwarder }}
+  - port: fragment
+    proto: udp
+    host: {{ forwarder }}
+  {%- endfor %}
   # Allow connections for openwisp.ffmuc.net and openwisp-api.ffmuc.net (stacks/docker07/openwisp)
   - port: 8098
     proto: tcp

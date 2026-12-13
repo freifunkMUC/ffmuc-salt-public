@@ -1,3 +1,5 @@
+{%- set influxdb = salt['pillar.get']('map_backend:influxdb', {}) -%}
+# Managed by Salt (map-backend), mounted by the Komodo stack docker07/map-backend (stacks/docker07/map-backend).
 # yanic as the sink of the map backend: receives what the collectors forward (gw04 and the pgws,
 # UDP 11001 over Nebula) and what unified-respondd sends (loopback, 11002), writes the map JSON.
 # No multicast here: the batman collector stays on the gateway (tag yanic). Keep the domain list and the
@@ -138,4 +140,16 @@ path   = "/www/nodelist.json"
 delete_after    = "90d"
 delete_interval = "1h"
 
-# InfluxDB is added at the cutover (README, step 4), not before: two writers double the statistics.
+{%- if influxdb_enabled %}
+# Statistics for Grafana: this is the only writer (the collectors have no InfluxDB output).
+[[database.connection.influxdb]]
+enable   = true
+address  = "{{ influxdb.address }}"
+database = "{{ influxdb.database }}"
+username = "{{ influxdb.username }}"
+password = "{{ influxdb.password }}"
+insecure_skip_verify = {{ influxdb.insecure_skip_verify | default(false) | lower }}
+{%- else %}
+# InfluxDB is switched on at the cutover (stacks/docker07/map-backend/README.md), not before:
+# two writers double the statistics.
+{%- endif %}

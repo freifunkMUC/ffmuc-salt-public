@@ -97,6 +97,7 @@ base:
     - akvorado
     - bgpalerter
     - keycloak
+    - map-backend
     - tuwunel
     - wazuh-retention
   'gw04.in.ffmuc.net':
