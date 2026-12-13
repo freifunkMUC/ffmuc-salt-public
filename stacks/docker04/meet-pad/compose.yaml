@@ -3,9 +3,9 @@ services:
   meet-pad:
     # Shared document for meet.ffmuc.net, https://meetpad.ffmuc.net.
     # Ephemeral by design: pads go 24 h after the last edit, the data directory is never backed up.
-    build: .
-    image: local/meet-pad
-    pull_policy: build
+    # ghcr.io/freifunkmuc/etherpad-jitsi: Etherpad with the plugin ep_ffmuc_meetpad (notice on new pads,
+    # removal 24 h after the last edit), built and smoke-tested in freifunkMUC/etherpad-jitsi
+    image: ghcr.io/freifunkmuc/etherpad-jitsi:3.3.26@sha256:5def168abfbc779de925c4b5ad42af4a2671314254a798da37775a360b819405
     restart: unless-stopped
     user: "5001:0"
     # API key: random, in tmpfs, unused (/api is blocked at HAProxy)
