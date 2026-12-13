@@ -43,6 +43,11 @@ Metric=1024
 {%- endif %}
 
 {%- if 'wg' in interface %}
+{#- Kernels >= 7.0 refuse the same destination and metric on a second interface: one metric per wg interface #}
+{%- set route_metric = namespace(value=1024) %}
+{%- for wg_iface in salt['pillar.get']('netbox:interfaces', {}).keys() | sort if wg_iface.startswith('wg-') %}
+{%- if wg_iface == interface %}{% set route_metric.value = 1024 + loop.index %}{% endif %}
+{%- endfor %}
 [Network]
 Address={{ salt['wireguard_v6.generate'](salt['pillar.get']('netbox:config_context:wireguard:public_key')) }}/128
 # for systemd 250.4
@@ -58,6 +63,7 @@ VXLAN={{ interface | regex_replace('wg-', 'vx-') }}
 {%- set link_local = salt['wireguard_v6.generate'](wireguard_public_key) %}
 [Route]
 Destination={{ link_local }}/128
+Metric={{ route_metric.value }}
 {%- endif %}
 {%- endif %}{# if grains['id'] not in node #}
 {%- endfor %}
