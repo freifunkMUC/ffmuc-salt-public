@@ -1,6 +1,6 @@
 {% set sites = salt['pillar.get']('netbox:config_context:sites') -%}
 {% set influxdb = salt['pillar.get']('netbox:config_context:yanic:influxdb', {}) -%}
-{% set receiver = salt['pillar.get']('netbox:config_context:yanic:parker_receiver', 'gw04.ov.ffmuc.net:11001') -%}
+{% set receiver = salt['pillar.get']('netbox:config_context:yanic:parker_receiver', 'docker07.ov.ffmuc.net:11001') -%}
 ###
 # yanic config (salt managed)
 ###

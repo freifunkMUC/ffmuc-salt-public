@@ -1,5 +1,4 @@
 {% set sites = salt['pillar.get']('netbox:config_context:sites') -%}
-{% set influxdb = salt['pillar.get']('netbox:config_context:yanic:influxdb', {}) -%}
 {% set no_owner = salt['pillar.get']('netbox:config_context:yanic:no_owner', False) -%}
 ###
 # yanic config (salt managed)
@@ -169,26 +168,9 @@ delete_after    = "90d"
 # how often run the cleaning
 delete_interval = "1h"
 
-## [[database.connection.example]]
-# Each database-connection has its own config block and needs to be enabled by adding:
-#enable = true
+# No InfluxDB output: the map backend sink writes the statistics (stacks/docker07/map-backend).
 
-# Save collected data to InfluxDB.
-# There are the following measurments:
-#   node: store node specific data i.e. clients memory, airtime
-#   global: store global data, i.e. count of clients and nodes
-#   firmware: store the count of nodes tagged with firmware
-#   model: store the count of nodes tagged with hardware model
-[[database.connection.influxdb]]
-enable   = true
-address  = "{{ influxdb.address }}"
-database = "{{ influxdb.database }}"
-username = "{{ influxdb.username }}"
-password = "{{ influxdb.password }}"
-insecure_skip_verify = {{ influxdb.insecure_skip_verify | default(false) | lower }}
-
-# Forward all respondd data to the map backend sink (stacks/docker07/map-backend). The outputs above stay
-# until the cutover; the sink has no InfluxDB output before it.
+# Forward all respondd data to the map backend sink (stacks/docker07/map-backend).
 [[database.connection.respondd]]
 enable  = true
 type    = "udp"

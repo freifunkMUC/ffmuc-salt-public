@@ -9,8 +9,8 @@
 
 {%- set uid = 65532 %}
 {%- set base = '/srv/docker/map-backend' %}
-{#- Cutover: set to True in the same change that removes the InfluxDB output of the collector (yanic/yanic.conf.tmpl). #}
-{%- set influxdb_enabled = False %}
+{#- The sink is the only InfluxDB writer; the collector's output was removed in the same change (yanic/yanic.conf.tmpl). #}
+{%- set influxdb_enabled = True %}
 
 {%- if not salt['pillar.get']('map_backend:unified_respondd', {}) %}
 map-backend-config-missing:
