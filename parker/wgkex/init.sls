@@ -55,7 +55,7 @@ python3-virtualenv:
 /srv/wgkex/wgkex-git/venv-without-pip:
   file.absent:
     - name: /srv/wgkex/wgkex-git/venv
-    - unless: test -x /srv/wgkex/wgkex-git/venv/bin/pip
+    - unless: test -x /srv/wgkex/wgkex-git/venv/bin/pip && test -d "/srv/wgkex/wgkex-git/venv/lib/python$(python3 -c 'import sys; print("%d.%d" % sys.version_info[:2])')"
 
 /srv/wgkex/wgkex-git/venv:
   virtualenv.managed:

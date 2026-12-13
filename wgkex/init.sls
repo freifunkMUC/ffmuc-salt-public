@@ -30,11 +30,11 @@ python3-virtualenv:
     - force_reset: True
     - force_fetch: True
 
-{#- After a release upgrade the venv points at the old interpreter (or lacks pip): rebuild it #}
+{#- After a release upgrade the venv holds packages for the old Python minor version (or lacks pip): rebuild it #}
 /srv/wgkex/wgkex/venv-stale:
   file.absent:
     - name: /srv/wgkex/wgkex/venv
-    - unless: test -x /srv/wgkex/wgkex/venv/bin/pip && test "$(readlink -f /srv/wgkex/wgkex/venv/bin/python3)" = "$(readlink -f /usr/bin/python3)"
+    - unless: test -x /srv/wgkex/wgkex/venv/bin/pip && test -d "/srv/wgkex/wgkex/venv/lib/python$(python3 -c 'import sys; print("%d.%d" % sys.version_info[:2])')"
 
 /srv/wgkex/wgkex/venv:
   virtualenv.managed:
