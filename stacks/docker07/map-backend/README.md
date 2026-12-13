@@ -1,6 +1,6 @@
 # Map backend (docker07)
 
-Draft, not deployed. Sink for the map data that now exists only on gw04: `yanic` writes the
+Sink for the map data that now exists only on gw04: `yanic` writes the
 meshviewer JSON, `unified-respondd` answers for the APs behind the UniFi/Omada/UISP controllers, `web`
 (nginx) serves the files. The batman collector stays on the gateway with the NetBox tag `yanic`.
 
@@ -23,20 +23,21 @@ controllers --API--> unified-respondd --[::1]:11002 (same netns)-----------^
 
 ## Files on the host
 
-`/srv/docker/map-backend/{state,www,internal}` (owner 65532) and `unified-respondd.yaml` (0600, owner
-65532, from pillar `unified_respondd:instances`, with `interface: lo`, `unicast_address: "::1"`,
-`unicast_port: 11002`; example without values: `unified-respondd.yaml.example`). Nothing secret is in Git.
+Salt state `map-backend` (docker07; apply it before the first deploy) creates `/srv/docker/map-backend/{state,www,internal}`
+(owner 65532) and renders `yanic.conf` (`map-backend/files/yanic.conf.jinja`) and `unified-respondd.yaml` (0600, owner 65532).
+Pillar `map_backend:unified_respondd` is the whole unified-respondd config (`interface: lo`, `unicast_address: "::1"`,
+`unicast_port: 11002`; example without values: `unified-respondd.yaml.example`), `map_backend:influxdb` the InfluxDB
+connection used from the cutover on. Nothing secret is in Git.
 
 ## Cutover
 
-1. Salt: directories, config file, Nebula rule, NetBox name `map-data.ov` (DNS).
-2. Deploy the stack; add the second forwarder on gw04's yanic (and the pgws already forward to gw04:
-   point `parker_receiver` here later). Compare node counts with gw04 for some days.
-3. Readers: `gw04.ext.ffmuc.net` vhost proxies to `map-data.ov.ffmuc.net`.
-4. Writer: InfluxDB output off on gw04 and on here in one step (a `[[database.connection.influxdb]]`
-   block; its password is not in Git: mount a Salt-rendered config from `/srv/docker/map-backend` instead
-   of `./yanic.conf`). Then `parker_receiver` here.
-5. unified-respondd: start here, stop `unified-respondd@gw04`.
+1. Salt: state `map-backend`, Nebula rule udp 11001 (+ `fragment`) from gw04 and the pgws, NetBox name `map-data.ov` (DNS).
+2. Deploy the stack (`deploy = true` in `stacks.toml`, after the state ran). gw04's yanic has a second forwarder to the
+   sink (`yanic/yanic.conf.tmpl`) and keeps its outputs. Compare `meshviewer.json` and node counts with gw04 for some days.
+3. Readers: the `gw04.ext.ffmuc.net` vhost proxies to `map-data.ov.ffmuc.net`.
+4. Writer: InfluxDB output off on gw04 and on here in one change (`influxdb_enabled` in the state, pillar
+   `map_backend:influxdb`); `parker_receiver` default of the pgws to the sink.
+5. unified-respondd: running here since step 2; remove the instance from gw04's pillar (the state stops the unit).
 
 Rollback of each step: revert the forwarder or proxy line; gw04 keeps its own outputs until step 4.
 

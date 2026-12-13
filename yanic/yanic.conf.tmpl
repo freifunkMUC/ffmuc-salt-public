@@ -186,3 +186,10 @@ database = "{{ influxdb.database }}"
 username = "{{ influxdb.username }}"
 password = "{{ influxdb.password }}"
 insecure_skip_verify = {{ influxdb.insecure_skip_verify | default(false) | lower }}
+
+# Forward all respondd data to the map backend sink (stacks/docker07/map-backend). The outputs above stay
+# until the cutover; the sink has no InfluxDB output before it.
+[[database.connection.respondd]]
+enable  = true
+type    = "udp"
+address = "{{ salt['pillar.get']('netbox:config_context:yanic:map_sink', 'docker07.ov.ffmuc.net:11001') }}"

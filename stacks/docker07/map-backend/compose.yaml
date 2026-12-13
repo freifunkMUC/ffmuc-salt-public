@@ -1,5 +1,5 @@
 ---
-# Map backend (draft, not deployed): yanic as the sink for the collectors' forwarded respondd data and
+# Map backend: yanic as the sink for the collectors' forwarded respondd data and
 # writer of the map JSON, unified-respondd for the controller APs, nginx for the JSON. See the
 # README here. Data lives in /srv/docker/map-backend (uid 65532).
 x-hardening: &hardening
@@ -22,7 +22,8 @@ services:
     pull_policy: build
     user: "65532:65532"
     volumes:
-      - ./yanic.conf:/etc/yanic/yanic.conf:ro
+      # rendered by Salt (state map-backend); holds the InfluxDB password from the cutover on
+      - /srv/docker/map-backend/yanic.conf:/etc/yanic/yanic.conf:ro
       # state.json (cache of all nodes, survives a restart)
       - /srv/docker/map-backend/state:/state
       # the public JSON, read by nginx
