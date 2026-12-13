@@ -68,4 +68,11 @@ unified-respondd@{{ name }}:
       - file: /etc/systemd/system/unified-respondd@.service
       - file: /etc/unified-respondd/{{ name }}.yaml
 {% endfor %}
+{%- else %}
+# No instance in the pillar (the map backend on docker07 runs unified-respondd now): stop what is still running.
+{%- set wants = '/etc/systemd/system/multi-user.target.wants' %}
+unified-respondd-retired:
+  cmd.run:
+    - name: for f in {{ wants }}/unified-respondd@*.service; do systemctl disable --now "$(basename "$f")"; done
+    - onlyif: ls {{ wants }}/unified-respondd@*.service
 {%- endif %}

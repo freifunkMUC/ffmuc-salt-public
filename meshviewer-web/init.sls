@@ -1,4 +1,5 @@
-# yanic's JSON for the meshviewers on gw04 (#221): vhost and the links into /srv/yanic.
+# yanic's JSON for the meshviewers on gw04 (#221): the vhost proxies to the map backend (docker07). The links into
+# /srv/yanic are not used any more; they stay for the rollback until gw04 is slimmed down.
 # The certificate stays with certbot (nginx authenticator); keep this list in sync with yanic/yanic.conf.tmpl.
 {%- set fqdn = grains['id'] | replace('.in.ffmuc.net', '.ext.ffmuc.net') %}
 {%- set files = ['meshviewer.json', 'meshviewer-augsburg.json', 'meshviewer-dlg.json', 'meshviewer-ffdon.json',
@@ -15,6 +16,7 @@ include:
     - context:
         fqdn: {{ fqdn }}
         in_name: {{ grains['id'] }}
+        upstream: map-data.ov.ffmuc.net
     - require:
       - pkg: nginx-pkg
     - onchanges_in:
