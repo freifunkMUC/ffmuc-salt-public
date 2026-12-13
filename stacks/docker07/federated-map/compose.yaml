@@ -13,6 +13,7 @@ services:
     volumes:
       # Caches only, rebuilt by the next crawl.
       - data:/data
+    networks: [default, egress6]
     ports:
       - "0.0.0.0:8097:8080"
     healthcheck:
@@ -21,6 +22,15 @@ services:
       timeout: 5s
       retries: 3
       start_period: 30s
+
+networks:
+  # IPv6 egress for the crawler (NAT66 to the host's own address); IPv4 stays on default.
+  egress6:
+    enable_ipv4: false
+    enable_ipv6: true
+    ipam:
+      config:
+        - subnet: fd18:d571:8f76:1::/64
 
 volumes:
   data:
