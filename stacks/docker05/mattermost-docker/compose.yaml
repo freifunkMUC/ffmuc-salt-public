@@ -55,5 +55,7 @@ services:
       MM_SERVICESETTINGS_SITEURL: https://chat.ffmuc.net
       # One digest per interval instead of one mail per mention.
       MM_EMAILSETTINGS_ENABLEEMAILBATCHING: "true"
+      # Default 100 overflows on busy channels; overflowed notifications go out one mail each
+      MM_EMAILSETTINGS_EMAILBATCHINGBUFFERSIZE: "1000"
     cap_drop:
       - ALL
