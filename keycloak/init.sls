@@ -29,5 +29,7 @@ keycloak-altcha-jar:
     - user: root
     - group: root
     - mode: "0644"
-    - require:
+    - makedirs: True
+    # require_in: clean on the directory keeps only files of states it requires
+    - require_in:
       - file: keycloak-providers-dir
