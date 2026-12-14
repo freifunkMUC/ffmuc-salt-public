@@ -59,4 +59,3 @@ services:
       MM_EMAILSETTINGS_EMAILBATCHINGBUFFERSIZE: "1000"
     cap_drop:
       - ALL
-dnslookup: 0.001763 | connect: 0.023367 | appconnect: 0.051198 | pretransfer: 0.051430 | starttransfer: 0.297986 | total: 0.301083 | size: 2262
