@@ -3,263 +3,148 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#dc0067">
     <title>FFMUC VMs - Standortauswahl</title>
+    <link rel="icon" type="image/png" href="data:image/png;base64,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">
     <style>
-        :root {
-            --bg-color: #f5f5f5;
-            --text-color: #333;
-            --card-bg: #ffffff;
-            --card-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-            --button-bg: #3498db;
-            --button-hover: #2980b9;
-            --button-text: #ffffff;
-            --header-color: #2c3e50;
-            --footer-bg: #ecf0f1;
-        }
-
-        [data-theme="dark"] {
-            --bg-color: #1a1a1a;
-            --text-color: #f5f5f5;
-            --card-bg: #2c2c2c;
-            --card-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
-            --button-bg: #3498db;
-            --button-hover: #2980b9;
-            --button-text: #ffffff;
-            --header-color: #ecf0f1;
-            --footer-bg: #2c3e50;
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            transition: background-color 0.1s, color 0.1s;
-        }
-
+        /* Shared base: identical in all ffmuc.net static pages. Colours follow ffmuc.net. */
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: var(--bg-color);
-            color: var(--text-color);
-            line-height: 1.6;
+            --brand: #dc0067;
+            --brand-hover: #b00054;
+            --link: #c2005f;
+            --link-hover: #8f0045;
+            --text: #2d3436;
+            --text-muted: #636e72;
+            --bg: #ffffff;
+            --bg-alt: #f8f9fa;
+            --card: #ffffff;
+            --tint: #fdecf4;
+            --border: #dfe6e9;
+            --control: #636e72;
+            --focus: #0984e3;
+            --shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            color-scheme: light;
+        }
+        @media (prefers-color-scheme: dark) {
+            body:not([data-theme="light"]) {
+                --link: #ff6aa8;
+                --link-hover: #ff94c0;
+                --text: #f0f0f0;
+                --text-muted: #c4c7cc;
+                --bg: #202124;
+                --bg-alt: #292a2d;
+                --card: #292a2d;
+                --tint: #3a1f2e;
+                --border: #3c4043;
+                --control: #9aa0a6;
+                --focus: #4da3ff;
+                --shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+                color-scheme: dark;
+            }
+        }
+        body[data-theme="dark"] {
+            --link: #ff6aa8;
+            --link-hover: #ff94c0;
+            --text: #f0f0f0;
+            --text-muted: #c4c7cc;
+            --bg: #202124;
+            --bg-alt: #292a2d;
+            --card: #292a2d;
+            --tint: #3a1f2e;
+            --border: #3c4043;
+            --control: #9aa0a6;
+            --focus: #4da3ff;
+            --shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+            color-scheme: dark;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
             display: flex;
             flex-direction: column;
             min-height: 100vh;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            line-height: 1.6;
+            color: var(--text);
+            background: var(--bg);
         }
-
-        header {
-            text-align: center;
-            padding: 2rem 1rem;
-        }
-
-        h1 {
-            font-size: 2.5rem;
-            margin-bottom: 0.5rem;
-            color: var(--header-color);
-        }
-
-        .subtitle {
-            font-size: 1.2rem;
-            opacity: 0.8;
-            margin-bottom: 0.5rem;
-        }
-
-        main {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 1rem 1rem;
-        }
-
-        .container {
-            max-width: 800px;
-            width: 100%;
-        }
-
-        .card {
-            background-color: var(--card-bg);
-            border-radius: 10px;
-            box-shadow: var(--card-shadow);
-            padding: 2rem;
-            margin-bottom: 2rem;
-            text-align: center;
-        }
-
-        .locations {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 1.5rem;
-            margin: 2rem 0;
-        }
-
-        .location-btn {
-            background-color: var(--button-bg);
-            color: var(--button-text);
-            border: none;
-            border-radius: 8px;
-            padding: 1rem 2rem;
-            font-size: 1.2rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: transform 0.2s, background-color 0.2s;
-            min-width: 200px;
-        }
-
-        .location-btn:hover {
-            background-color: var(--button-hover);
-            transform: translateY(-3px);
-        }
-
-        .location-btn:active {
-            transform: translateY(0);
-        }
-
-        .theme-switch {
-            position: absolute;
-            top: 20px;
-            right: 20px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-top: 1rem;
-        }
-
-        .theme-switch-label {
-            margin-right: 10px;
-        }
-
-        .switch {
-            position: relative;
-            display: inline-block;
-            width: 60px;
-            height: 34px;
-        }
-
-        .switch input {
-            opacity: 0;
-            width: 0;
-            height: 0;
-        }
-
-        .slider {
-            position: absolute;
-            cursor: pointer;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background-color: #ccc;
-            transition: .4s;
-            border-radius: 34px;
-        }
-
-        .slider:before {
-            position: absolute;
-            content: "";
-            height: 26px;
-            width: 26px;
-            left: 4px;
-            bottom: 4px;
-            background-color: white;
-            transition: .4s;
-            border-radius: 50%;
-        }
-
-        input:checked + .slider {
-            background-color: #2196F3;
-        }
-
-        input:checked + .slider:before {
-            transform: translateX(26px);
-        }
-
-        .slider-icon {
-            position: absolute;
-            top: 50%;
-            transform: translateY(-50%);
-            font-size: 14px;
-            color: white;
-        }
-
-        .sun-icon {
-            right: 10px;
-            display: block;
-        }
-
-        .moon-icon {
-            left: 10px;
-            display: none;
-        }
-
-        input:checked ~ .sun-icon {
-            display: none;
-        }
-
-        input:checked ~ .moon-icon {
-            display: block;
-        }
-
-        footer {
-            background-color: var(--footer-bg);
-            text-align: center;
-            padding: 1.5rem;
-            margin-top: auto;
-        }
-
+        body::before { content: ""; display: block; height: 6px; width: min(25%, 260px); background: var(--brand); }
+        a { color: var(--link); text-decoration: underline; text-underline-offset: 2px; }
+        a:hover { color: var(--link-hover); }
+        :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+        .hidden { display: none; }
+        .site-header { background: var(--bg); border-bottom: 1px solid var(--border); box-shadow: var(--shadow); }
+        .site-header .wrap { max-width: 1000px; margin: 0 auto; padding: 0.6rem 1rem; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+        .brand { display: inline-flex; align-items: center; gap: 0.75rem; font-size: 1.25rem; font-weight: 700; color: var(--text); text-decoration: none; }
+        .brand:hover { color: var(--link); }
+        .brand img { width: 44px; height: 44px; }
+        .header-tools { margin-left: auto; display: flex; align-items: center; gap: 0.5rem; }
+        main { flex: 1; width: 100%; max-width: 1000px; margin: 0 auto; padding: 1.5rem 1rem; }
+        h1, h2, h3 { color: var(--text); line-height: 1.25; }
+        h1 { font-size: 2rem; margin: 0 0 0.75rem; }
+        h2 { font-size: 1.4rem; margin: 2rem 0 0.75rem; padding-bottom: 0.35rem; border-bottom: 2px solid var(--brand); }
+        .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); padding: 1.5rem; margin-bottom: 1.5rem; }
+        .card h2:first-child { margin-top: 0; }
+        .button, .location-btn, .signup-btn { display: inline-block; background: var(--brand); color: #fff; border: 0; border-radius: 8px; padding: 0.7rem 1.4rem; font: inherit; font-weight: 700; text-align: center; text-decoration: none; cursor: pointer; }
+        .button:hover, .location-btn:hover, .signup-btn:hover { background: var(--brand-hover); color: #fff; }
+        .language-selector, .lang-switch { display: flex; gap: 0.35rem; }
+        .language-selector button, .lang-btn { background: none; color: var(--text); border: 1px solid var(--control); border-radius: 6px; padding: 0.25rem 0.7rem; font: inherit; font-size: 0.9rem; cursor: pointer; }
+        .language-selector button:hover, .lang-btn:hover { background: var(--bg-alt); }
+        .language-selector button.active, .lang-btn.active { background: var(--brand); border-color: var(--brand); color: #fff; }
+        .site-footer { margin-top: 2rem; padding: 1.5rem 1rem; background: var(--bg-alt); border-top: 1px solid var(--border); color: var(--text-muted); font-size: 0.9rem; text-align: center; }
+        .site-footer p { margin: 0.4rem 0; }
+        .site-footer strong { color: var(--text); }
+        .footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem 1rem; }
+        @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+    </style>
+    <style>
+        .page-head { text-align: center; margin-bottom: 1.5rem; }
+        .page-head h1 { margin-bottom: 0.25rem; }
+        .subtitle { margin: 0; font-size: 1.2rem; color: var(--text-muted); }
+        .container { max-width: 800px; margin: 0 auto; }
+        .card { text-align: center; }
+        .card ul { text-align: left; }
+        .locations { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.5rem; margin: 2rem 0; }
+        .location-btn { min-width: 200px; padding: 1rem 2rem; font-size: 1.2rem; }
+        .switch { position: relative; display: inline-block; width: 60px; height: 34px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; inset: 0; cursor: pointer; background-color: var(--control); transition: 0.4s; border-radius: 34px; }
+        .slider:before { position: absolute; content: ""; height: 26px; width: 26px; left: 4px; bottom: 4px; background-color: #fff; transition: 0.4s; border-radius: 50%; }
+        input:checked + .slider { background-color: var(--brand); }
+        input:checked + .slider:before { transform: translateX(26px); }
+        input:focus-visible + .slider { outline: 3px solid var(--focus); outline-offset: 2px; }
+        .slider-icon { position: absolute; top: 50%; transform: translateY(-50%); font-size: 14px; color: #fff; pointer-events: none; }
+        .sun-icon { right: 10px; display: block; }
+        .moon-icon { left: 10px; display: none; }
+        input:checked ~ .sun-icon { display: none; }
+        input:checked ~ .moon-icon { display: block; }
         @media (max-width: 600px) {
-            .locations {
-                flex-direction: column;
-                align-items: center;
-            }
-
-            .location-btn {
-                width: 100%;
-            }
-        }
-
-        .signup-btn {
-            background-color: var(--button-bg);
-            color: var(--button-text);
-            border: none;
-            border-radius: 8px;
-            padding: 0.8rem 1.5rem;
-            font-size: 1rem;
-            font-weight: bold;
-            cursor: pointer;
-            transition: background-color 0.2s, transform 0.2s;
-        }
-
-        .signup-btn:hover {
-            background-color: var(--button-hover);
-            transform: translateY(-3px);
-        }
-
-        .signup-btn:active {
-            transform: translateY(0);
-        }
-
-        .card ul {
-            text-align: left;
+            .locations { flex-direction: column; align-items: center; }
+            .location-btn { width: 100%; }
         }
     </style>
 </head>
 <body>
-    <header>
-        <h1>FFMUC VMs</h1>
-        <p class="subtitle">Wähle deinen VM-Standort</p>
-        <div class="theme-switch">
-            <label class="switch">
-                <input type="checkbox" id="theme-toggle">
-                <span class="slider"></span>
-                <span class="slider-icon sun-icon">☀️</span>
-                <span class="slider-icon moon-icon">🌙</span>
-            </label>
+    <header class="site-header">
+        <div class="wrap">
+            <a class="brand" href="https://ffmuc.net/"><img src="data:image/png;base64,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" alt="" width="44" height="44"><span>Freifunk München</span></a>
+            <div class="header-tools">
+                <label class="switch">
+                    <input type="checkbox" id="theme-toggle" aria-label="Dark mode">
+                    <span class="slider"></span>
+                    <span class="slider-icon sun-icon">☀️</span>
+                    <span class="slider-icon moon-icon">🌙</span>
+                </label>
+            </div>
         </div>
     </header>
 
     <main>
+        <div class="page-head">
+            <h1>FFMUC VMs</h1>
+            <p class="subtitle">Wähle deinen VM-Standort</p>
+        </div>
         <div class="container">
             <div class="card">
                 <h2>VM-Server auswählen</h2>
@@ -297,13 +182,13 @@
             </div>
         </div>
     </main>
-    <footer style="text-align: center;">
+    <footer class="site-footer">
             <p>&copy; 2026 Freie Netze München e.V. Alle Rechte vorbehalten.</p>
             <p><strong>Freie Netze München e.V.</strong>, Parkstraße 28, 82131 Gauting<br>
             Registergericht: Amtsgericht München, VR 206402<br>
             Vorsitzender: Tobias McFadden<br>
             Kontakt: <a href="mailto:abuse@ffmuc.net">abuse@ffmuc.net</a></p>
-            <p><a href="https://ffmuc.net/impressum/">Impressum</a> | <a href="https://ffmuc.net/privacy/">Datenschutzerklärung</a></p>
+            <p><a href="https://ffmuc.net/impressum/">Impressum</a> | <a href="https://ffmuc.net/privacy/">Datenschutzerklärung</a> | <a href="https://ffmuc.net/">ffmuc.net</a></p>
         </footer>
 
     <script>
@@ -315,6 +200,8 @@
         if (storedTheme === "dark" || (!storedTheme && prefersDarkScheme.matches)) {
             document.body.setAttribute("data-theme", "dark");
             document.getElementById("theme-toggle").checked = true;
+        } else if (storedTheme === "light") {
+            document.body.setAttribute("data-theme", "light");
         }
         
         // Theme toggle functionality
@@ -323,7 +210,7 @@
                 document.body.setAttribute("data-theme", "dark");
                 localStorage.setItem("theme", "dark");
             } else {
-                document.body.removeAttribute("data-theme");
+                document.body.setAttribute("data-theme", "light");
                 localStorage.setItem("theme", "light");
             }
         });
