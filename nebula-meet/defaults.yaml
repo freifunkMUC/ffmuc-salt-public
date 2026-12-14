@@ -15,6 +15,10 @@ nebula-meet:
       - 1
     initiating_version: ~
     disconnect_invalid: ~
+    # fingerprints (nebula-cert print) of certs of retired hosts (issued by the v2 CA, valid to 2036)
+    blocklist:
+      - ba26bfec1cf291b1cdbb6c1ca37facc3aea6f80c90dddd5ded322f64a64b7bc3  # jvb33 v2
+      - 056acce7f3abfcca7cabb01573328b4e64c808b2228892e70bb1f2f08dc319a4  # jvb33 v1
 
   am_lighthouse: false
   lighthouses:
