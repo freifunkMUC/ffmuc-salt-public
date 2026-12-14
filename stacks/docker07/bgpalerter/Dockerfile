@@ -5,5 +5,5 @@
 # this file and go back to the upstream image once a release ships a fixed Node.
 FROM node:22.24.0-alpine@sha256:2dcba0c1231f6aeb65339ab6c76a46f4c1e5f697de5a48243abdcbf50edbc498 AS node
 
-FROM nttgin/bgpalerter:v2.0.1@sha256:c65a194221d2186d483008f154002b52c963465f9205d97fac15b2c94e690810
+FROM nttgin/bgpalerter:v2.1.0@sha256:e28a969a049d69c0f83f5b3f3be7e9ef4621512b3ae9556ef70298b30c118ef4
 COPY --from=node /usr/local/bin/node /usr/local/bin/node
