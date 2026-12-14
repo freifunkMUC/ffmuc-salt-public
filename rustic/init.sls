@@ -123,6 +123,8 @@ ffmuc-backup-timer-enable:
       - file: backup-config
     - require_in:
       - cmd: systemd-reload-ffmuc-backup
+    - onchanges_in:
+      - cmd: systemd-reload-ffmuc-backup
 
 /etc/systemd/system/ffmuc-rustic-backup-cleaner.timer:
   file.managed:
@@ -130,6 +132,8 @@ ffmuc-backup-timer-enable:
     - require:
       - file: backup-config
     - require_in:
+      - cmd: systemd-reload-ffmuc-backup
+    - onchanges_in:
       - cmd: systemd-reload-ffmuc-backup
 
 # Off unless NetBox config context backup.prune_enabled is true (paused since the 2026-11 incident).
@@ -159,6 +163,8 @@ ffmuc-backup-cleaner-timer-enable:
       - file: backup-config
     - require_in:
       - cmd: systemd-reload-ffmuc-backup
+    - onchanges_in:
+      - cmd: systemd-reload-ffmuc-backup
 
 /etc/systemd/system/ffmuc-rustic-check.timer:
   file.managed:
@@ -166,6 +172,8 @@ ffmuc-backup-cleaner-timer-enable:
     - require:
       - file: backup-config
     - require_in:
+      - cmd: systemd-reload-ffmuc-backup
+    - onchanges_in:
       - cmd: systemd-reload-ffmuc-backup
 
 {% if salt['config.get']('netbox:config_context:backup:check_enabled', False) %}
