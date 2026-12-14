@@ -125,12 +125,6 @@
       "commitMessageSuffix": "({{{packageFileDir}}})"
     },
     {
-      "description": "Graylog 7.2 supports OpenSearch up to 3.7 (compatibility matrix: go2docs.graylog.org)",
-      "matchFileNames": ["stacks/docker06/graylog/**"],
-      "matchPackageNames": ["public.ecr.aws/opensearchproject/opensearch"],
-      "allowedVersions": "<3.8"
-    },
-    {
       "description": "openwisp-monitoring talks InfluxDB 1.x only (2.x backend unreleased, openwisp-monitoring#868); the stack is configured for 1.x",
       "matchFileNames": ["stacks/docker07/openwisp/**"],
       "matchPackageNames": ["influxdb"],

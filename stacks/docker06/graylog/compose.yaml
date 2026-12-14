@@ -69,52 +69,7 @@ services:
       - "/srv/docker/graylog/opensearch-data:/var/lib/graylog-datanode/opensearch/data"
     restart: unless-stopped
 
-  # Old standalone OpenSearch, kept for rollback only: not started by deploy, start with --profile old.
-  opensearch:
-    profiles: [old]
-    image: public.ecr.aws/opensearchproject/opensearch:3.7.0@sha256:44ba7ea58a319adf61c33ab16873f9ef5dbb30b291a832d375172f0b2d24e3c9
-    volumes:
-      - /srv/docker/graylog/opensearch-data:/usr/share/opensearch/data:z
-    environment:
-      - http.host=0.0.0.0
-      - transport.host=localhost
-      - network.host=0.0.0.0
-      - "OPENSEARCH_JAVA_OPTS=-Dlog4j2.formatMsgNoLookups=true -Xms16g -Xmx16g"
-      - bootstrap_memory_lock=true
-      - discovery.type=single-node
-      - DISABLE_INSTALL_DEMO_CONFIG=true
-      - DISABLE_PERFORMANCE_ANALYZER_AGENT_CLI=true
-      - action.auto_create_index=false
-      - plugins.security.ssl.http.enabled=false
-      - plugins.security.disabled=true
-    networks:
-      graylog:
-      opensearch:
-        aliases:
-          - opensearch.graylog
-    ulimits:
-      memlock:
-        soft: -1
-        hard: -1
-    deploy:
-      resources:
-        limits:
-          memory: 40g
-    mem_limit: 40g # must be consistent with deploy.resources.limits.memory
-    memswap_limit: 40g # if set to same value as mem_limit, swap is disabled
-    restart: unless-stopped
-    healthcheck:
-      test: ["CMD-SHELL", "curl -sf localhost:9200/_cluster/health || exit 1"]
-      interval: 30s
-      timeout: 10s
-      retries: 5
-      start_period: 120s
-
-    # Graylog: https://hub.docker.com/r/graylog/graylog/
-    cap_drop:
-      - ALL
-    security_opt:
-      - no-new-privileges:true
+  # Graylog: https://hub.docker.com/r/graylog/graylog/
   graylog:
     hostname: "server"
     image: graylog/graylog:7.2.3@sha256:6aa8a8f968b1599118c8d0a11cff39ed0863b93b228ff27811466a46d56ad77a
@@ -134,8 +89,7 @@ services:
       GRAYLOG_HTTP_BIND_ADDRESS: "0.0.0.0:9000"
       GRAYLOG_HTTP_EXTERNAL_URI: "https://log.ov.ffmuc.net/"
       GRAYLOG_TRUSTED_PROXIES: "172.23.0.0/16" # Traefik on the external proxy network, for X-Forwarded-For
-      # Cutover: sized for ~90 min at ~2,200 msg/s (estimate, ~12 GB per 60 min); lower again after
-      GRAYLOG_MESSAGE_JOURNAL_MAX_SIZE: "30gb"
+      GRAYLOG_MESSAGE_JOURNAL_MAX_SIZE: "12gb"
       GRAYLOG_TIMEZONE: "Europe/Berlin"
       GRAYLOG_MONGODB_URI: "mongodb://mongodb:27017/graylog"
     # Only the Nebula overlays and loopback; the web UI is served by Traefik over the proxy network.
