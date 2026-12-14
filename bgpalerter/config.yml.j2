@@ -22,11 +22,11 @@ monitors:
     params:
       thresholdMinPeers: 3
 
-#  - file: monitorNewPrefix
-#    channel: newprefix
-#    name: prefix-detection
-#    params:
-#      thresholdMinPeers: 3
+  - file: monitorNewPrefix
+    channel: newprefix
+    name: prefix-detection
+    params:
+      thresholdMinPeers: 3
 
   - file: monitorPath
     channel: path
@@ -257,11 +257,11 @@ processMonitors:
     params:
       useStatusCodes: true
 
-  - file: uptimeHealthcheck
-    params:
-      url: url_to_poll
-      intervalSeconds: 300
-      method: get
+#  - file: uptimeHealthcheck
+#    params:
+#      url: url_to_poll
+#      intervalSeconds: 300
+#      method: get
 #
 #  - file: sentryModule
 #    params:
@@ -301,7 +301,6 @@ monitoredPrefixesFiles:
 
 rpki:
   vrpProvider: ntt
-  preCacheROAs: true
   refreshVrpListMinutes: 15
   markDataAsStaleAfterMinutes: 120
 
@@ -317,5 +316,5 @@ pidFile: bgpalerter.pid
 maxMessagesPerSecond: 6000
 multiProcess: false
 environment: production
-configVersion: 2
+configVersion: 3
 
