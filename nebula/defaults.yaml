@@ -27,6 +27,12 @@ nebula:
       - 1
     initiating_version: ~
     disconnect_invalid: ~
+    # fingerprints (nebula-cert print) of certs of retired hosts (issued by the v2 CA, valid to 2036)
+    blocklist:
+      - 535001e97a48e72085d51696379ba7ad6352a715e55457914e05702e42619e47  # gw05 v2
+      - 974e3f68f62fe2045c55df407f9359fcbffeff509b389d633da7af3564f43445  # gw05 v1
+      - a1a46bdb34d91ef2e845f003247a6ea50bd0e037b8b845ad0ca01d986ff71567  # gw07 v2
+      - 9497739a9189bc33c360ef5b8cdd431ff0c4d3ad6118bcae4761c42c7d600559  # gw07 v1
 
   am_lighthouse: false
   lighthouses:
