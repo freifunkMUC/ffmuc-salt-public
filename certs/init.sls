@@ -499,6 +499,8 @@ ffmuc-cloudflare-domains-cert:
         -d "ffmeet.net" -d "*.ffmeet.net"
         -d "ffmeet.de" -d "*.ffmeet.de"
         -d "klassenkonferenz.de" -d "*.klassenkonferenz.de"
+        -d "ffmuc.bayern"
+        -d "*.ffmuc.bayern"
         -d "fnmuc.net"
         -d "*.fnmuc.net"
         -d "freie-netze.org"
@@ -512,7 +514,7 @@ ffmuc-cloudflare-domains-cert:
         test -f /etc/letsencrypt/live/ffmuc-cloudflare/fullchain.pem &&
         openssl x509 -noout -checkend 2592000 -in /etc/letsencrypt/live/ffmuc-cloudflare/fullchain.pem &&
         openssl x509 -noout -ext subjectAltName -in /etc/letsencrypt/live/ffmuc-cloudflare/fullchain.pem | grep -q 'DNS:\*.klassenkonferenz.de' &&
-        ! openssl x509 -noout -ext subjectAltName -in /etc/letsencrypt/live/ffmuc-cloudflare/fullchain.pem | grep -q 'ffmuc.bayern'
+        openssl x509 -noout -ext subjectAltName -in /etc/letsencrypt/live/ffmuc-cloudflare/fullchain.pem | grep -q 'DNS:\*.ffmuc.bayern'
     - require:
       - pip: certbot-venv-cloudflare-plugin
       - file: dns_cloudflare_credentials
