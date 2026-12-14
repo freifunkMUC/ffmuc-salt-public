@@ -70,6 +70,11 @@
       "minimumReleaseAge": null
     },
     {
+      "description": "Our Mattermost fork image is our own release: a bump is a deliberate manual rollout, not an upstream rebuild of a pinned tag. Renovate opens the PR, but never merges it itself. Must stay after the automerge rules above: later rules win",
+      "matchDepNames": ["ghcr.io/freifunkmuc/mattermost-ffmuc"],
+      "automerge": false
+    },
+    {
       "description": "No automerge for the mail server (mail01 incl. Roundcube), Komodo itself, the Salt master and Graylog with its OpenSearch: an update that goes wrong takes the management or the mail path down",
       "matchFileNames": [
         "stacks/mail01/**",
