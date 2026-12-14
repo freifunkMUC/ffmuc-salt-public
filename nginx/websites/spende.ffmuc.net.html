@@ -97,6 +97,18 @@
         .site-footer strong { color: var(--text); }
         .footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem 1rem; }
         @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+            .switch { position: relative; display: inline-block; width: 60px; height: 34px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; inset: 0; cursor: pointer; background-color: var(--control); transition: 0.4s; border-radius: 34px; }
+        .slider:before { position: absolute; content: ""; height: 26px; width: 26px; left: 4px; bottom: 4px; background-color: #fff; transition: 0.4s; border-radius: 50%; }
+        input:checked + .slider { background-color: var(--brand); }
+        input:checked + .slider:before { transform: translateX(26px); }
+        input:focus-visible + .slider { outline: 3px solid var(--focus); outline-offset: 2px; }
+        .slider-icon { position: absolute; top: 50%; transform: translateY(-50%); font-size: 14px; color: #fff; pointer-events: none; }
+        .sun-icon { right: 10px; display: block; }
+        .moon-icon { left: 10px; display: none; }
+        input:checked ~ .sun-icon { display: none; }
+        input:checked ~ .moon-icon { display: block; }
     </style>
     <style>
         h2 { margin-top: 2rem; }
@@ -117,6 +129,12 @@
         <div class="wrap">
             <a class="brand" href="https://ffmuc.net/"><img src="data:image/png;base64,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" alt="" width="44" height="44"><span>Freifunk München</span></a>
             <div class="header-tools">
+                <label class="switch">
+                    <input type="checkbox" id="theme-toggle" aria-label="Dark mode">
+                    <span class="slider"></span>
+                    <span class="slider-icon sun-icon">☀️</span>
+                    <span class="slider-icon moon-icon">🌙</span>
+                </label>
                 <div class="language-selector">
             <button onclick="setLanguage('de')" id="btn-de">Deutsch</button>
             <button onclick="setLanguage('en')" id="btn-en">English</button>
@@ -444,6 +462,23 @@
         
         // Run on page load
         window.onload = detectLanguage;
+    </script>
+    <script>
+        (function () {
+            const toggle = document.getElementById("theme-toggle");
+            const stored = localStorage.getItem("theme");
+            if (stored === "dark" || (!stored && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+                document.body.setAttribute("data-theme", "dark");
+                toggle.checked = true;
+            } else if (stored === "light") {
+                document.body.setAttribute("data-theme", "light");
+            }
+            toggle.addEventListener("change", function () {
+                const t = this.checked ? "dark" : "light";
+                document.body.setAttribute("data-theme", t);
+                localStorage.setItem("theme", t);
+            });
+        })();
     </script>
 </body>
 </html>
