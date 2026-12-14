@@ -1,7 +1,7 @@
 ---
 services:
   libretranslate:
-    image: libretranslate/libretranslate:v1.10.0@sha256:6cf78d417741c979a12ba4f9731284b1e66066dc090c8c810174a442e0926ba2
+    image: libretranslate/libretranslate:v1.11.0@sha256:0fc2e45e252c94adb64046e8f21a6635f860bdeceeff1a15283434a7b7f98c30
     restart: always
     environment:
       LT_LOAD_ONLY: "de,en,ar,bg,el,es,fa,fr,hu,it,pl,ro,ru,sq,tr,uk"
