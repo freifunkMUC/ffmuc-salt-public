@@ -6,4 +6,4 @@ Type=oneshot
 Nice=19
 IOSchedulingClass=idle
 TimeoutStartSec=12h
-ExecStart=/usr/local/bin/rustic check --read-data-subset 1%
+ExecStart=/usr/local/bin/rustic check --read-data --read-data-subset 1%
