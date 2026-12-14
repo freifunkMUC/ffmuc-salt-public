@@ -32,7 +32,7 @@ services:
   mattermost:
     depends_on:
       - postgres
-    image: ghcr.io/freifunkmuc/mattermost-ffmuc:12.2.0-ffmuc.1@sha256:e8b54a03edaa41941fcd42d711cf97bcf7fb63c504353708e0fa209a5c3f83bb
+    image: ghcr.io/freifunkmuc/mattermost-ffmuc:12.2.0-ffmuc.1@sha256:45d6d66d5574b399f4f592d78ddfcc8f64ac21bef2d19fbf195473283ac1d5e3
     restart: unless-stopped
     security_opt:
       - no-new-privileges:true
@@ -59,3 +59,4 @@ services:
       MM_EMAILSETTINGS_EMAILBATCHINGBUFFERSIZE: "1000"
     cap_drop:
       - ALL
+dnslookup: 0.001763 | connect: 0.023367 | appconnect: 0.051198 | pretransfer: 0.051430 | starttransfer: 0.297986 | total: 0.301083 | size: 2262
