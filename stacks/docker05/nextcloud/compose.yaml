@@ -68,10 +68,8 @@ services:
       - MYSQL_USER=nextcloud
       - MYSQL_PASSWORD=${MYSQL_PASSWORD}
       - MYSQL_HOST=db
-      # Redis; the old redis.config.php in the data volume reads REDIS_PASSWORD
+      # Redis; redis.config.php (image version) and the session handler read REDIS_HOST_PASSWORD
       - REDIS_HOST=redis
-      - REDIS_PASSWORD=${REDIS_PASSWORD}
-      # the image entrypoint writes the PHP session handler (redis-session.ini) from REDIS_HOST_PASSWORD
       - REDIS_HOST_PASSWORD=${REDIS_PASSWORD}
       - NC_default_phone_region=DE
     volumes:
@@ -113,7 +111,6 @@ services:
       - MYSQL_PASSWORD=${MYSQL_PASSWORD}
       - MYSQL_HOST=db
       - REDIS_HOST=redis
-      - REDIS_PASSWORD=${REDIS_PASSWORD}
       - REDIS_HOST_PASSWORD=${REDIS_PASSWORD}
       - NC_default_phone_region=DE
     volumes:
