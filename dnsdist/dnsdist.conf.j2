@@ -208,8 +208,21 @@ dbr:setSuffixMatchRule({{ prsd.get('seconds', 10) | int }}, "Random-subdomain fl
   return sf >= {{ prsd.get('min_servfails', 50) | int }} and sf > (self.queries + children.queries) * {{ prsd.get('ratio', 0.5) | float }}
 end)
 {%- endif %}
+-- the default eBPF filter parses every UDP payload as plain DNS and drops most encrypted
+-- DNSCrypt queries; detach it from the DNSCrypt binds once their sockets exist
+local dnscryptBpfDetached = false
 function maintenance()
    dbr:apply()
+   if not dnscryptBpfDetached then
+      dnscryptBpfDetached = true
+      for i = 0, getBindCount() - 1 do
+         local fe = getBind(i)
+         if string.find(fe:getType(), "DNSCrypt", 1, true) then
+            local ok, err = pcall(function() fe:detachFilter() end)
+            if not ok then errlog("detaching eBPF filter from " .. fe:toString() .. " failed: " .. tostring(err)) end
+         end
+      end
+   end
 end
 -- Raise ringbuffer size
 setRingBuffersSize(100000)
