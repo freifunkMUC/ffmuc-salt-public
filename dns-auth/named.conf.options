@@ -15,7 +15,6 @@ options {
 	allow-recursion { trusted; };
 	allow-query { trusted; localhost; };
 	allow-transfer { none; };
-	allow-update { none; };
 	version none;
 	hostname none;
 	server-id none;
