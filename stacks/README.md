@@ -81,12 +81,11 @@ pillar komodo:periphery:secrets:<NAME>       master: /srv/docker/salt/pillar/kom
   inside compose files from git. Images that want `*_FILE` get a file that
   lives on the host outside the repo (for example managed by Salt).
 
-Stacks taken over before the pillar existed still use Komodo Core variables
-(`NAME = [[NAME]]` in the Stack environment, under *Settings / Variables* in
-Core). Move them to the pillar one by one, see *Taking a project over*. Until
-then: Komodo writes the environment to `.env` as it is, and compose expands
-`$` in unquoted `.env` values. For a value with `$` (for example an apr1 or
-bcrypt hash), put the reference in single quotes: `NAME = '[[NAME]]'`.
+No stack uses a Komodo Core variable any more (moved to the pillar and dropped
+from Core, 02.11.2026). A value with `$` (an argon2 or bcrypt hash, as the
+Vaultwarden admin token) stays single-quoted in the Stack environment,
+`NAME = '[[NAME]]'`: Komodo writes `.env` as it is and compose expands `$` in
+unquoted values.
 
 | Stack | Secrets |
 |---|---|
