@@ -137,7 +137,7 @@ services:
   web:
     # Unprivileged nginx: listens on 8080, pid and temp files in /tmp.
     # /tmp is a disk-backed anonymous volume, not tmpfs: uploads up to 10G are buffered there.
-    image: nginxinc/nginx-unprivileged:1.31.7-alpine@sha256:b5047b9b76845eac124358373c6852377c52e4b05834a47647e955dd91cb8f1e
+    image: nginx/nginx-unprivileged:1.31.11-alpine@sha256:49e1d0154e09907c0042c8ac6c48b760c3f1a36d0859bbe29be7738134d794b8
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     read_only: true
