@@ -10,7 +10,7 @@ services:
   clickhouse-keeper:
     image: clickhouse/clickhouse-keeper:26.8@sha256:f2580faac63f7053a00dae29773f10c66f83a245a10462634914d88b43b8e236 # \d+\.[38]
   traefik:
-    image: traefik:v3.8@sha256:2726607832a1f9475c4b011547ccc27bba3d29bca70841696e46fd3f3cdaf267 # v\d+\.\d+
+    image: traefik:v3.8@sha256:941d9c397e4e3a22376d0c7d188c441375f42ff6314330a67ab9ea5a21c32968 # v\d+\.\d+
   maxmind-geoipupdate:
     image: ghcr.io/maxmind/geoipupdate:v8@sha256:51e70dd6f16cd3e4d845ac02d09940b10772a75b9d741427d235a78570923c1d
   ipinfo-geoipupdate:
