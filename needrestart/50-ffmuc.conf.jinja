@@ -7,6 +7,12 @@ $nrconf{override_rc}{qr(^systemd-networkd)} = 0;
 $nrconf{override_rc}{qr(^nebula)} = 0;
 $nrconf{override_rc}{qr(^wg-quick@)} = 0;
 $nrconf{override_rc}{qr(^bird)} = 0;
+{%- if grains.id == 'unifi-os.in.ffmuc.net' %}
+
+# UniFi OS Server: a restart drops the controller and the container for about
+# a minute; needrestart still lists it as skipped, restart it in a quiet hour.
+$nrconf{override_rc}{qr(^uosserver)} = 0;
+{%- endif %}
 {%- if grains.id.endswith('.meet.ffmuc.net') or grains.id.startswith('call') %}
 
 # Jitsi: every service here is user facing (prosody, jicofo, videobridge,
