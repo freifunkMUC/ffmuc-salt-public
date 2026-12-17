@@ -2,7 +2,7 @@
 services:
   omada-controller:
     container_name: omada-controller
-    image: mbentley/omada-controller:6.3.0.112@sha256:8125f3eea07e34daabec45d57186d0623af679d16cfee08482ce8737c556eca3
+    image: mbentley/omada-controller:6.3.0.112@sha256:436ee0171489b1334a2bd6ac00205137f32ed79166cfffe5f8348d1495c20aa5
     environment:
       - TZ=Europe/Berlin
       - JAVA_MAX_HEAP_SIZE=3g
