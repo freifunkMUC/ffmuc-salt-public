@@ -93,7 +93,7 @@ services:
         ipv4_address: 192.168.53.2
 
   autodiscover:
-    image: ghcr.io/freifunkmuc/autodiscover-email-settings:2.0.4@sha256:9f5cb65019370a6176bc7167b20574cf9700a8ef5c99c9dec21f1ccf1662fa9a
+    image: ghcr.io/freifunkmuc/autodiscover-email-settings:2.0.4@sha256:42727120b1af2f74d3387155818d862789752c4900e445e1730f72b8c710af19
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8000/mail/config-v1.1.xml"]
