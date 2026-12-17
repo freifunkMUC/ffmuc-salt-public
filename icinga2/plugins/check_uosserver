@@ -7,8 +7,8 @@ WINDOW="6 hours ago"
 WARN=3
 CRIT=6
 uid=$(id -u "$U" 2>/dev/null) || { echo "UNKNOWN - user $U missing"; exit 3; }
-out=$(runuser -u "$U" -- env XDG_RUNTIME_DIR="/run/user/$uid" /usr/bin/podman inspect "$U" \
-  --format '{{.State.Running}} {{.State.Health.Status}} {{.State.StartedAt.Unix}}' 2>/dev/null </dev/null)
+out=$(timeout 20 runuser -u "$U" -- env XDG_RUNTIME_DIR="/run/user/$uid" /usr/bin/podman inspect "$U" \
+  --format '{{.State.Running}} {{.State.Health.Status}} {{.State.StartedAt.Unix}}' 2>/dev/null </dev/null) && [ -n "$out" ] || { echo "UNKNOWN - podman inspect $U failed or timed out"; exit 3; }
 read -r running health started <<<"$out"
 [ "$running" = true ] || { echo "CRITICAL - container $U not running"; exit 2; }
 n=$(journalctl -u "$U.service" --since "$WINDOW" -o cat --no-pager 2>/dev/null | grep -c '^Started ')
