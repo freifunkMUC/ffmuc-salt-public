@@ -34,3 +34,6 @@ nagios	ALL=NOPASSWD:	/usr/local/share/monitoring-plugins/check_zammad_index
 
 # Jitsi dial-in: SIP trunk registration in Asterisk (read only)
 nagios	ALL=NOPASSWD:	/usr/sbin/asterisk -rx pjsip show registrations
+
+# UniFi OS Server: container health of the rootless user (no arguments allowed)
+nagios	ALL=NOPASSWD:	/usr/local/share/monitoring-plugins/check_uosserver ""
