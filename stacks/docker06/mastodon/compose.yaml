@@ -15,7 +15,7 @@ x-mastodon-secrets: &mastodon-secrets
 
 services:
   es:
-    image: public.ecr.aws/opensearchproject/opensearch:2.19.8@sha256:0171f36eee4c50f5251e858458216612c4b86bbf4cba4eb28e3b0708944266cf
+    image: public.ecr.aws/opensearchproject/opensearch:2.19.8@sha256:f4fef1b9cfa153062dc44238c5cd084f598e4e016c1c6bca96c3c350f817937a
     restart: unless-stopped
     environment:
       - discovery.type=single-node
