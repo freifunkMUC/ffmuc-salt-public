@@ -119,7 +119,7 @@ services:
     mem_limit: 24g
 
   streaming:
-    image: ghcr.io/mastodon/mastodon-streaming:v5.0.2@sha256:49eb4addb4f97240ad95cce91173288db8eea4d4f923a14060d6140e6685d4b8
+    image: ghcr.io/mastodon/mastodon-streaming:v5.0.3@sha256:d794fff19fabbb38451d4fa34304e3c07cda5dd9a39d0b77f97f3c8ff5e76f8a
     restart: always
     env_file: env/mastodon.env
     environment:
