@@ -20,7 +20,7 @@ services:
       context: .
       dockerfile: Dockerfile.ipinfo-geoipupdate
   akvorado:
-    image: quay.io/akvorado/akvorado:main@sha256:370078bb7f8f03b20a7485da8d416059047d708be4ca8a14180f681ae6650d3a
+    image: quay.io/akvorado/akvorado:main@sha256:3fa24a5da8e08344ee1837f236f0c950a31d7dc866b2797dc6f96b2bb300579a
     # image: ghcr.io/akvorado/akvorado:main
 
   # observability
