@@ -41,7 +41,7 @@ services:
 
   # Replaces the code in the volume with the image's; keeps the mount points of the host files.
   matomo-install:
-    image: matomo:6.0.0-fpm-alpine@sha256:4dd9e78ff4ac26b46fe5a1d9d81f89304eea06d1ac4e14e6e2dfdace9d35d084
+    image: matomo:6.0.0-fpm-alpine@sha256:b0a4a58de79a693fe369af90f93f92a1e6e3d9ca28676b419cf0da02459f5ae4
     user: "82:82"
     restart: "no"
     cap_drop: [ALL]
@@ -70,7 +70,7 @@ services:
 
   # Migrates the database after a new version, does nothing otherwise.
   matomo-update:
-    image: matomo:6.0.0-fpm-alpine@sha256:4dd9e78ff4ac26b46fe5a1d9d81f89304eea06d1ac4e14e6e2dfdace9d35d084
+    image: matomo:6.0.0-fpm-alpine@sha256:b0a4a58de79a693fe369af90f93f92a1e6e3d9ca28676b419cf0da02459f5ae4
     user: "82:82"
     restart: "no"
     cap_drop: [ALL]
@@ -89,7 +89,7 @@ services:
     command: ["php", "console", "core:update", "--yes", "--no-interaction"]
 
   matomo-app:
-    image: matomo:6.0.0-fpm-alpine@sha256:4dd9e78ff4ac26b46fe5a1d9d81f89304eea06d1ac4e14e6e2dfdace9d35d084
+    image: matomo:6.0.0-fpm-alpine@sha256:b0a4a58de79a693fe369af90f93f92a1e6e3d9ca28676b419cf0da02459f5ae4
     user: "82:82"
     restart: always
     cap_drop: [ALL]
@@ -109,7 +109,7 @@ services:
       - /var/www/html/tmp:uid=82,gid=82
 
   matomo-cron:
-    image: matomo:6.0.0-fpm-alpine@sha256:4dd9e78ff4ac26b46fe5a1d9d81f89304eea06d1ac4e14e6e2dfdace9d35d084
+    image: matomo:6.0.0-fpm-alpine@sha256:b0a4a58de79a693fe369af90f93f92a1e6e3d9ca28676b419cf0da02459f5ae4
     user: "82:82"
     restart: unless-stopped
     cap_drop: [ALL]
