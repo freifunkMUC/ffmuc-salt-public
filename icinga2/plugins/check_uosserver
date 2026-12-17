@@ -1,0 +1,28 @@
+#!/bin/bash
+# UniFi OS Server: container health and starts of uosserver.service in the last 6 hours (journal, so restarts by other tools count too).
+# Runs via sudo because the container belongs to the rootless user uosserver. WARNING from 3, CRITICAL from 6 starts. No arguments.
+cd / || exit 3
+U=uosserver
+WINDOW="6 hours ago"
+WARN=3
+CRIT=6
+uid=$(id -u "$U" 2>/dev/null) || { echo "UNKNOWN - user $U missing"; exit 3; }
+out=$(runuser -u "$U" -- env XDG_RUNTIME_DIR="/run/user/$uid" /usr/bin/podman inspect "$U" \
+  --format '{{.State.Running}} {{.State.Health.Status}} {{.State.StartedAt.Unix}}' 2>/dev/null </dev/null)
+read -r running health started <<<"$out"
+[ "$running" = true ] || { echo "CRITICAL - container $U not running"; exit 2; }
+n=$(journalctl -u "$U.service" --since "$WINDOW" -o cat --no-pager 2>/dev/null | grep -c '^Started ')
+age=$(( $(date +%s) - ${started:-0} ))
+perf="starts=$n;$WARN;$CRIT;0 uptime=${age}s"
+case "$health" in
+  healthy) ;;
+  starting) [ "$age" -le 600 ] || { echo "CRITICAL - container health still starting after $((age / 60)) min|$perf"; exit 2; } ;;
+  unhealthy) echo "CRITICAL - container unhealthy|$perf"; exit 2 ;;
+  *) echo "UNKNOWN - no container health status ($health)|$perf"; exit 3 ;;
+esac
+if [ "$n" -ge "$CRIT" ]; then st=CRITICAL; rc=2
+elif [ "$n" -ge "$WARN" ]; then st=WARNING; rc=1
+else st=OK; rc=0
+fi
+echo "$st - container $health, $n start(s) of $U.service in 6 h, up $((age / 60)) min|$perf"
+exit $rc
