@@ -6,7 +6,7 @@ services:
   redis:
     image: valkey/valkey:9.0@sha256:576f01afef3e5fa0110d73dfc24b33369a16c74c16d5f31846c71fc345355d9d # \d+\.\d+
   clickhouse:
-    image: clickhouse/clickhouse-server:26.8@sha256:eecff5f5565942683ac41ad0a897b8eaf1dbd9fd27c17aee2a755c6a2e1b45f5 # \d+\.[38]
+    image: clickhouse/clickhouse-server:26.8@sha256:9205f6c71a82f334da021f0cabfd8cfab1bdb0e5c249d36dbfc6d99f3801bceb # \d+\.[38]
   clickhouse-keeper:
     image: clickhouse/clickhouse-keeper:26.8@sha256:f2580faac63f7053a00dae29773f10c66f83a245a10462634914d88b43b8e236 # \d+\.[38]
   traefik:
