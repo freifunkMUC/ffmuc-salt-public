@@ -23,7 +23,7 @@ services:
       - /srv/docker/wg-access-server/config.yaml:/config.yaml
       - /lib/modules:/lib/modules:ro
   haproxy:
-    image: haproxy:3.5-alpine@sha256:41a4f3b35868f48abfb9627e7a4d488da2b81874a3c9d2e53b0d3493a09e31a1
+    image: haproxy:3.5-alpine@sha256:e2f143f24f03c0139b94fb8a5bc833e8921c895baec9eb598b643924d51c2e68
     restart: always
     network_mode: host
     user: root:root
