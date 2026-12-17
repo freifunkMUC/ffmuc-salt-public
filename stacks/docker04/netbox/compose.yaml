@@ -47,7 +47,7 @@ services:
   # postgres
   postgres:
     # FFMUC: PostgreSQL 19 on a fresh volume (19 layout, data in 19/docker); the 18 volume stays as way back
-    image: docker.io/postgres:19.0-alpine@sha256:5ff02674c0b20dbb699e58729e56619dec69c9f3f691f303b629c0326f552c89
+    image: docker.io/postgres:19.0-alpine@sha256:6b82e2d3451fb17269ec8993e3aaad8e02f8d729c8c207a0a3cb83a3e938b6b8
     healthcheck:
       test: pg_isready -q -t 2 -d $$POSTGRES_DB -U $$POSTGRES_USER
       start_period: 20s
