@@ -77,7 +77,7 @@ services:
     restart: unless-stopped
     <<: *hardening
     mem_limit: 384m
-    image: memcached:1.6.47-alpine@sha256:d456609da3d502a7b565fc9a3efdc1477d7e2ccb9e3d94c289446973d175b394
+    image: memcached:1.6.47-alpine@sha256:6cddaa7796e9322de7ca2778b48ed7878c51b6514acaa68773f3282a75c76f32
   zammad-redis:
     restart: unless-stopped
     security_opt: ["no-new-privileges:true"]
