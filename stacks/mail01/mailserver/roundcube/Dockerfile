@@ -2,7 +2,7 @@
 # for palette changes (skins/elastic/README.md); rebuilt on every Roundcube update, so the CSS always matches.
 FROM roundcube/roundcubemail:1.7.7-apache-nonroot@sha256:f769f335f4a0dd21f332e09a966df172ba29720933a232335ac9ca43dc514ba4 AS roundcube
 
-FROM node:26.15.0-alpine@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e AS skin
+FROM node:26.15.0-alpine@sha256:df75aada7d777a1df91caffb68473c444bd6c9704280d878e6d66b4f638a58d3 AS skin
 # renovate: datasource=npm depName=less
 ARG LESS_VERSION=4.9.1
 # renovate: datasource=npm depName=less-plugin-clean-css
