@@ -2,6 +2,9 @@
 # grafana
 #
 {% if 'grafana_server' in salt['pillar.get']('netbox:tag_list', []) %}
+{#- renovate: datasource=deb depName=grafana registryUrl=https://apt.grafana.com?suite=stable&components=main&binaryArch=amd64 #}
+{%- set grafana_base_version = '13.3.2' %}
+{%- set grafana_version = salt['config.get']('netbox:config_context:grafana:version', grafana_base_version) %}
 
 grafana-repo-key:
   cmd.run:
@@ -22,7 +25,7 @@ grafana:
 # install grafana, pinned and held (bump by PR; per host override: NetBox context grafana.version)
   pkg.installed:
     - name: grafana
-    - version: '{{ salt['config.get']('netbox:config_context:grafana:version', '13.3.2') }}'
+    - version: '{{ grafana_version }}'
     - hold: True
     - require:
       - pkgrepo: grafana

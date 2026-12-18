@@ -5,6 +5,7 @@
 ###
 
 {#- Same version as the manager image in stacks/docker07/wazuh/compose.yaml #}
+{#- renovate: datasource=github-releases depName=wazuh/wazuh extractVersion=^v(?<version>.+)$ #}
 {%- set wazuh_version = '4.14.11' %}
 {#- Jitsi hosts (nebula-meet only) reach the manager on its nebula-meet address; override: pillar wazuh:manager_address or NetBox context wazuh.manager_address #}
 {%- set manager = salt['pillar.get']('wazuh:manager_address', salt['pillar.get']('netbox:config_context:wazuh:manager_address',

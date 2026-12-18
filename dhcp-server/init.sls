@@ -19,7 +19,9 @@ netaddr-dhcp:
 {%- if use_kea %}
 {#- Pinned like pdns-recursor/dnsdist; all Kea packages must share one
     version, the hooks check the Kea version they were built for. #}
-{%- set kea_version = salt['config.get']('netbox:config_context:kea:version', '3.0.5-isc20261026134027') %}
+{#- renovate: datasource=deb depName=isc-kea-common registryUrl=https://dl.cloudsmith.io/public/isc/kea-3-0/deb/ubuntu?suite=noble&components=main&binaryArch=amd64 #}
+{%- set kea_base_version = '3.0.5-isc20261026134027' %}
+{%- set kea_version = salt['config.get']('netbox:config_context:kea:version', kea_base_version) %}
 {%- set vrf = 'vrf_external' in salt['grains.get']('ip_interfaces', {}) %}
 
 isc-dhcp-server:

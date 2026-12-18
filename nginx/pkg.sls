@@ -13,7 +13,10 @@ nginx-repo-key:
     - require:
       - cmd: nginx-repo-key
 
-{%- set nginx_pkg_version = salt['config.get']('netbox:config_context:nginx:version', '1.30.8-1~' ~ grains.oscodename) %}
+{#- stable branch of nginx.org (package version without the -1~codename suffix) #}
+{#- renovate: datasource=deb depName=nginx registryUrl=http://nginx.org/packages/ubuntu?suite=noble&components=nginx&binaryArch=amd64 extractVersion=^(?<version>\d+\.\d+\.\d+)-1~noble #}
+{%- set nginx_base_version = '1.30.8' %}
+{%- set nginx_pkg_version = salt['config.get']('netbox:config_context:nginx:version', nginx_base_version ~ '-1~' ~ grains.oscodename) %}
 nginx-pkg:
   pkg.installed:
     - name: nginx
