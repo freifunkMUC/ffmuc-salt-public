@@ -23,7 +23,7 @@ update-repo:
       - file: haproxy-ppa
 
 {#- renovate: datasource=deb depName=haproxy-awslc registryUrl=https://www.haproxy.com/download/haproxy/performance/ubuntu/ha34?suite=noble&components=main&binaryArch=amd64 versioning=deb #}
-{%- set haproxy_version = '3.4.9-0+ha34+ubuntu24.04u1' %}
+{%- set haproxy_version = '3.4.10-0+ha34+ubuntu24.04u1' %}
 {#- The repo builds each version per Ubuntu release (suffix ubuntu<release>u<n>): pin the upstream part, match the host's release #}
 haproxy:
   pkg.installed:
