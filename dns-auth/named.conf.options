@@ -13,7 +13,14 @@ options {
 
 	recursion yes;
 	allow-recursion { trusted; };
+	allow-query { trusted; localhost; };
 	allow-transfer { none; };
+	version none;
+	hostname none;
+	server-id none;
+	minimal-responses yes;
+	edns-udp-size 1232;
+	max-udp-size 1232;
 	dnssec-validation auto;
 	auth-nxdomain no;    # conform to RFC1035
 	{%- if "dnsdist" in salt['pillar.get']('netbox:tag_list', []) %}

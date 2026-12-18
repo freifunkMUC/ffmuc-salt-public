@@ -68,6 +68,9 @@ apparmor-reload:
     - source: salt://dns-auth/named.conf.local
     - template: jinja
     - show_changes: False
+    - user: root
+    - group: bind
+    - mode: "0640"
     - require:
       - pkg: bind9
     - watch_in:
