@@ -87,7 +87,7 @@ services:
   web:
     # You can uncomment the following line if you want to not use the prebuilt image, for example if you have local code changes
     # build: .
-    image: ghcr.io/mastodon/mastodon:v5.0.3@sha256:4f415b8f9cdca28f38a831081a48dddedccd6594cdc020cea0c0bf9da5725ea0
+    image: ghcr.io/mastodon/mastodon:v5.0.4@sha256:f1336c1c8e0540f36d6dbc1e6ae335696b489d4cdf8896dbc18ccc6380dd0771
     restart: always
     env_file: env/mastodon.env
     command: bundle exec puma -C config/puma.rb
@@ -147,7 +147,7 @@ services:
   sidekiq-pull:
     # You can uncomment the following line if you want to not use the prebuilt image, for example if you have local code changes
     # build: .
-    image: ghcr.io/mastodon/mastodon:v5.0.3@sha256:4f415b8f9cdca28f38a831081a48dddedccd6594cdc020cea0c0bf9da5725ea0
+    image: ghcr.io/mastodon/mastodon:v5.0.4@sha256:f1336c1c8e0540f36d6dbc1e6ae335696b489d4cdf8896dbc18ccc6380dd0771
     restart: always
     env_file: env/mastodon.env
     command: bundle exec sidekiq -q push -q pull -c 50
@@ -171,7 +171,7 @@ services:
     mem_limit: 2g
 
   sidekiq-ingress:
-    image: ghcr.io/mastodon/mastodon:v5.0.3@sha256:4f415b8f9cdca28f38a831081a48dddedccd6594cdc020cea0c0bf9da5725ea0
+    image: ghcr.io/mastodon/mastodon:v5.0.4@sha256:f1336c1c8e0540f36d6dbc1e6ae335696b489d4cdf8896dbc18ccc6380dd0771
     restart: always
     env_file: env/mastodon.env
     environment:
@@ -195,7 +195,7 @@ services:
     mem_limit: 2g
 
   sidekiq-scheduler:
-    image: ghcr.io/mastodon/mastodon:v5.0.3@sha256:4f415b8f9cdca28f38a831081a48dddedccd6594cdc020cea0c0bf9da5725ea0
+    image: ghcr.io/mastodon/mastodon:v5.0.4@sha256:f1336c1c8e0540f36d6dbc1e6ae335696b489d4cdf8896dbc18ccc6380dd0771
     restart: always
     env_file: env/mastodon.env
     environment:
@@ -220,7 +220,7 @@ services:
 
 
   sidekiq-default:
-    image: ghcr.io/mastodon/mastodon:v5.0.3@sha256:4f415b8f9cdca28f38a831081a48dddedccd6594cdc020cea0c0bf9da5725ea0
+    image: ghcr.io/mastodon/mastodon:v5.0.4@sha256:f1336c1c8e0540f36d6dbc1e6ae335696b489d4cdf8896dbc18ccc6380dd0771
     restart: always
     env_file: env/mastodon.env
     environment:
