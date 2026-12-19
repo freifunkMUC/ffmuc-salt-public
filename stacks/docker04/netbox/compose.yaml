@@ -73,6 +73,7 @@ services:
   redis:
     # FFMUC: stay on the running Valkey major for now (clean rollback); upstream: 9.1
     image: docker.io/valkey/valkey:9.2.2-alpine@sha256:ae04a5023e8dcdcf6aee74542ca38e1e55769bad888e7b2fb99c232b6a63b21a
+    user: "999:1000"  # owner of the volume
     command:
       - sh
       - -c # this is to evaluate the $REDIS_PASSWORD from the env
@@ -86,8 +87,6 @@ services:
     restart: always
     cap_drop:
       - ALL
-    cap_add:
-      - DAC_OVERRIDE
     security_opt:
       - no-new-privileges:true
     mem_limit: 128m
@@ -97,6 +96,7 @@ services:
   redis-cache:
     # FFMUC: stay on the running Valkey major for now (clean rollback); upstream: 9.1
     image: docker.io/valkey/valkey:9.2.2-alpine@sha256:ae04a5023e8dcdcf6aee74542ca38e1e55769bad888e7b2fb99c232b6a63b21a
+    user: "999:1000"  # owner of the volume
     command:
       - sh
       - -c # this is to evaluate the $REDIS_PASSWORD from the env
@@ -105,8 +105,6 @@ services:
     restart: always
     cap_drop:
       - ALL
-    cap_add:
-      - DAC_OVERRIDE
     security_opt:
       - no-new-privileges:true
     mem_limit: 128m
