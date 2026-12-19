@@ -1,0 +1,16 @@
+[Unit]
+Description=Install the latest FreifunkMeet release into apt.ffmuc.net/ffmeet
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/ffmeet-downloader
+Nice=10
+IOSchedulingClass=idle
+TimeoutStartSec=2h
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+ReadWritePaths=/srv/www/apt.ffmuc.net

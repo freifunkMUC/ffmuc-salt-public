@@ -16,11 +16,36 @@
     - source: salt://github-downloader/xrx500-downloader
     - mode: "0755"
 
-# xrx500-downloader unpacks GitHub Actions artifacts, which are zip files.
+# xrx500-downloader unpacks GitHub Actions artifacts, which are zip files; ffmeet-downloader reads the API with jq.
 github-downloader-dependencies:
   pkg.installed:
     - pkgs:
       - unzip
+      - jq
+
+{%- for unit in ["service", "timer"] %}
+/etc/systemd/system/ffmuc-ffmeet-downloader.{{ unit }}:
+  file.managed:
+    - source: salt://github-downloader/ffmuc-ffmeet-downloader.{{ unit }}
+{%- endfor %}
+
+systemd-reload-ffmuc-ffmeet-downloader:
+  cmd.run:
+    - name: systemctl --system daemon-reload
+    - onchanges:
+      - file: /etc/systemd/system/ffmuc-ffmeet-downloader.service
+      - file: /etc/systemd/system/ffmuc-ffmeet-downloader.timer
+
+ffmuc-ffmeet-downloader-timer:
+  service.running:
+    - name: ffmuc-ffmeet-downloader.timer
+    - enable: True
+    - require:
+      - cmd: systemd-reload-ffmuc-ffmeet-downloader
+      - file: /usr/local/bin/ffmeet-downloader
+      - pkg: github-downloader-dependencies
+    - watch:
+      - file: /etc/systemd/system/ffmuc-ffmeet-downloader.timer
 
 {# GitHub only serves workflow artifacts to authenticated clients, even for public repositories.
    xrx500-downloader reads its token from this file. #}
