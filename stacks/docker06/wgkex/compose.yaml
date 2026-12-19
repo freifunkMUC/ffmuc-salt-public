@@ -3,6 +3,7 @@ services:
   broker:
     image: ghcr.io/freifunkmuc/wgkex:v0.6.13@sha256:2cef52a4b548a3ce3640483f09c5a22dd491178853070e1eb26b91f6b3d8287c
     command: broker
+    user: "65532:65532"  # owner of the ipam-snapshot volume
     restart: unless-stopped
     depends_on:
       vernemq:
