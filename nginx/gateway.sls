@@ -15,7 +15,7 @@ nginx-gateway-ubuntu-modules:
 # njs for the stream server that answers the Gluon uplink check (see nginx.conf and njs/gw_uplink.js).
 # The module package must have the same nginx version as nginx-pkg.
 {#- renovate: datasource=deb depName=nginx-module-njs registryUrl=http://nginx.org/packages/ubuntu?suite=noble&components=nginx&binaryArch=amd64 extractVersion=^(?<version>\d+\.\d+\.\d+\+\d+\.\d+\.\d+)-1~noble #}
-{%- set njs_base_version = '1.30.8+1.0.2' %}
+{%- set njs_base_version = '1.30.9+1.0.2' %}
 {%- set njs_pkg_version = salt['config.get']('netbox:config_context:nginx:njs_version', njs_base_version ~ '-1~' ~ grains.oscodename) %}
 nginx-module-njs:
   pkg.installed:

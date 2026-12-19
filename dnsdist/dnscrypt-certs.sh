@@ -9,7 +9,7 @@
 set -euo pipefail
 key=$(readlink -f "${1:?provider key file}"); out=$(readlink -f "${2:?output dir}"); days=${3:-365}
 # renovate: datasource=docker depName=powerdns/dnsdist-21
-image=powerdns/dnsdist-21:2.1.3
+image=powerdns/dnsdist-21:2.1.4
 serial=${SERIAL:-$(date +%Y%m%d)}; from=$(( $(date +%s) - 3600 )); until=$(( from + days * 86400 ))
 umask 077; mkdir -p "$out"
 cat > "$out/gen.lua" <<LUA
