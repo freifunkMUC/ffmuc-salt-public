@@ -50,9 +50,12 @@ COMMIT
 -A INPUT -i wg-nodes -p udp -m multiport --dports 53,123 -j ACCEPT
 -A INPUT -i wg-nodes -p tcp -m tcp --dport 53 -j ACCEPT
 -A INPUT -i wg-nodes -p udp -m udp --sport 1001 -j ACCEPT -m comment --comment "respondd replies to polld"
+{#- Other responders on the nodes answer from any port to polld's fixed port (parker/polld/polld.yaml.jinja) #}
+-A INPUT -i wg-nodes -p udp -m udp --dport 11002 -j ACCEPT -m comment --comment "respondd replies to polld"
 {#- polld also asks the nodes of the other gateways; their replies arrive on the uplink and often match no conntrack entry #}
 {%- for prefix in ['2001:678:e68::/48', '2001:678:ed0::/48'] %}
 -A INPUT -i {{ uplink['interface'] }} -s {{ prefix }} -p udp -m udp --sport 1001 -j ACCEPT -m comment --comment "respondd replies to polld"
+-A INPUT -i {{ uplink['interface'] }} -s {{ prefix }} -p udp -m udp --dport 11002 -j ACCEPT -m comment --comment "respondd replies to polld"
 {%- endfor %}
 {#- Public (not from inside the tunnels): WireGuard (wgkex) and Nebula; BGP to the upstream only #}
 -A INPUT ! -i wg-nodes -p udp -m udp --dport {{ wireguard_port }} -j ACCEPT
