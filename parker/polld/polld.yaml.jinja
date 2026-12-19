@@ -3,6 +3,10 @@ yanic:
   host: '::1'
   port: 11001
 
+# Fixed port for queries and replies, accepted in iptables/files/parker-gateway_rules.v6.jinja
+listen:
+  port: 11002
+
 # List of respondd topics to query
 respondd_topics:
   - nodeinfo
