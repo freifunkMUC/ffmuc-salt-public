@@ -46,7 +46,7 @@ services:
   # Erlang distribution (9100-9109) on nebula0, metrics/health 127.0.0.1:8888, ws 127.0.0.1:18080 (unused).
   vernemq:
     # freifunkMUC/vernemq-docker, built from source (Apache-2.0, no EULA image)
-    image: ghcr.io/freifunkmuc/vernemq-docker:2.2.1@sha256:d828f3f8becf0b3b875deed5e1e5553f0430c4be9188a7dfef932a948e768b91
+    image: ghcr.io/freifunkmuc/vernemq-docker:2.2.1@sha256:0023dac7543b0aa7b97317b1e5fc7ba2de657500d015fb921dfd857e62564202
     container_name: mqtt_vernemq
     network_mode: host
     restart: unless-stopped
