@@ -44,7 +44,7 @@ Rollback of each step: revert the forwarder or proxy line; gw04 keeps its own ou
 ## Notes
 
 - Images: `yanic` is `ghcr.io/freifunkmuc/yanic:main`, pinned by digest and built by `freifunkMUC/yanic`;
-  `unified-respondd` is built here from PyPI `0.2.0`. Both run unprivileged, read-only, no
-  capabilities (`NET_RAW` for the latter).
+  `unified-respondd` is `ghcr.io/freifunkmuc/unified-respondd:0.2.0`, pinned by digest and built by
+  `freifunkMUC/unified_respondd`. Both run unprivileged, read-only, no capabilities (`NET_RAW` for the latter).
 - yanic and `web` have no useful health check (distroless, no shell); watch the age of `meshviewer.json`.
 - `/internal/meshviewer.json` (with owner contacts) is written as on gw04; no reader is known.
