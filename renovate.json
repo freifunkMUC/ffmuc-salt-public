@@ -206,6 +206,19 @@
       "prBodyNotes": ["Add the sha256 of every release asset to `defaults.yaml` in this PR before merging, otherwise `source_hash` fails."]
     },
     {
+      "description": "nginx.org package and njs module of the gateways move together (the module must match the nginx version); both restart nginx on the webfrontends and gateways at the next Salt run",
+      "matchManagers": ["custom.regex"],
+      "matchDepNames": ["nginx", "nginx-module-njs"],
+      "groupName": "nginx",
+      "prBodyNotes": ["Rolling this out restarts nginx on all webfrontends and gateways: roll out one host per site at a time, webfrontends drained first."]
+    },
+    {
+      "description": "The Matomo plugin archive is verified by sha256 in the compose file, Renovate cannot fill it in",
+      "matchPackageNames": ["Digitalist-Open-Cloud/Matomo-Plugin-RebelOIDC"],
+      "addLabels": ["hashes-needed"],
+      "prBodyNotes": ["Set `SHA256` next to `VERSION` in `stacks/docker04/matomo/compose.yaml` to the sha256 of the new release archive in this PR, otherwise the container fails to start."]
+    },
+    {
       "matchPackageNames": ["open-mesh-mirror/batman-adv"],
       "prBodyNotes": ["Check that the release builds against the gateway kernels (comment in `systemd-networkd/init.sls`) and move the old version to `batman_old_versions`."]
     },
@@ -241,7 +254,7 @@
     {
       "customType": "regex",
       "description": "Versions in Salt states and defaults, marked with a `renovate:` comment on the line above",
-      "managerFilePatterns": ["/(^|/)defaults\\.yaml$/", "/(^|/)init\\.sls$/"],
+      "managerFilePatterns": ["/(^|/)defaults\\.yaml$/", "/(^|/)init\\.sls$/", "/^nginx/(pkg|gateway)\\.sls$/"],
       "matchStrings": [
         "renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: registryUrl=(?<registryUrl>\\S+))?(?: extractVersion=(?<extractVersion>\\S+))?(?: versioning=(?<versioning>\\S+))?[^\\n]*\\n[^\\n]*?(?:version: |_(?:version|release) = ['\"])(?<currentValue>[^'\"\\s]+)"
       ]
@@ -254,6 +267,30 @@
         "renovate: datasource=git-refs depName=(?<depName>\\S+) branch=(?<currentValue>\\S+)[^\\n]*\\n[^\\n]*?rev: (?<currentDigest>[0-9a-f]{40})"
       ],
       "datasourceTemplate": "git-refs"
+    },
+    {
+      "customType": "regex",
+      "description": "Test dependencies pinned in CI workflows (`pip install name==x.y.z`), marked with a `renovate: datasource=pypi depName=<name>` comment two lines above",
+      "managerFilePatterns": ["/^\\.github/workflows/[^/]+\\.ya?ml$/"],
+      "matchStrings": [
+        "renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)[^\\n]*\\n[^\\n]*\\n[^\\n]*?pip install \\S+==(?<currentValue>[^\\s'\"]+)"
+      ]
+    },
+    {
+      "customType": "regex",
+      "description": "Plugin release in the Matomo stack (`VERSION:` below the marker; the sha256 next to it is not touched)",
+      "managerFilePatterns": ["/^stacks/docker04/matomo/compose\\.yaml$/"],
+      "matchStrings": [
+        "renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)[^\\n]*\\n\\s*VERSION: (?<currentValue>[^\\s'\"]+)"
+      ]
+    },
+    {
+      "customType": "regex",
+      "description": "Image tag in helper scripts (`name=image:tag` below a `renovate: datasource=docker depName=<image>` comment)",
+      "managerFilePatterns": ["/^dnsdist/dnscrypt-certs\\.sh$/"],
+      "matchStrings": [
+        "renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)[^\\n]*\\n\\s*\\w+=\\S+?:(?<currentValue>[^@\\s'\"]+)"
+      ]
     }
   ]
 }
