@@ -409,3 +409,8 @@ prosody-bosh-cleanup-timer:
       - cmd: systemd-reload-prosody-bosh-cleanup
 
 {% endif %}{# if jitsi.prosody.enabled #}
+
+# Prosody logs (client addresses) are kept 7 days.
+/etc/logrotate.d/prosody:
+  file.managed:
+    - source: salt://jitsi/prosody/files/logrotate
