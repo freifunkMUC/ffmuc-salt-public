@@ -1,0 +1,99 @@
+#!/usr/bin/python3
+# Ask validating resolvers for the SOA of each signed zone. SERVFAIL that goes away with checking disabled means
+# the zone is broken for everyone behind a validating resolver: CRITICAL. No resolver confirms the zone: WARNING.
+
+import argparse
+import random
+import socket
+import struct
+import sys
+from concurrent.futures import ThreadPoolExecutor
+
+OK, WARNING, CRITICAL, UNKNOWN = 0, 1, 2, 3
+DEFAULT_RESOLVERS = ["1.1.1.1", "9.9.9.9", "5.1.66.255", "185.150.99.255"]
+
+
+def ask(resolver, zone, timeout, checking_disabled=False):
+    """One SOA query over UDP; returns (rcode, AD flag), or None without an answer."""
+    qid = random.randrange(65536)
+    qname = b"".join(bytes([len(p)]) + p.encode("ascii") for p in zone.strip(".").split(".")) + b"\0"
+    packet = struct.pack(">HHHHHH", qid, 0x0110 if checking_disabled else 0x0100, 1, 0, 0, 1)  # RD, CD
+    packet += qname + struct.pack(">HH", 6, 1)
+    packet += b"\0" + struct.pack(">HHIH", 41, 1232, 0x8000, 0)  # EDNS with the DO bit
+    with socket.socket(socket.AF_INET6 if ":" in resolver else socket.AF_INET, socket.SOCK_DGRAM) as sock:
+        sock.settimeout(timeout)
+        try:
+            sock.connect((resolver, 53))
+            sock.send(packet)
+            while True:
+                data = sock.recv(4096)
+                if len(data) >= 12 and data[:2] == packet[:2]:
+                    return data[3] & 0x0F, bool(data[3] & 0x20)
+        except OSError:
+            return None
+
+
+def state(resolver, zone, timeout):
+    """confirmed, unconfirmed, broken (fails validation) or failed (says nothing about the signatures)."""
+    for _ in range(2):
+        answer = ask(resolver, zone, timeout)
+        if answer and answer[0] == 0:
+            return "confirmed" if answer[1] else "unconfirmed"
+    if answer and answer[0] == 2:
+        unchecked = ask(resolver, zone, timeout, checking_disabled=True)
+        if unchecked and unchecked[0] == 0:
+            return "broken"
+    return "failed"
+
+
+def judge(results):
+    """results: {zone: {resolver: state}}; returns (exit code, text)."""
+    broken, unsigned, silent = [], [], []
+    for zone, states in results.items():
+        bad = [r for r, s in states.items() if s == "broken"]
+        if bad:
+            broken.append(f"{zone} at {', '.join(bad)}")
+        elif all(s == "failed" for s in states.values()):
+            silent.append(zone)
+        elif "confirmed" not in states.values():
+            unsigned.append(zone)
+    parts = []
+    if broken:
+        parts.append(f"validation fails: {'; '.join(broken)}")
+    if unsigned:
+        parts.append(f"not confirmed by any resolver (DS missing?): {', '.join(unsigned)}")
+    if silent:
+        parts.append(f"no usable answer: {', '.join(silent)}")
+    if broken:
+        return CRITICAL, " - ".join(parts)
+    if unsigned:
+        return WARNING, " - ".join(parts)
+    if silent:
+        return UNKNOWN, " - ".join(parts)
+    return OK, f"{len(results)} zones confirmed"
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Check signed zones through validating resolvers")
+    parser.add_argument("--zone", action="append", required=True, help="signed zone (repeatable)")
+    parser.add_argument("--resolver", action="append", help="validating resolver (repeatable), replaces the defaults")
+    parser.add_argument("--timeout", type=float, default=2.0)
+    args = parser.parse_args()
+
+    resolvers = args.resolver or DEFAULT_RESOLVERS
+    jobs = [(resolver, zone) for zone in args.zone for resolver in resolvers]
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        states = list(pool.map(lambda job: state(*job, args.timeout), jobs))
+    results = {zone: {} for zone in args.zone}
+    for (resolver, zone), result in zip(jobs, states):
+        results[zone][resolver] = result
+
+    code, text = judge(results)
+    print(f"{('OK', 'WARNING', 'CRITICAL', 'UNKNOWN')[code]} - {text}")
+    for zone, by_resolver in results.items():
+        print(f"{zone}: {', '.join(f'{r} {s}' for r, s in by_resolver.items())}")
+    return code
+
+
+if __name__ == "__main__":
+    sys.exit(main())
