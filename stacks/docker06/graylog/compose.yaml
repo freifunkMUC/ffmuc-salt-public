@@ -36,6 +36,10 @@ services:
     hostname: "datanode"
     environment:
       GRAYLOG_DATANODE_NODE_ID_FILE: "/var/lib/graylog-datanode/node-id"
+      # Accept a renewed certificate although the container address (a SAN) has changed since the start;
+      # otherwise OpenSearch keeps the old one until it expires
+      opensearch.plugins.security.ssl.http.enforce_cert_reload_dn_verification: "false"
+      opensearch.plugins.security.ssl.transport.enforce_cert_reload_dn_verification: "false"
       # GRAYLOG_DATANODE_PASSWORD_SECRET and GRAYLOG_PASSWORD_SECRET MUST be the same value
       GRAYLOG_DATANODE_PASSWORD_SECRET: "${GRAYLOG_PASSWORD_SECRET:?Please configure GRAYLOG_PASSWORD_SECRET in the .env file}"
       GRAYLOG_DATANODE_MONGODB_URI: "mongodb://mongodb:27017/graylog"
