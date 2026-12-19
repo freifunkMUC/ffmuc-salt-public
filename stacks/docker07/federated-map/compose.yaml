@@ -1,7 +1,7 @@
 ---
 services:
   map:
-    image: ghcr.io/freifunkmuc/freifunk-map-modern:sha-1e7f28e@sha256:aafbdb428cb10217129626d922223aae96bb2281ab4b8d8dc66d30a851396157
+    image: ghcr.io/freifunkmuc/freifunk-map-modern:sha-d9a134f@sha256:8b7313ec146741ceabe68fa9966e4571c4c4f60c50447bc73c95303f12e7ee29
     command: ["/config.federation.json"]
     restart: unless-stopped
     read_only: true

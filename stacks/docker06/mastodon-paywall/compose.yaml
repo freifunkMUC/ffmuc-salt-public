@@ -1,7 +1,7 @@
 ---
 services:
   mastodon-paywall:
-    image: ghcr.io/freifunkmuc/mastodon-paywall:v0.3.1@sha256:484c3f9ee344b36c7cb057320b249d29b4485e3ed8e5cd1b11e2850f44b2dc42
+    image: ghcr.io/freifunkmuc/mastodon-paywall:v0.3.2@sha256:67d0c86f9b06f8c1a5bd28e987f77ec30740f52e97c3097a18b6036cb3376f2b
     container_name: mastodon-paywall
     restart: always
     environment:
