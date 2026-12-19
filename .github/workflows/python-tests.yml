@@ -33,6 +33,8 @@ jobs:
         run: python3 -m unittest discover -s certs/tests -v
       - name: dns-auth reverse DNS
         run: python3 -m unittest discover -s dns-auth/tests -v
+      - name: icinga2 checks
+        run: python3 -m unittest discover -s icinga2/tests -v
       - name: parker-respondd
         run: python3 -m unittest discover -s parker/respondd/tests -v
       - name: wazuh digest
