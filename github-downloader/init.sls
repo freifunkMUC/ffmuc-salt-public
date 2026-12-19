@@ -11,6 +11,10 @@
   file.managed:
     - source: salt://github-downloader/firmware-legacy-merger
     - mode: "0755"
+/usr/local/bin/firmware-erx-stage1:
+  file.managed:
+    - source: salt://github-downloader/firmware-erx-stage1
+    - mode: "0755"
 /usr/local/bin/xrx500-downloader:
   file.managed:
     - source: salt://github-downloader/xrx500-downloader
