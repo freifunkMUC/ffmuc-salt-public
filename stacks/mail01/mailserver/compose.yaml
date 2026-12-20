@@ -53,6 +53,7 @@ services:
       - ./config/rspamd/modules.d/kits_header_google_group.conf:/etc/rspamd/modules.d/kits_header_google_group.conf
       - ./config/rspamd/override.d/composites.conf:/tmp/docker-mailserver/rspamd/override.d/composites.conf:ro
       - ./config/rspamd/override.d/dkim_signing.conf:/etc/rspamd/override.d/dkim_signing.conf:ro
+      - ./config/rspamd/override.d/settings.conf:/etc/rspamd/override.d/settings.conf:ro
     cap_add:
       - NET_ADMIN
     networks:
