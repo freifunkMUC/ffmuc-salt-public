@@ -21,6 +21,9 @@ directory is cleaned, so a host that drops out disappears from Icinga):
   Hosts without that (the Jitsi hosts in `nebula-meet`) get `icinga2_agentless` until they are switched (below).
 - Agentless hosts have `vars.agentless = true`; every rule that runs a check on the agent has
   `ignore where host.vars.agentless`. Add that line to new rules with `command_endpoint`.
+- `static_hosts.yaml` may set `tags` and `zpool_by_ssh: true`: the master then runs `check_zpool` over SSH
+  (`ffmuc_zpool_ssh`, key `/etc/icinga2/ssh/zpool` and `known_hosts` next to it, both outside Salt). On the host the
+  key is restricted in `authorized_keys` to that one plugin, so no agent, certificate or extra port is needed.
 - A host in `static_hosts.yaml` is skipped once a minion of the same name has one of the two tags.
 - A minion only appears after it has answered the mine (`salt-run manage.down` lists those that do not).
 
