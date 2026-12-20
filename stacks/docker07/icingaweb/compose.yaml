@@ -80,7 +80,7 @@ services:
       ICINGADB_REDIS_PASSWORD: ${REDIS_PASSWORD:?}
 
   icingaweb:
-    image: icinga/icingaweb2:2.14.1@sha256:6dbbe718703dd5ea6051ca5b630304f99f17fcd75970b78c31f91b2c2d759d2f
+    image: icinga/icingaweb2:2.14.1@sha256:263372aeb338a752373a6bb4336fe4de0efaff5e575d065cf1acc36d522ff9a3
     restart: unless-stopped
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
