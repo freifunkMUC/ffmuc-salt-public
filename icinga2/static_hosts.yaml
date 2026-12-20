@@ -4,14 +4,19 @@
 # A host listed here is skipped as soon as a minion of the same name has the
 # NetBox tag icinga2_client or icinga2_agentless, so moving it to an agent later
 # needs no change here.
+# Optional keys: tags (host.vars.tags), zpool_by_ssh (check_zpool from the master over SSH, see README).
 member01.vms.ffmuc.net:
   address: 46.226.127.196
   location: MUC01
   notes: Incus host for members, VM on vm-host01
+  tags: [zfs]
+  zpool_by_ssh: true
 member02.vms.ffmuc.net:
   address: 141.98.138.194
   location: VIE01
   notes: Incus host for members, VM on vm-host05
+  tags: [zfs]
+  zpool_by_ssh: true
 ft01.in.ffmuc.net:
   address: 5.1.66.10
   location: VIE01

@@ -415,6 +415,8 @@ Cleanup /etc/icinga2/zones.d/master/ffmuc-conf.d/hosts/generated/:
         role: {{ host.get('role', '') | yaml_dquote }}
         location: {{ host.get('location', '') | yaml_dquote }}
         notes: {{ host.get('notes', '') | yaml_dquote }}
+        tags: {{ host.get('tags', []) | tojson }}
+        zpool_by_ssh: {{ host.get('zpool_by_ssh', False) }}
     - require:
       - file: Create /etc/icinga2/zones.d/master/ffmuc-conf.d/hosts/generated/
     - require_in:

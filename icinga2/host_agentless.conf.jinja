@@ -21,4 +21,10 @@ object Host "{{ node_id }}" {
 	{%- if notes %}
 	notes = "{{ notes }}"
 	{%- endif %}
+	{%- if tags | default([]) %}
+	vars.tags = {{ tags | tojson }}
+	{%- endif %}
+	{%- if zpool_by_ssh | default(false) %}
+	vars.zpool_by_ssh = true
+	{%- endif %}
 }
