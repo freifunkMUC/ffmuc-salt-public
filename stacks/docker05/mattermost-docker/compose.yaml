@@ -32,7 +32,7 @@ services:
   mattermost:
     depends_on:
       - postgres
-    image: ghcr.io/freifunkmuc/mattermost-ffmuc:12.2.0-ffmuc.1@sha256:45d6d66d5574b399f4f592d78ddfcc8f64ac21bef2d19fbf195473283ac1d5e3
+    image: ghcr.io/freifunkmuc/mattermost-ffmuc:12.2.1-ffmuc.1@sha256:8ebd09e70909efe2c4ad40940cf6ae13bc9fc0583b1a5c1f9e00a28966dc60fb
     restart: unless-stopped
     security_opt:
       - no-new-privileges:true
