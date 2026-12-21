@@ -14,7 +14,7 @@ SOCIALACCOUNT_PROVIDERS.update(
             "APPS": [
                 {
                     "provider_id": "keycloak",
-                    "name": "FFMUC Keycloak",
+                    "name": "FFMUC Login",
                     "client_id": "openwisp",
                     "secret": os.environ.get("OIDC_CLIENT_SECRET", ""),
                     "settings": {

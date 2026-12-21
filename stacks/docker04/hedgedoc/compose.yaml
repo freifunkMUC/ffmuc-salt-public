@@ -31,7 +31,7 @@ services:
       - CMD_OAUTH2_AUTHORIZATION_URL=https://keycloak.ffmuc.net/realms/ffmuc/protocol/openid-connect/auth
       - CMD_OAUTH2_CLIENT_ID=hedgedoc
       - CMD_OAUTH2_CLIENT_SECRET=${HEDGEDOC_OAUTH2_CLIENT_SECRET}
-      - CMD_OAUTH2_PROVIDERNAME=Keycloak
+      - CMD_OAUTH2_PROVIDERNAME=FFMUC
       - CMD_OAUTH2_SCOPE=openid email profile
       - CMD_SESSION_SECRET=${HEDGEDOC_SESSION_SECRET}
     volumes:
