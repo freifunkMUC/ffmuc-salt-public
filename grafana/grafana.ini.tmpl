@@ -238,7 +238,7 @@ org_role = Viewer
 {% set oidc_secret = salt['config.get']('netbox:config_context:grafana_oidc_secret', '') %}
 {% if oidc_secret %}
 enabled = true
-name = FFMUC SSO
+name = FFMUC
 allow_sign_up = true
 client_id = grafana
 client_secret = {{ oidc_secret }}
