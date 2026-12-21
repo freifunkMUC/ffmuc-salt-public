@@ -70,7 +70,7 @@ services:
 
   # Read-only Docker API for the docker provider: version, ping, containers, events; no POST.
   socket-proxy:
-    image: lscr.io/linuxserver/socket-proxy:3.4.9-r0-ls109@sha256:0d164a964d46a6981b97fd82809175f7348720f43db7b54856aebbfbfb3c35f2
+    image: lscr.io/linuxserver/socket-proxy:3.4.10-r0-ls110@sha256:3089d0e7650e5dc15c1188c4a76424c6b940a99d3023cc1454c975d329e7cccd
     container_name: traefik-socket-proxy
     restart: unless-stopped
     read_only: true
