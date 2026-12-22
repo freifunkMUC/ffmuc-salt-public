@@ -14,6 +14,6 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: yaml-lint
-        uses: ibiqlik/action-yamllint@b74a2626a991d676b6ec243a6458ff86cccf2d2dc # master
+        uses: ibiqlik/action-yamllint@b74a2626a991d676b6ec243a6458ff86cccf2d2d # master
         with:
           config_file: .yamllint
