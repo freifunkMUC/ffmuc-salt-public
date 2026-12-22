@@ -1,0 +1,53 @@
+---
+# Synapse test server. server_name is disposable and fixed for the life of the database.
+server_name: syn-poc.ffmuc.net
+public_baseurl: https://syn-poc.ffmuc.net/
+pid_file: /tmp/homeserver.pid
+log_config: /config/log.yaml
+report_stats: false
+
+listeners:
+  - port: 8008
+    type: http
+    tls: false
+    bind_addresses: ["0.0.0.0"]
+    x_forwarded: true
+    # no "federation" resource
+    resources:
+      - names: [client]
+        compress: false
+
+database:
+  name: psycopg2
+  args:
+    # password from PGPASSWORD
+    user: synapse
+    dbname: synapse
+    host: postgres
+    cp_min: 5
+    cp_max: 10
+
+signing_key_path: /data/keys/signing.key
+macaroon_secret_key_path: /run/synapse/macaroon
+form_secret_path: /run/synapse/form
+media_store_path: /data/media
+max_upload_size: 50M
+
+# federation off
+federation_domain_whitelist: []
+trusted_key_servers: []
+send_federation: false
+allow_public_rooms_over_federation: false
+allow_public_rooms_without_auth: false
+
+enable_registration: false
+url_preview_enabled: false
+
+# accounts and logins are handled by MAS (Keycloak)
+matrix_authentication_service:
+  enabled: true
+  endpoint: http://mas:8080/auth/
+  secret_path: /run/synapse/mas
+
+app_service_config_files:
+  - /run/synapse/hookshot.yml

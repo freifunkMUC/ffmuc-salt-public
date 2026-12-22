@@ -943,6 +943,30 @@ OIDC_CLIENT_SECRET = [[TUWUNEL_OIDC_CLIENT_SECRET]]
 """
 
 [[stack]]
+name = "docker07-synapse-poc"
+tags = ["ffmuc"]
+deploy = false
+[stack.config]
+server = "docker07"
+project_name = "synapse-poc"
+repo = "freifunkMUC/ffmuc-salt-public"
+branch = "main"
+run_directory = "stacks/docker07/synapse-poc"
+file_paths = ["compose.yaml"]
+# moving hosts: server, BIND_ADDR, the two HAProxy servers and the nebula ports
+environment = """
+BIND_ADDR = 10.8.0.16
+DB_PASSWORD = [[SYNAPSE_POC_DB_PASSWORD]]
+MAS_DB_PASSWORD = [[SYNAPSE_POC_MAS_DB_PASSWORD]]
+MACAROON_SECRET = [[SYNAPSE_POC_MACAROON_SECRET]]
+FORM_SECRET = [[SYNAPSE_POC_FORM_SECRET]]
+MAS_SHARED_SECRET = [[SYNAPSE_POC_MAS_SHARED_SECRET]]
+MAS_ENCRYPTION_SECRET = [[SYNAPSE_POC_MAS_ENCRYPTION_SECRET]]
+HOOKSHOT_AS_TOKEN = [[SYNAPSE_POC_HOOKSHOT_AS_TOKEN]]
+HOOKSHOT_HS_TOKEN = [[SYNAPSE_POC_HOOKSHOT_HS_TOKEN]]
+"""
+
+[[stack]]
 name = "docker07-oauth2-proxy"
 tags = ["ffmuc"]
 deploy = false

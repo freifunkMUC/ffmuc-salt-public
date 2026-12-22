@@ -1,0 +1,13 @@
+---
+version: 1
+formatters:
+  brief:
+    format: "%(asctime)s %(levelname)s %(name)s %(request)s %(message)s"
+handlers:
+  console:
+    class: logging.StreamHandler
+    formatter: brief
+root:
+  level: WARNING
+  handlers: [console]
+disable_existing_loggers: false

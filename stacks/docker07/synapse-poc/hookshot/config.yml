@@ -1,0 +1,32 @@
+---
+# matrix-hookshot: generic webhooks only.
+bridge:
+  domain: syn-poc.ffmuc.net
+  url: http://synapse:8008
+  mediaUrl: https://syn-poc.ffmuc.net
+  port: 9993
+  bindAddress: 0.0.0.0
+logging:
+  level: warn
+  json: false
+  colorize: false
+passFile: /data/passkey.pem
+listeners:
+  - port: 9000
+    bindAddress: 0.0.0.0
+    resources:
+      - webhooks
+permissions:
+  # any local user (testers only) may add webhooks to rooms they moderate
+  - actor: syn-poc.ffmuc.net
+    services:
+      - service: generic
+        level: manageConnections
+generic:
+  enabled: true
+  outbound: false
+  urlPrefix: https://syn-poc.ffmuc.net/hookshot/
+  allowJsTransformationFunctions: true
+  waitForComplete: false
+  enableHttpGet: false
+  userIdPrefix: _webhooks_
