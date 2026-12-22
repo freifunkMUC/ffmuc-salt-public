@@ -1,7 +1,7 @@
 ---
 services:
   salt-master:
-    image: ghcr.io/cdalvaro/docker-salt-master:3008.6@sha256:7de923301c30e935fdf7d7fdcb94905febb9806c5968577f18c5a30af63b13fd
+    image: ghcr.io/cdalvaro/docker-salt-master:3008.7@sha256:84d8985637ccb8828009c34436c39c109da1bf858b5beb726bd70233b6a1a688
     restart: unless-stopped
     volumes:
       - /srv/docker/salt/formulars/:/home/salt/data/srv/salt
