@@ -500,6 +500,13 @@ firewall:
   - port: 8088
     proto: tcp
     group: webfrontend
+  # Synapse test server (router and its Element Web)
+  - port: 8010
+    proto: tcp
+    group: webfrontend
+  - port: 8012
+    proto: tcp
+    group: webfrontend
   # Allow connections for http backend of broker.ffmuc.net
   - port: 5000
     proto: tcp
