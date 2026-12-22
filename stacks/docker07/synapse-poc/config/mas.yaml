@@ -64,8 +64,9 @@ upstream_oauth2:
           action: require
           # empty for everyone outside the Keycloak group "matrix-poc": no account
           template: "{% if 'matrix-poc' in user.groups|default([]) %}{{ user.preferred_username }}{% endif %}"
-          # links a user created beforehand (mas-cli manage register-user), e.g. for imported history
-          on_conflict: add
+          # never attach a login to an existing account by name: the realm allows self-registration.
+          # Accounts created beforehand (imported history) are linked by Keycloak user id
+          on_conflict: fail
         displayname:
           action: force
           template: "{{ user.name }}"
