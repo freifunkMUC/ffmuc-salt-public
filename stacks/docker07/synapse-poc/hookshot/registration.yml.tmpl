@@ -1,0 +1,16 @@
+# Template: the tokens come from the Periphery secrets (see compose.yaml).
+id: hookshot
+as_token: "@AS_TOKEN@"
+hs_token: "@HS_TOKEN@"
+sender_localpart: hookshot
+url: "http://hookshot:9993"
+rate_limited: false
+namespaces:
+  rooms: []
+  aliases: []
+  users:
+    - regex: '@hookshot:syn-poc\.ffmuc\.net'
+      exclusive: true
+    # one user per webhook (generic.userIdPrefix)
+    - regex: '@_webhooks_.*:syn-poc\.ffmuc\.net'
+      exclusive: true

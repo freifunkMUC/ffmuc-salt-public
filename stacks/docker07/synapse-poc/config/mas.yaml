@@ -1,0 +1,73 @@
+---
+# Matrix Authentication Service for the Synapse test server. Secrets: MAS_* variables (compose.yaml).
+http:
+  public_base: https://syn-poc.ffmuc.net/auth/
+  listeners:
+    - name: web
+      prefix: /auth
+      resources:
+        - name: discovery
+        - name: human
+        - name: oauth
+        - name: compat
+        - name: graphql
+        - name: assets
+      binds:
+        - address: "0.0.0.0:8080"
+
+database:
+  host: postgres
+  username: mas
+  database: mas
+  ssl_mode: disable
+
+matrix:
+  kind: synapse
+  homeserver: syn-poc.ffmuc.net
+  endpoint: http://synapse:8008/
+
+secrets:
+  keys:
+    - key_file: /keys/rsa.pem
+
+# Keycloak is the only way in
+passwords:
+  enabled: false
+
+account:
+  email_change_allowed: false
+  password_change_allowed: false
+  password_registration_enabled: false
+  account_deactivation_allowed: false
+
+policy:
+  data:
+    registration:
+      banned_usernames:
+        literals: [admin, root, hookshot, importer]
+        prefixes: [_webhooks_]
+
+upstream_oauth2:
+  providers:
+    - id: 01KD3Q6N8V5T2C7H9M4R1XBWEA
+      human_name: FFMUC
+      brand_name: keycloak
+      issuer: https://keycloak.ffmuc.net/realms/chat
+      client_id: synapse-poc
+      # signed with the key above, Keycloak reads <public_base>oauth2/keys.json: no client secret
+      token_endpoint_auth_method: private_key_jwt
+      token_endpoint_auth_signing_alg: RS256
+      scope: openid profile email
+      claims_imports:
+        skip_confirmation: true
+        localpart:
+          action: require
+          # empty for everyone outside the Keycloak group "matrix-poc": no account
+          template: "{% if 'matrix-poc' in user.groups|default([]) %}{{ user.preferred_username }}{% endif %}"
+          # links a user created beforehand (mas-cli manage register-user), e.g. for imported history
+          on_conflict: add
+        displayname:
+          action: force
+          template: "{{ user.name }}"
+        email:
+          action: ignore

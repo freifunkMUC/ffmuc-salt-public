@@ -1,0 +1,25 @@
+{
+    "default_server_config": {
+        "m.homeserver": {
+            "base_url": "https://syn-poc.ffmuc.net",
+            "server_name": "syn-poc.ffmuc.net"
+        }
+    },
+    "brand": "FFMUC Chat (Test)",
+    "disable_custom_urls": true,
+    "disable_guests": true,
+    "disable_3pid_login": true,
+    "default_country_code": "DE",
+    "show_labs_settings": false,
+    "room_directory": {
+        "servers": ["syn-poc.ffmuc.net"]
+    },
+    "jitsi": {
+        "preferred_domain": "meet.ffmuc.net"
+    },
+    "setting_defaults": {
+        "UIFeature.registration": false,
+        "UIFeature.passwordReset": false,
+        "UIFeature.thirdPartyId": false
+    }
+}
