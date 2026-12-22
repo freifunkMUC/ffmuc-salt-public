@@ -12,7 +12,7 @@ x-logging: &logging
 services:
   # root and default capabilities as upstream: s6 and the wazuh daemons need them
   wazuh.manager:
-    image: wazuh/wazuh-manager:4.14.11@sha256:5294323d7623bc9e20a80f89332a9c8553e21e99fb31a69a91377fa2dec013d2
+    image: wazuh/wazuh-manager:4.14.12@sha256:f7886406c49da4aa4fe3636f3e9e2d564c8b97c45e72c28d6c73f011114a2290
     hostname: wazuh.manager
     restart: unless-stopped
     ulimits:
@@ -66,7 +66,7 @@ services:
         condition: service_healthy
 
   wazuh.indexer:
-    image: wazuh/wazuh-indexer:4.14.11@sha256:d7ebaad728e966403060912bc015a2618e152ac0459b66e8cc91db9ef06eeaea
+    image: wazuh/wazuh-indexer:4.14.12@sha256:0f2510adb97bd9fb7032138728c4cb71bc296824f6f399a7fd3412ff37b5dfcf
     hostname: wazuh.indexer
     restart: unless-stopped
     environment:
@@ -101,7 +101,7 @@ services:
     logging: *logging
 
   wazuh.dashboard:
-    image: wazuh/wazuh-dashboard:4.14.11@sha256:af5d20412a212fe26cabce3e25325ed374d878c5a394524870709697d437d3b4
+    image: wazuh/wazuh-dashboard:4.14.12@sha256:c4e3395ac49013d4d948ddbe90614927e6753462a6796c7deda393af94c3caf8
     hostname: wazuh.dashboard
     restart: unless-stopped
     environment:
@@ -150,7 +150,7 @@ services:
   # securityadmin (README).
   init-users:
     profiles: [init]
-    image: wazuh/wazuh-indexer:4.14.11@sha256:d7ebaad728e966403060912bc015a2618e152ac0459b66e8cc91db9ef06eeaea
+    image: wazuh/wazuh-indexer:4.14.12@sha256:0f2510adb97bd9fb7032138728c4cb71bc296824f6f399a7fd3412ff37b5dfcf
     entrypoint: ["bash", "/init-users.sh"]
     user: "1000:1000"
     network_mode: none
@@ -166,7 +166,7 @@ services:
   # 90 day retention for alert, monitoring and statistics indices (README, step "Retention").
   ism:
     profiles: [init]
-    image: wazuh/wazuh-indexer:4.14.11@sha256:d7ebaad728e966403060912bc015a2618e152ac0459b66e8cc91db9ef06eeaea
+    image: wazuh/wazuh-indexer:4.14.12@sha256:0f2510adb97bd9fb7032138728c4cb71bc296824f6f399a7fd3412ff37b5dfcf
     entrypoint: ["bash", "/ism.sh"]
     user: "1000:1000"
     environment:
