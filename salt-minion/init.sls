@@ -11,6 +11,11 @@
         Pin: version {{ salt_version }}
         Pin-Priority: 1001
 
+# From 3008.7 on, pillar values are only kept out of the logs with this option. Read at the next minion start.
+/etc/salt/minion.d/pillar-mask.conf:
+  file.managed:
+    - contents: 'pillar_mask_output: True'
+
 # apt restarts the minion: install outside this job so the state run still returns
 salt-minion-upgrade:
   cmd.run:
@@ -18,6 +23,7 @@ salt-minion-upgrade:
     - unless: test "$(dpkg-query -W -f='${Version}' salt-minion 2>/dev/null)" = "{{ salt_version }}"
     - require:
       - file: /etc/apt/preferences.d/salt-pin-1001
+      - file: /etc/salt/minion.d/pillar-mask.conf
 {%- endif %}
 
 # Notice a dead master connection in about a minute instead of ~7 (Nebula restarts leave half-open sockets).
