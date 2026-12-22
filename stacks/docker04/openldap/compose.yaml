@@ -45,7 +45,7 @@ services:
     mem_limit: 256m
 
   ldap-account-manager:
-    image: ghcr.io/ldapaccountmanager/lam:9.8@sha256:0141d6b1334deb9662915e228491ec205ec8fe21a2204ecf5a73e6fc0eb4fd62
+    image: ghcr.io/ldapaccountmanager/lam:9.8@sha256:41f5c9b3ce02ec26456255683bac4f5a0197bd251c511342534145f5f42c2848
     restart: unless-stopped
     environment:
       - LAM_PASSWORD=${LAM_PASSWORD}
