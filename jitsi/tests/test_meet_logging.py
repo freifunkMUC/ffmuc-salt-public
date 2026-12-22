@@ -239,7 +239,7 @@ class HAProxyLogTest(LogChecks, DaemonTest):
                 + "\n"
             )
         privacy = "    acl is_meet " + between(
-            source, "    acl is_meet ", "    acl is_test_matrix"
+            source, "    acl is_meet ", "    acl is_matrix "
         )
         self.http_port = free_port()
         config = (
