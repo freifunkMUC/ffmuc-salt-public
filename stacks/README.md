@@ -217,7 +217,7 @@ Note deviations from upstream and the reason in the PR.
   changes in `ffmuc/docker-compose-ffmuc.yml`, the last file in `file_paths`.
 - Komodo reads `files_on_host` compose files into its database, so projects
   with literal secrets in their compose files are left out until their secrets
-  have moved: docker04 `tuwunel-test`.
+  have moved.
 - Taking over a running project: see *Taking a project over*, then compare
   the Stack's diff and *Deploy*. The old `/srv/docker/<project>/docker-compose.y*ml`
   stays on the host as rollback: `docker compose -p <project> -f <old file> up -d`
