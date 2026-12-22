@@ -36,7 +36,7 @@ services:
       timeout: 5s
       retries: 6
       start_period: 30s
-    # room for a full trial import (about 600k messages)
+    # room for a trial import
     shm_size: 256m
     command: ["postgres", "-c", "shared_buffers=768MB", "-c", "effective_cache_size=2GB", "-c", "work_mem=8MB", "-c", "maintenance_work_mem=128MB"]
     mem_limit: 3g
