@@ -4,7 +4,7 @@
 # Writes /var/lib/ffmuc-trivy/report.json (counts and fixable CRITICAL CVE IDs per image, last report only);
 # check_ffmuc_trivy reads it. "new" = number of (image, CVE) pairs of fixable CRITICALs that were not in the previous
 # report (0 without a usable previous report); image = Config.Image of a container using it (digest stripped).
-# Cache: vulnerability DB about 1 GB, Java DB about 1.5 GB (skipped where /var/lib/ffmuc-trivy/no-java-db exists:
+# Disk during a run: vulnerability DB about 2 GB, Java DB about 1.5 GB (skipped where /var/lib/ffmuc-trivy/no-java-db exists:
 # no Java DB download, jar/war/ear/par files skipped (the jar analyzer needs the DB)). If docker or a DB download fails, the old report stays
 # and the script exits non-zero, so the report goes stale (WARNING after 9 days).
 set -uo pipefail
@@ -14,7 +14,8 @@ export TRIVY_CACHE_DIR=/var/cache/ffmuc-trivy
 export TMPDIR=$TRIVY_CACHE_DIR/tmp
 mkdir -p "$TMPDIR"
 T=$(mktemp -d)
-trap 'rm -rf "$T"; rm -rf "${TMPDIR:?}"/*' EXIT
+# The databases go too: they are outdated by the next weekly run and would only fill small disks until then
+trap 'rm -rf "$T"; rm -rf "${TMPDIR:?}"/* "${TRIVY_CACHE_DIR:?}/db" "${TRIVY_CACHE_DIR:?}/java-db"' EXIT
 docker info >/dev/null 2>&1 || { echo "docker not reachable" >&2; exit 1; }
 opts=(--skip-java-db-update)
 dbs=(--download-db-only)
