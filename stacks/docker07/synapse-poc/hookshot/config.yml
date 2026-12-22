@@ -27,6 +27,7 @@ generic:
   outbound: false
   urlPrefix: https://syn-poc.ffmuc.net/hookshot/
   allowJsTransformationFunctions: true
-  waitForComplete: false
+  # the sender gets an error when the room message fails, and can retry
+  waitForComplete: true
   enableHttpGet: false
   userIdPrefix: _webhooks_
