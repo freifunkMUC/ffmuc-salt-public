@@ -1,3 +1,8 @@
+# www, hp and alias names redirect to the apex; maps in ffmuc.net.conf
+if ($ffmuc_apex_redirect) {
+	return 301 https://ffmuc.net$request_uri;
+}
+
 # Force HTTPS connection. This rules is domain agnostic
 if ($scheme != "https") {
 	return 301 https://$host$request_uri;
@@ -16,6 +21,11 @@ index index.html;
 
 location /favicon.ico {
 	root /srv/www/ffmuc.net/_site/assets/;
+}
+
+# no add_header here: it would drop the headers inherited from above
+location /assets/ {
+	expires 1d;
 }
 
 location = /captive {
