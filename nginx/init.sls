@@ -34,6 +34,29 @@ nginx-configtest:
   cmd.run:
     - name: /usr/sbin/nginx -t
 
+# A failed test would only block the reload and leave the refused files on disk, where the next restart or boot
+# finds them. Snapshot before anything is written, restore when the test fails.
+/usr/local/sbin/nginx-guard:
+  file.managed:
+    - source: salt://nginx/files/nginx-guard
+    - mode: "0755"
+    - order: 1
+
+nginx-config-snapshot:
+  cmd.run:
+    - name: /usr/local/sbin/nginx-guard snapshot
+    - stateful: True
+    - onlyif: test -x /usr/sbin/nginx
+    - order: 2
+    - require:
+      - file: /usr/local/sbin/nginx-guard
+
+nginx-config-restore:
+  cmd.run:
+    - name: /usr/local/sbin/nginx-guard restore
+    - onfail:
+      - cmd: nginx-configtest
+
 {# On the webfrontends /etc/resolv.conf points at the anycast resolvers, which are answered by the local dnsdist.
    At boot nginx started before dnsdist, could not resolve its proxy_pass upstreams (e.g. docker04.ov.ffmuc.net)
    and failed for good (Restart=no), so haproxy's "servers" backend answered 503 until nginx was started by hand. #}
