@@ -88,7 +88,6 @@ executions = [
 name = "docker06"
 executions = [
   { execution.type = "DeployStackIfChanged", execution.params.stack = "docker06-meet-reserve" },
-  { execution.type = "DeployStackIfChanged", execution.params.stack = "docker06-mastodon-paywall" },
   { execution.type = "DeployStackIfChanged", execution.params.stack = "docker06-packetyeeter-analyzer" },
 ]
 
