@@ -24,6 +24,8 @@ reboots, kernel updates.
 
 - **Drain only one host per site at a time.** If both hosts at a site are drained, their AS paths are equal again
   and nothing is drained.
+- **Hold both hosts of the site out of the highstate (`highstate_hold`) while one is drained.** The highstate applies
+  nginx and dnsdist to a webfrontend only while its partner answers, and a drained partner still answers.
 - **The grain survives highstates and reboots.** A drained host stays drained until you remove the grain. Don't
   forget to undrain.
 - **Render only the bird config file, with `state.sls_id bird2_config bird2`.** `state.apply bird2` also runs the
@@ -36,12 +38,14 @@ Run these on the Salt master from `/srv/docker/salt`:
 ```bash
 cd /srv/docker/salt
 H=webfrontend03.in.ffmuc.net
+P=webfrontend04.in.ffmuc.net   # the other host of the same site
 salt() { docker compose exec -T salt-master salt "$@"; }
 ```
 
 **1. Drain**
 
 ```bash
+salt -L "$H,$P" grains.setval highstate_hold True
 salt $H grains.setval bgp_drain True
 salt $H state.sls_id bird2_config bird2
 salt $H cmd.run 'birdc configure'
@@ -77,6 +81,7 @@ salt $H cmd.run 'haproxy -c -f /etc/haproxy/haproxy.cfg && systemctl restart hap
 salt $H grains.delkey bgp_drain
 salt $H state.sls_id bird2_config bird2
 salt $H cmd.run 'birdc configure'
+salt -L "$H,$P" grains.delkey highstate_hold
 ```
 
 **6. Check that traffic is back.** The command from step 2 should now show an empty `BGP.as_path` (bird adds our ASN

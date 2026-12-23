@@ -67,3 +67,5 @@ jobs:
         run: |
           sudo apt-get update -q && sudo apt-get install -y -q rsync zstd
           python3 -m unittest discover -s github-downloader/tests -v
+      - name: top.sls web frontend waves
+        run: python3 -m unittest discover -s ci/tests -v
