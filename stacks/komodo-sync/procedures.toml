@@ -21,6 +21,27 @@ executions = [
   ] },
 ]
 
+# Nextcloud app updates (stacks/docker05/nextcloud/app-update.sh), after the nightly backup.
+# Runs a one-off `cron` container of the stack. Disabled until a manual run passed.
+[[procedure]]
+name = "docker05-nextcloud-app-update"
+description = "Daily 05:00 Europe/Berlin: install Nextcloud app updates that have been out for 5 days"
+tags = ["ffmuc"]
+[procedure.config]
+schedule_format = "Cron"
+schedule = "0 0 5 ? * *"
+schedule_timezone = "Europe/Berlin"
+schedule_enabled = false
+schedule_alert = false
+failure_alert = true
+webhook_enabled = false
+
+[[procedure.config.stage]]
+name = "app-update"
+executions = [
+  { execution.type = "RunStackService", execution.params.stack = "docker05-nextcloud", execution.params.service = "cron", execution.params.no_deps = true, execution.params.no_tty = true, execution.params.user = "www-data", execution.params.entrypoint = "sh", execution.params.command = ["/app-update.sh"] },
+]
+
 # Auto-apply: RunSync, then DeployStackIfChanged per host (no blind redeploys).
 # Allowlist only; unlisted stacks stay manual. Never add docker06-komodo. Disabled until tested.
 [[procedure]]
