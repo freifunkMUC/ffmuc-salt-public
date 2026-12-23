@@ -1,0 +1,1 @@
+/^https?:\/\/[^\/?#]*(digitaloceanspaces\.com|amazonaws\.com|r2\.dev|backblazeb2\.com|blob\.core\.windows\.net|storage\.googleapis\.com|wasabisys\.com|linodeobjects\.com|vultrobjects\.com)(:\d+)?\/[^?#]*\.(rar|7z|iso|img|vhdx?|js|vbs|lnk|hta|scr)([?#]|$)/i
