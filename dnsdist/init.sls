@@ -56,6 +56,8 @@ dnsdist:
     - source: salt://dnsdist/dnsdist.conf.j2
     - template: jinja
     - show_changes: False
+    # a config dnsdist cannot load never replaces the running one (dnsdist can only restart, not reload)
+    - check_cmd: /usr/bin/dnsdist --check-config -C
     - require:
         - pkg: dnsdist
 
@@ -124,6 +126,8 @@ dnsdist-dnscrypt-{{ name }}-{{ ext }}-perms:
     - require:
       - file: dnsdist-dnscrypt-{{ name }}-{{ ext }}
     - require_in:
+      # certificates have to be there when the new config is checked
+      - file: /etc/dnsdist/dnsdist.conf
       - service: dnsdist
 {%- endfor %}
 {%- endfor %}
