@@ -12,7 +12,6 @@ bind9:
 dns_pkgs:
   pkg.installed:
     - pkgs:
-      - dnsutils
       - bind9-dnsutils
 
 dnspython:
