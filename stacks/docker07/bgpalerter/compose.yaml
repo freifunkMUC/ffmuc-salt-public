@@ -20,4 +20,7 @@ services:
       - ALL
     security_opt:
       - no-new-privileges:true
-    mem_limit: 1536m
+    environment:
+      # the VRP staleness check hashes the whole list at once and needs well over Node's default heap
+      NODE_OPTIONS: --max-old-space-size=3072
+    mem_limit: 4g
