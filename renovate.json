@@ -149,6 +149,12 @@
       "allowedVersions": "<19"
     },
     {
+      "description": "InvenTree and the Synapse test server run PostgreSQL 18: a new major does not start on the old data directory and needs a dump/restore, then lift this",
+      "matchFileNames": ["stacks/docker05/inventree/**", "stacks/docker07/synapse-poc/**"],
+      "matchPackageNames": ["postgres"],
+      "allowedVersions": "<19"
+    },
+    {
       "description": "MongoDB 8.0 is the LTS line (Komodo and Graylog on docker06); 8.1+ are rapid releases with a one-way featureCompatibilityVersion",
       "matchPackageNames": ["mongo"],
       "allowedVersions": "<8.1"
