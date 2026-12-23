@@ -36,10 +36,8 @@ project by its project name, so keep it unchanged.
 - Security fixes that upstream has not shipped yet go into a `Dockerfile`
   next to `compose.yaml` that patches the pinned upstream image, with
   `build: .`, `image: local/<name>:<tag>` and `pull_policy: build` on the
-  service (Komodo builds it on deploy; Dependabot does not track it). Pin
-  every `FROM` by digest and say in the Dockerfile when it can go. Currently:
-  hedgedoc and bgpalerter for node2shell
-  (CVE-2026-111497).
+  service (Komodo builds it on deploy). Pin every `FROM` by digest and say in
+  the Dockerfile when it can go.
 - No secrets in this repository: no passwords, tokens, client secrets, cookie
   or session secrets, keys. Not in compose files, not in config files, not in
   comments. See Secrets.
@@ -104,6 +102,9 @@ unquoted values.
 | `docker0{4,5,6,7}/traefik` | none; the dashboards are behind oauth2-proxy (`noc-auth`). `traefik.yml`, `acme.json` and `update-dns.sh` (Salt state `certs`) stay on the host; the image is built from `build/traefik-nsupdate` (Traefik + nsupdate), read-only root |
 | `docker0{4,5,6,7}/wgkex` | `WGKEX_MQTT_BROKER_PASSWORD`, `WGKEX_MQTT_WORKER_PASSWORD`, `WGKEX_MQTT_PARKER_PASSWORD` (MQTT users, same on all hosts, see `wgkex/README.md`). `WGKEX_PARKER_SIGNING_KEY` (`WGKEX__BROKER_SIGNING_KEY`, the private node config signing key, the value of the NetBox context `parker.wgkex.nodeconfig_key`) and `WGKEX_PARKER_NETBOX_TOKEN` (`WGKEX__NETBOX__API_KEY`, a token of the main NetBox `nb.ov.ffmuc.net` with the permissions `ipam.prefix` view, add, change and delete and `extras.tag` view), same on all hosts. `config/broker/wgkex.yaml` stays on the host (the Salt state `telegraf` reads it too) |
 | `docker04/conferencemapper` | none |
+| `docker04/uptime-kuma` | none |
+| `docker07/federated-map` | none |
+| `docker07/map-backend` | none |
 | `docker04/excalidraw-backend` | none |
 | `docker04/matomo` | `MATOMO_DB_ROOT_PASSWORD`, `MATOMO_DB_PASSWORD` (from `/srv/docker/matomo/db.env`). The code comes from the image at every deploy (`matomo-install` into the volume `code`, then `matomo-update` runs `core:update`); `config.ini.php`, `plugins/Provider`, `geoip/` and `nginx.conf` stay on the host. Plugins installed from the web interface do not survive a deploy; add them like `Provider`. Dump the database before a minor or major bump |
 | `docker04/netbox` | `NETBOX_DB_PASSWORD`, `NETBOX_REDIS_PASSWORD` (redis and redis-cache), `NETBOX_SECRET_KEY`, `NETBOX_SUPERUSER_API_TOKEN`, `NETBOX_SUPERUSER_PASSWORD`, `NETBOX_AUTH_LDAP_BIND_PASSWORD`, `NETBOX_API_TOKEN_PEPPER_1` (from `/srv/docker/netbox/env/*.env`). The non-secret values are in `env/`. `configuration/` stays on the host |
@@ -156,7 +157,7 @@ One project at a time:
    `state.apply komodo-periphery test=True` and for real.
 3. Move the compose file to `stacks/<host>/<project>/compose.yaml`: literal
    secrets become `${VAR}`, the project goes through the checklist below, the
-   Stack in `stacks.toml` switches from `files_on_host` to the repo with
+   Stack goes into `stacks.toml` with
    `environment` lines `VAR = [[<NAME>]]`. PR, merge, run the sync.
 4. Compare the Stack's diff in Komodo, *Deploy*, check the service. Rollback:
    the old compose file on the host (see Deployment).
@@ -199,10 +200,6 @@ Note deviations from upstream and the reason in the PR.
   (cron `schedule`, `failure_alert`). `RunStackService` runs a one-off container
   of a Stack with that Stack's compose file, e.g. the weekly Mastodon media
   cleanup; no script or timer on the host.
-- Projects that are not in this repository are listed with
-  `files_on_host = true` and their existing directory as `run_directory`, so
-  Komodo shows them without changing anything. Taking one over means moving
-  its compose file here and switching the Stack to `repo`.
 - Projects that come from an upstream compose repository (`docker04/netbox`,
   `docker07/peeringmanager`) keep the upstream file
   layout: `compose.yaml` is the upstream file, `compose.override.yaml` has
@@ -216,9 +213,6 @@ Note deviations from upstream and the reason in the PR.
   `docker07/akvorado` keeps the upstream `docker/` directory unchanged
   (only the files in use, without the geoip build files) and has all local
   changes in `ffmuc/docker-compose-ffmuc.yml`, the last file in `file_paths`.
-- Komodo reads `files_on_host` compose files into its database, so projects
-  with literal secrets in their compose files are left out until their secrets
-  have moved.
 - Taking over a running project: see *Taking a project over*, then compare
   the Stack's diff and *Deploy*. The old `/srv/docker/<project>/docker-compose.y*ml`
   stays on the host as rollback: `docker compose -p <project> -f <old file> up -d`
@@ -253,7 +247,7 @@ Note deviations from upstream and the reason in the PR.
 
 ## Komodo
 
-Komodo v2.3.4: Core with MongoDB on docker06 (`stacks/docker06/komodo`),
+Komodo v2: Core with MongoDB on docker06 (`stacks/docker06/komodo`),
 Periphery as systemd service on every managed host (Salt state
 `komodo-periphery`). MongoDB is the backend the Komodo docs recommend;
 FerretDB/Postgres is only suggested for CPUs without AVX, docker06 has AVX2.
@@ -313,17 +307,6 @@ FerretDB/Postgres is only suggested for CPUs without AVX, docker06 has AVX2.
   container terminals are allowed.
 - Updating: bump `version` and both `sha256` values in `defaults.yaml`
   (digests from the GitHub release assets) together with the Core image.
-
-### Rollout
-
-1. Merge, bootstrap Core, configure Keycloak.
-2. Enable the config context on docker06 and docker04, set the pillar,
-   `state.apply komodo-periphery` and `nebula` on both.
-3. Run the sync; the servers `docker04` and `docker06` should become healthy.
-4. Take over the docker04 stacks one by one (see Deployment).
-5. Further hosts (docker05, docker07, rw-vpn01, rw-vpn02, mail01): set
-   `enabled = true` in `servers.toml`, enable the config context,
-   `state.apply komodo-periphery,nebula` on the host, run the sync.
 
 ## Salt master
 
