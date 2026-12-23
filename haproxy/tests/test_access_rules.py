@@ -1,0 +1,360 @@
+"""Offline tests of the access rules of https-in. Run with python3 -m unittest discover -s haproxy/tests."""
+
+import http.client
+import http.server
+from pathlib import Path
+import re
+import shutil
+import socket
+import subprocess
+import tempfile
+import threading
+import time
+import unittest
+
+try:
+    import jinja2
+except ImportError:
+    jinja2 = None
+
+ROOT = Path(__file__).resolve().parents[2]
+HAPROXY = shutil.which("haproxy")
+# 127.0.0.1 is a public client here, 127.0.0.2 an admin source
+ADMIN = "127.0.0.2"
+
+
+class Upstream(http.server.BaseHTTPRequestHandler):
+    """Echoes what arrived, to show that requests are forwarded unchanged."""
+
+    def reply(self):
+        self.rfile.read(int(self.headers.get("Content-Length") or 0))
+        self.send_response(200)
+        # self.path collapses leading slashes
+        self.send_header("X-Path", self.requestline.split()[1])
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
+    do_GET = do_POST = reply
+
+    def log_message(self, *args):
+        pass
+
+
+def free_port():
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        return sock.getsockname()[1]
+
+
+def render():
+    values = {
+        "netbox:site:name": "MUC01",
+        "netbox:config_context:haproxy:admin_networks": [ADMIN + "/32"],
+    }
+    salt = {
+        "config.get": lambda key, default="": values.get(key, default),
+        "pillar.get": lambda key, default="": default,
+        "mine.get": lambda *args, **kwargs: {},
+    }
+    env = jinja2.Environment(
+        loader=jinja2.FileSystemLoader(str(ROOT)), extensions=["jinja2.ext.do"]
+    )
+    return env.from_string((ROOT / "haproxy/haproxy.cfg").read_text()).render(
+        salt=salt, grains={"id": "web01.example", "num_cpus": 1}
+    )
+
+
+def test_config(directory, port, upstream_port):
+    """https-in and all backends of the real file, without TLS and with one upstream."""
+    rendered = render()
+    sections = re.split(r"(?m)^(?=\S)", rendered)
+    # body rules depend on the buffer size
+    bufsize = re.search(r"(?m)^\s*tune[.]bufsize .*$", rendered)[0]
+    config = [
+        f"global\n    localpeer web01.example\n{bufsize}\n",
+        "defaults\n    mode http\n"
+        "    timeout connect 1s\n    timeout client 3s\n    timeout server 3s\n",
+    ]
+    for section in sections:
+        if section.startswith("peers local"):
+            config.append(
+                section.replace("127.0.0.1:10000", f"127.0.0.1:{free_port()}")
+            )
+        elif section.startswith("frontend https-in"):
+            section = re.sub(r"(?m)^\s*bind .*\n", "", section)
+            config.append(section.replace("\n", f"\n    bind 127.0.0.1:{port}\n", 1))
+        elif section.startswith("backend "):
+            section = re.sub(
+                r"(?m)^\s*(option httpchk|http-check|default-server|stick on|balance|hash-type).*\n",
+                "",
+                section,
+            )
+            section = re.sub(
+                r"(?m)^(\s*server \S+) .*$", rf"\1 127.0.0.1:{upstream_port}", section
+            )
+            # backends filled from the Salt mine have no server here
+            if not re.search(r"(?m)^\s*(server|http-request deny$)", section):
+                section += f"    server stub 127.0.0.1:{upstream_port}\n"
+            config.append(section)
+    text = "\n".join(config) + "\n"
+    for name in re.findall(r"/etc/haproxy/maps/(\S+\.map)", text):
+        (directory / name).write_text("")
+    text = text.replace("/etc/haproxy/maps/", f"{directory}/")
+    return text.replace("/etc/haproxy/responses/", f"{ROOT}/haproxy/files/")
+
+
+@unittest.skipUnless(HAPROXY and jinja2, "haproxy or jinja2 not installed")
+class AccessRuleTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        tmp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(tmp.cleanup)
+        path = Path(tmp.name)
+        upstream = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Upstream)
+        cls.addClassCleanup(upstream.server_close)
+        cls.addClassCleanup(upstream.shutdown)
+        threading.Thread(target=upstream.serve_forever, daemon=True).start()
+        cls.port = free_port()
+        conf = path / "haproxy.cfg"
+        conf.write_text(test_config(path, cls.port, upstream.server_port))
+        check = subprocess.run(
+            [HAPROXY, "-c", "-f", str(conf)], capture_output=True, text=True
+        )
+        if check.returncode:
+            raise AssertionError(check.stdout + check.stderr)
+        log = (path / "haproxy.log").open("w")
+        cls.addClassCleanup(log.close)
+        process = subprocess.Popen(
+            [HAPROXY, "-db", "-f", str(conf)], stdout=log, stderr=subprocess.STDOUT
+        )
+        cls.addClassCleanup(process.wait, 5)
+        cls.addClassCleanup(process.terminate)
+        deadline = time.monotonic() + 5
+        while True:
+            try:
+                socket.create_connection(("127.0.0.1", cls.port), timeout=0.1).close()
+                return
+            except OSError:
+                if time.monotonic() > deadline or process.poll() is not None:
+                    raise AssertionError((path / "haproxy.log").read_text())
+                time.sleep(0.02)
+
+    def request(self, host, target, body=None, headers=None, source="127.0.0.1"):
+        """Send the request target exactly as written."""
+        conn = http.client.HTTPConnection(
+            "127.0.0.1", self.port, timeout=5, source_address=(source, 0)
+        )
+        try:
+            conn.putrequest(
+                "POST" if body is not None else "GET", target, skip_host=True
+            )
+            conn.putheader("Host", host)
+            for name, value in (headers or {}).items():
+                conn.putheader(name, value)
+            if body is not None:
+                conn.putheader("Content-Length", str(len(body)))
+            conn.endheaders(body.encode() if body is not None else None)
+            response = conn.getresponse()
+            response.read()
+            return response.status, response.headers.get("X-Path")
+        finally:
+            conn.close()
+
+    def assert_denied(self, host, targets, **kwargs):
+        for target in targets:
+            with self.subTest(host=host, target=target):
+                self.assertIn(self.request(host, target, **kwargs)[0], (403, 404))
+
+    def assert_forwarded(self, host, targets, **kwargs):
+        for target in targets:
+            with self.subTest(host=host, target=target):
+                self.assertEqual(self.request(host, target, **kwargs), (200, target))
+
+    def test_vaultwarden(self):
+        admin = (
+            "/admin",
+            "//admin",
+            "/%61dmin",
+            "/%2561dmin",
+            "/%2Fadmin",
+            "/ADMIN",
+            "/x/../admin",
+            "/x/%2e%2e/admin",
+            "/%61dmin/%zz",
+            "/%61dmin/%",
+            "/%00/../admin",
+        )
+        for host in ("vault.ffmuc.net", "VAULT.ffmuc.net:443", "vault.ffmuc.net."):
+            self.assert_denied(host, admin)
+        self.assert_forwarded(
+            "vault.ffmuc.net",
+            (
+                "/",
+                "/api/sync?excludeDomains=true",
+                "/identity/connect/token",
+                "/icons/example.org/icon.png",
+                "/notifications/hub?access_token=a.b",
+            ),
+        )
+
+    def test_openwisp(self):
+        login = (
+            "/admin/login/",
+            "//admin/login/",
+            "/%61dmin/login/",
+            "/admin//%6Cogin/",
+            "/api/v1/users/token/",
+            "/api/v1/users/%74oken/",
+        )
+        self.assert_denied("openwisp.ffmuc.net", login, body="")
+        self.assert_denied("openwisp-api.ffmuc.net", login, body="")
+        self.assertEqual(self.request("openwisp.ffmuc.net", "/%61dmin/login/")[0], 302)
+        # access points
+        self.assert_forwarded(
+            "openwisp.ffmuc.net",
+            (
+                "/controller/device/checksum/0f1e/?key=AbC123",
+                "/controller/device/download-config/0f1e/?key=AbC123",
+                "/api/v1/monitoring/device/0f1e/?key=AbC123&time=2026",
+            ),
+        )
+        for _ in range(40):
+            self.assertEqual(
+                self.request("openwisp.ffmuc.net", "/controller/device/checksum/a/")[0],
+                200,
+            )
+        # login rate limit
+        statuses = [
+            self.request("openwisp.ffmuc.net", "/%61ccounts/x/")[0] for _ in range(35)
+        ]
+        self.assertEqual(statuses[-1], 429)
+
+    def test_owncast(self):
+        admin = ("/admin", "//admin", "/%61dmin/", "/api//admin/status", "/API/Admin")
+        for host in (
+            "tv.ffmuc.net",
+            "tv.ffmuc.net.",
+            "TV.ffmuc.net.:443",
+            "tv.ffmuc.net:443.",
+            "tv.ffmuc.net:x",
+        ):
+            self.assert_denied(host, admin)
+        self.assert_forwarded("tv.ffmuc.net", ("/", "/api/status", "/hls/0/1.ts"))
+        self.assert_forwarded("tv.ffmuc.net", ("/admin",), source=ADMIN)
+
+    def test_internal_pages(self):
+        for host, targets, public in (
+            ("broker.ffmuc.net", ("/metrics", "/%6Detrics", "//METRICS"), "/api/v2/x"),
+            ("hedgedoc.ffmuc.net", ("/%6Detrics", "//status", "/Status"), "/AbC-d"),
+            ("pixelpings.ffmuc.net", ("//admin", "/%61dmin", "/%6Detrics"), "/a.js"),
+            ("stats.ffmuc.net", ("/metrics", "/%6Detrics"), "/d/abc/x?orgId=1"),
+        ):
+            self.assert_denied(host, targets)
+            self.assert_forwarded(host, (public,))
+        self.assert_forwarded("hedgedoc.ffmuc.net", ("/Status2026", "/metrics-notes"))
+
+    def test_grafana_datasources(self):
+        targets = (
+            "/api/datasources",
+            "//api/datasources",
+            "/api/%64atasources",
+            "/api/datasources/proxy/1/query?q=x",
+            "/api/datasources/proxy/uid/abc/query",
+            "/api/datasources/uid/abc",
+        )
+        for headers in (
+            {},
+            {"Cookie": "grafana_session=x"},
+            {"Authorization": "Bearer x"},
+        ):
+            self.assert_denied("stats.ffmuc.net", targets, headers=headers)
+        self.assert_denied("stats.ffmuc.net.", targets[:1])
+        self.assert_forwarded("stats.ffmuc.net", targets, source=ADMIN)
+        resource = ("/api/datasources/uid/abc/resources/x",)
+        self.assert_denied("stats.ffmuc.net", resource)
+        self.assert_forwarded(
+            "stats.ffmuc.net", resource, headers={"Cookie": "grafana_session=x"}
+        )
+
+    def test_grafana_queries(self):
+        chart = (
+            '{"queries":[{"query":"SELECT mean(\\"clients.total\\") FROM \\"node\\" '
+            'WHERE (\\"nodeid\\" =~ /^a1$/) AND time > now() - 7d GROUP BY time(1h) fill(null)"}]}'
+        )
+        statements = (
+            '{"queries":[{"query":"DROP DATABASE x"}]}',
+            '{"queries":[{"query":" SHOW  USERS"}]}',
+            '{"queries":[{"query":"SELECT * INTO y FROM x"}]}',
+            '{"queries":[{"query":"/*x*/ DROP DATABASE x"}]}',
+            '{"queries":[{"query":"--x\\nSHOW USERS"}]}',
+            '{"queries":[{"query":"SELECT 1; /* a */ DROP DATABASE x"}]}',
+            '{"queries":[{"query":"SELECT 1;--a\\nDROP DATABASE x"}]}',
+            '{"queries":[{"query":"\\u0044ROP DATABASE x"}]}',
+        )
+        cookie = {"Cookie": "grafana_session=x"}
+        for host, target in (
+            ("stats.ffmuc.net", "/api/ds/query"),
+            ("stats.ffmuc.net", "//api/ds/%71uery/"),
+            ("map.ffmuc.net", "/grafana/api/ds/query"),
+            ("map.ffmuc.net.", "//grafana/api/ds/query"),
+            ("map.freifunk-muenchen.de", "/grafana/api/ds/query"),
+            ("map-parker.ffmuc.net", "/grafana/api/ds/%71uery"),
+        ):
+            self.assert_forwarded(host, (target,), body=chart)
+            for body in statements:
+                for headers in ({}, cookie):
+                    self.assert_denied(host, (target,), body=body, headers=headers)
+        self.assert_denied("map.ffmuc.net", ("/x/../grafana/api/ds/query",), body="")
+        # long queries
+        for filler in ("a" * 55000, "\\n" * 27000):
+            for head, tail in (
+                ("SELECT ", " /* x */ 1"),
+                ("SELECT ", "; DROP DATABASE x"),
+                ("SELECT ", " INTO x FROM y"),
+                ("", "DROP DATABASE x"),
+            ):
+                long = '{"queries":[{"query":"' + head + filler + tail + '"}]}'
+                if not head:
+                    long = long.replace(filler, "\\n" * 27000)
+                self.assert_denied("stats.ffmuc.net", ("/api/ds/query",), body=long)
+        self.assert_forwarded(
+            "stats.ffmuc.net", ("/api/ds/query",), body=statements[0], source=ADMIN
+        )
+
+    def test_grafana_query_endpoints(self):
+        stats = "stats.ffmuc.net"
+        drop = '{"queries":[{"query":"DROP DATABASE x"}]}'
+        self.assert_denied("map.ffmuc.net:x", ("/grafana/api/ds/query",), body=drop)
+        self.assert_denied(stats, ("/api/v1/eval", "/api/v1/eval/"), body=drop)
+        into = '{"queries":[{"query":"SELECT *\\ninto\\ny FROM x"}]}'
+        self.assert_denied(stats, ("/api/ds/query",), body=into)
+        # headers and body together larger than the buffer
+        padded = '{"p":"' + "a" * 57000 + '","queries":[{"query":"DROP DATABASE x"}]}'
+        self.assert_denied(
+            stats, ("/api/ds/query",), headers={"X-Pad": "a" * 12000}, body=padded
+        )
+
+    def test_meet_and_matrix_unaffected(self):
+        self.assert_forwarded(
+            "meet.ffmuc.net",
+            (
+                "/Room",
+                "/AdminMeeting",
+                "/admin",
+                "/metrics",
+                "/K%C3%BCche%20Runde",
+                "/a%252Fb",
+                "/x//y",
+                "/http-bind?room=Gr%C3%BC%C3%9Fe",
+                "/xmpp-websocket?room=Admin",
+            ),
+        )
+        self.assert_forwarded(
+            "matrix.ffmuc.net",
+            ("/_matrix/client/versions", "/_matrix/client/v3/rooms/%21a%3Ax/state"),
+        )
+        self.assert_forwarded("silo.ffmuc.net", ("/", "/a/../b"))
+
+
+if __name__ == "__main__":
+    unittest.main()
