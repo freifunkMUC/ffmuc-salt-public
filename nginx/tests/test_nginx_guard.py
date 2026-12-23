@@ -9,8 +9,12 @@ import subprocess
 import tempfile
 import unittest
 
-GUARD = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "files", "nginx-guard")
-NGINX = shutil.which("nginx") or ("/usr/sbin/nginx" if os.path.exists("/usr/sbin/nginx") else None)
+GUARD = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "files", "nginx-guard"
+)
+NGINX = shutil.which("nginx") or (
+    "/usr/sbin/nginx" if os.path.exists("/usr/sbin/nginx") else None
+)
 
 
 @unittest.skipUnless(NGINX, "nginx not installed")
@@ -38,7 +42,9 @@ class GuardTest(unittest.TestCase):
             return f.read()
 
     def guard(self, action):
-        return subprocess.run([GUARD, action], env=self.env, capture_output=True, text=True)
+        return subprocess.run(
+            [GUARD, action], env=self.env, capture_output=True, text=True
+        )
 
     def test_broken_config_is_refused(self):
         good = self.read()
@@ -63,7 +69,9 @@ class GuardTest(unittest.TestCase):
         fake = os.path.join(bin_dir, "cp")
         with open(fake, "w") as f:
             # copies nginx.conf only, then fails like a full disk
-            f.write('#!/bin/sh\nmkdir -p "$3" && /bin/cp "$2/nginx.conf" "$3/"\nexit 1\n')
+            f.write(
+                '#!/bin/sh\nmkdir -p "$3" && /bin/cp "$2/nginx.conf" "$3/"\nexit 1\n'
+            )
         os.chmod(fake, 0o755)
         os.mkdir(os.path.join(self.conf, "sites"))
         self.env["PATH"] = bin_dir + os.pathsep + self.env["PATH"]

@@ -29,8 +29,15 @@ def chunk(name, result):
 
 class ReportTest(unittest.TestCase):
     def test_pending_and_failed(self):
-        out = {"local": {"1": chunk("b", None), "2": chunk("a", None), "3": chunk("c", False),
-                         "4": chunk("d", True), "5": chunk("dnsdist-repo-key", None)}}
+        out = {
+            "local": {
+                "1": chunk("b", None),
+                "2": chunk("a", None),
+                "3": chunk("c", False),
+                "4": chunk("d", True),
+                "5": chunk("dnsdist-repo-key", None),
+            }
+        }
         self.assertEqual(report.parse(json.dumps(out)), (["a", "b"], ["c"]))
 
     def test_chunk_without_id(self):
@@ -42,14 +49,21 @@ class ReportTest(unittest.TestCase):
         self.assertIsNone(report.parse(json.dumps({"local": [message]})))
 
     def test_render_error_keeps_no_message(self):
-        pending, failed = report.parse(json.dumps({"local": ["Rendering SLS failed: secret"]}))
+        pending, failed = report.parse(
+            json.dumps({"local": ["Rendering SLS failed: secret"]})
+        )
         self.assertEqual(pending, [])
         self.assertEqual(failed, ["render or compile error (1)"])
 
 
 class CheckTest(unittest.TestCase):
     def state(self, pending=(), failed=(), age=0):
-        rep = {"time": 1000000 - age, "sls": "nginx", "pending": list(pending), "failed": list(failed)}
+        rep = {
+            "time": 1000000 - age,
+            "sls": "nginx",
+            "pending": list(pending),
+            "failed": list(failed),
+        }
         return check.evaluate(rep, 1000000)[0]
 
     def test_states(self):
