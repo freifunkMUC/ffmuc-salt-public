@@ -1,5 +1,5 @@
 ---
-# InvenTree, hardware inventory (inventar.ffmuc.net through HAProxy, inventar.ov.ffmuc.net through Traefik for the emergency account).
+# InvenTree, hardware inventory (inventar.fnmuc.net through HAProxy, inventar.ffmuc.net redirects there, inventar.ov.ffmuc.net through Traefik for the emergency account).
 # Login only by OIDC, Keycloak realm ffmuc, group inventar. Setup and restore: README.md.
 
 x-logging: &logging
@@ -90,6 +90,7 @@ services:
       - traefik.http.routers.inventree.rule=Host(`inventar.ov.ffmuc.net`)
       - traefik.http.routers.inventree.entrypoints=https
       - traefik.http.routers.inventree.tls=true
+      - traefik.http.routers.inventree.tls.certresolver=http
       - traefik.http.services.inventree.loadbalancer.server.port=8081
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9090/"]

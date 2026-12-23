@@ -1,9 +1,9 @@
 # No secrets here, they come from the Komodo stack environment.
 GIT_CONFIG_GLOBAL=/tmp/gitconfig
 INVENTREE_CONFIG_FILE=/etc/inventree/config.yaml
-INVENTREE_SITE_URL=https://inventar.ffmuc.net
-INVENTREE_ALLOWED_HOSTS=inventar.ffmuc.net,inventar.ov.ffmuc.net,server,127.0.0.1
-INVENTREE_TRUSTED_ORIGINS=https://inventar.ffmuc.net,https://inventar.ov.ffmuc.net
+INVENTREE_SITE_URL=https://inventar.fnmuc.net
+INVENTREE_ALLOWED_HOSTS=inventar.fnmuc.net,inventar.ov.ffmuc.net,server,127.0.0.1
+INVENTREE_TRUSTED_ORIGINS=https://inventar.fnmuc.net,https://inventar.ov.ffmuc.net
 INVENTREE_USE_X_FORWARDED_HOST=True
 INVENTREE_USE_X_FORWARDED_PROTO=True
 INVENTREE_SESSION_COOKIE_SECURE=True
@@ -28,4 +28,4 @@ INVENTREE_EMAIL_PORT=587
 INVENTREE_EMAIL_TLS=True
 INVENTREE_EMAIL_SENDER=noc@ffmuc.net
 # Locked in the UI. Backups: pg_dump by rustic (InvenTree's own only supports PostgreSQL up to 17).
-INVENTREE_GLOBAL_SETTINGS={"INVENTREE_BACKUP_ENABLE": false, "INVENTREE_INSTANCE": "FFMUC Inventar", "LOGIN_ENABLE_REG": false, "LOGIN_ENABLE_PWD_FORGOT": false, "LOGIN_ENABLE_SSO": true, "LOGIN_ENABLE_SSO_REG": true, "LOGIN_SIGNUP_SSO_AUTO": true, "LOGIN_ENABLE_SSO_GROUP_SYNC": true, "SSO_GROUP_KEY": "groups", "SSO_GROUP_MAP": "{\"inventar\": \"lesen\", \"inventar-pflege\": \"pflege\"}", "SSO_REMOVE_GROUPS": true}
+INVENTREE_GLOBAL_SETTINGS={"INVENTREE_BACKUP_ENABLE": false, "INVENTREE_INSTANCE": "FFMUC Inventar", "LOGIN_ENABLE_REG": false, "LOGIN_ENABLE_PWD_FORGOT": false, "LOGIN_ENABLE_SSO": true, "LOGIN_ENABLE_SSO_REG": true, "LOGIN_SIGNUP_SSO_AUTO": true, "LOGIN_ENABLE_SSO_GROUP_SYNC": true, "SSO_GROUP_KEY": "groups", "SSO_GROUP_MAP": "{\"inventar\": \"lesen\", \"inventar-pflege\": \"pflege\"}", "SSO_REMOVE_GROUPS": true, "STOCK_DELETE_DEPLETED_DEFAULT": false}

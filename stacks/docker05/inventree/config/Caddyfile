@@ -35,10 +35,13 @@
 		path /admin /admin/* /scim/* /o/* /api-doc /api-doc/* /api/schema /api/schema/* /api/admin/* /api/email/* /auth/login /auth/login/* /accounts/* /api/auth/*
 		not path /accounts/keycloak/login/callback/ /api/auth/login-redirect/ /api/auth/v1/config /api/auth/v1/auth/session /api/auth/v1/auth/provider/redirect /api/auth/v1/auth/provider/signup
 	}
+	# Caddy matches the cleaned path but passes on the raw one
+	@dots expression `{http.request.orig_uri.path}.contains("/..") || {http.request.uri}.lowerAscii().contains("%2e")`
 	@basic header_regexp Authorization (?i)^\s*basic
 	# route keeps this order; without it Caddy runs the proxy first and nothing is blocked
 	route {
 		respond @closed 404
+		respond @dots 400
 		respond @basic 403
 		import app
 	}

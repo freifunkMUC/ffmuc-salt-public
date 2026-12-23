@@ -1,6 +1,6 @@
 # InvenTree
 
-Hardware inventory: https://inventar.ffmuc.net (public, HAProxy `inventree_backend`), https://inventar.ov.ffmuc.net (Nebula only, Traefik).
+Hardware inventory: https://inventar.fnmuc.net (public, HAProxy `inventree_backend`; `inventar.ffmuc.net` redirects there), https://inventar.ov.ffmuc.net (Nebula only, Traefik).
 
 - **Login** only by OIDC (Keycloak realm `ffmuc`, client `inventree`). Its flow refuses everyone outside the groups `inventar`
   (read) and `inventar-pflege` (edit) and asks for a second factor. The groups are copied at each login.
@@ -8,7 +8,8 @@ Hardware inventory: https://inventar.ffmuc.net (public, HAProxy `inventree_backe
   deactivate the user in InvenTree.
 - **Emergency account** `notfall` (`INVENTREE_ADMIN_PASSWORD`): only at `inventar.ov.ffmuc.net`. The public port of `proxy` closes the
   admin pages, password, mail and basic login (`config/Caddyfile`).
-- **Rights:** `config/setup.py`. Nobody but the emergency account deletes.
+- **Rights:** `config/setup.py`. The delete button is closed for everyone but the emergency account; editors can still merge stock
+  items, which removes the merged one, so keep to serial numbers.
 
 ## Data model
 
@@ -20,7 +21,7 @@ number, start date = invoice date): book devices in from it, the link cannot be 
 
 1. `install -d -m 700 /srv/docker/inventree; install -d /srv/docker/inventree/data/{static,media}; install -d -o 70 -g 70 -m 700 /srv/docker/inventree/postgres`
 2. Keycloak client, groups and flow; the variables in `stacks/README.md`.
-3. Deploy. The first start takes about two minutes.
+3. Merge only after 1 and 2: Komodo deploys on its schedule. The first start takes about two minutes.
 4. `docker exec -i inventree-server-1 sh -c 'cd src/backend/InvenTree && python3 manage.py shell' < config/setup.py`, then
    `docker restart inventree-server-1` (rights are only calculated at the start).
 5. NetBox config context of docker05, `backup.dump_commands`:
