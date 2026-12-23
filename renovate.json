@@ -125,7 +125,7 @@
       "description": "openwisp-monitoring talks InfluxDB 1.x only (2.x backend unreleased, openwisp-monitoring#868); the stack is configured for 1.x",
       "matchFileNames": ["stacks/docker07/openwisp/**"],
       "matchPackageNames": ["influxdb"],
-      "allowedVersions": "<2"
+      "allowedVersions": "/^1\\./"
     },
     {
       "description": "OpenWISP names no PostgreSQL beyond 15 (docker-openwisp ships 15), Django has no upper bound; moved to 19, a further major needs dump/restore",
@@ -152,9 +152,9 @@
       "allowedVersions": "<19"
     },
     {
-      "description": "MongoDB 8.0 is the LTS line (Komodo and Graylog on docker06); 8.1+ are rapid releases with a one-way featureCompatibilityVersion",
+      "description": "MongoDB 8.0 is the LTS line (Komodo and Graylog on docker06); 8.1+ are rapid releases with a one-way featureCompatibilityVersion. A regex, because a range like <8.1 drops every tag with a suffix (8.0.40-noble counts as a prerelease)",
       "matchPackageNames": ["mongo"],
-      "allowedVersions": "<8.1"
+      "allowedVersions": "/^8\\.0(\\.|-|$)/"
     },
     {
       "description": "ClickHouse LTS only (x.3 and x.8), as akvorado upstream does",
