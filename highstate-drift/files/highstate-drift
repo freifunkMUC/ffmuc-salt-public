@@ -1,0 +1,68 @@
+#!/usr/bin/env python3
+"""Run states with test=True and record what would change (state IDs only, never diffs).
+
+Usage: highstate-drift sls[,sls...]
+Writes /var/lib/highstate-drift/status (JSON), read by the icinga check check_highstate_drift.
+"""
+
+import json
+import os
+import subprocess
+import sys
+import time
+
+STATUS = os.environ.get("DRIFT_STATUS", "/var/lib/highstate-drift/status")
+# States that report a change on every test run by design.
+ALWAYS_PENDING = {"dnsdist-repo-key", "nginx-config-snapshot", "nginx-config-restore"}
+
+
+def parse(output):
+    """Turn `salt-call --out=json state.apply ... test=True` output into (pending, failed).
+
+    None if another state job was running, so nothing was tested."""
+    result = json.loads(output)["local"]
+    if not isinstance(result, dict):
+        if any("is running as PID" in str(message) for message in result):
+            return None
+        # compile errors come as a list of messages; they may quote pillar data, so keep only a count
+        return [], ["render or compile error (%d)" % len(result)]
+    pending, failed = [], []
+    for key, chunk in result.items():
+        # chunks of states that could not load carry no __id__; the key is module_|-id_|-name_|-function
+        name = chunk.get("__id__") or (key.split("_|-") + [key])[1]
+        if chunk.get("result") is False:
+            failed.append(name)
+        elif chunk.get("result") is None and name not in ALWAYS_PENDING:
+            pending.append(name)
+    return sorted(pending), sorted(failed)
+
+
+def main(argv):
+    if len(argv) != 2:
+        print(__doc__, file=sys.stderr)
+        return 2
+    run = subprocess.run(
+        ["salt-call", "--out=json", "--log-level=quiet", "state.apply", argv[1], "test=True"],
+        capture_output=True,
+        text=True,
+        timeout=900,
+    )
+    try:
+        parsed = parse(run.stdout)
+    except (ValueError, KeyError, AttributeError):
+        parsed = [], ["no result from salt-call (exit %d)" % run.returncode]
+    if parsed is None:
+        # keep the old report; the check turns UNKNOWN if it gets too old
+        print("another state job is running, report kept", file=sys.stderr)
+        return 0
+    pending, failed = parsed
+    os.makedirs(os.path.dirname(STATUS), mode=0o755, exist_ok=True)
+    with open(STATUS + ".tmp", "w") as f:
+        json.dump({"time": int(time.time()), "sls": argv[1], "pending": pending, "failed": failed}, f)
+    os.chmod(STATUS + ".tmp", 0o644)
+    os.replace(STATUS + ".tmp", STATUS)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

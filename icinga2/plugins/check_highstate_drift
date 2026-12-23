@@ -1,0 +1,34 @@
+#!/usr/bin/env python3
+"""Icinga check for the report of /usr/local/sbin/highstate-drift."""
+
+import json
+import os
+import sys
+import time
+
+STATUS = os.environ.get("DRIFT_STATUS", "/var/lib/highstate-drift/status")
+MAX_AGE = 36 * 3600
+
+
+def evaluate(report, now):
+    if now - report["time"] > MAX_AGE:
+        return 3, "UNKNOWN - report is older than 36 h"
+    if report["failed"]:
+        return 2, "CRITICAL - states would fail: " + ", ".join(report["failed"][:5])
+    if report["pending"]:
+        return 1, "WARNING - %d pending changes: %s" % (len(report["pending"]), ", ".join(report["pending"][:5]))
+    return 0, "OK - no pending changes (%s)" % report["sls"]
+
+
+def main():
+    try:
+        with open(STATUS) as f:
+            code, text = evaluate(json.load(f), time.time())
+    except (OSError, ValueError, KeyError, TypeError):
+        code, text = 3, "UNKNOWN - no report"
+    print(text)
+    return code
+
+
+if __name__ == "__main__":
+    sys.exit(main())
