@@ -160,6 +160,7 @@ executions = [
 name = "docker05"
 executions = [
   { execution.type = "DeployStackIfChanged", execution.params.stack = "docker05-cryptpad" },
+  { execution.type = "DeployStackIfChanged", execution.params.stack = "docker05-inventree" },
 ]
 
 [[procedure.config.stage]]

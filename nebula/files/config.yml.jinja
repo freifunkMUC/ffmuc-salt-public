@@ -342,6 +342,10 @@ firewall:
     group: webfrontend
 {%- endif %}
 {%- if "docker05.in.ffmuc.net" == grains["id"] %}
+  # Allow connections for inventar.fnmuc.net (stacks/docker05/inventree)
+  - port: 8099
+    proto: tcp
+    group: webfrontend
   # Allow connections for mqtt backend of broker.ffmuc.net
   - port: 5000
     proto: tcp

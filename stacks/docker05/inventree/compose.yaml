@@ -1,0 +1,142 @@
+---
+# InvenTree, hardware inventory (inventar.fnmuc.net through HAProxy, inventar.ffmuc.net redirects there, inventar.ov.ffmuc.net through Traefik for the emergency account).
+# Login only by OIDC, Keycloak realm ffmuc, group inventar. Setup and restore: README.md.
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "3"
+
+x-inventree: &inventree
+  image: inventree/inventree:1.7.7@sha256:8903868c3668ffbe0ef98a84ef425cf42700fb00337ba48305f4ebae262be891
+  restart: unless-stopped
+  # root: the image keeps its programs in /root. No capabilities, read-only.
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  logging: *logging
+  env_file: [config/inventree.settings]
+  environment:
+    INVENTREE_DB_PASSWORD: ${INVENTREE_DB_PASSWORD:?}
+    INVENTREE_SECRET_KEY: ${INVENTREE_SECRET_KEY:?}
+    INVENTREE_ADMIN_PASSWORD: ${INVENTREE_ADMIN_PASSWORD:?}
+    INVENTREE_EMAIL_PASSWORD: ${INVENTREE_EMAIL_PASSWORD:?}
+    INVENTREE_SOCIAL_PROVIDERS: >-
+      {"openid_connect": {"OAUTH_PKCE_ENABLED": true, "APPS": [{"provider_id": "keycloak", "name": "FFMUC",
+      "client_id": "inventree", "secret": "${INVENTREE_OIDC_CLIENT_SECRET:?}",
+      "settings": {"server_url": "${INVENTREE_OIDC_URL:-https://keycloak.ffmuc.net/realms/ffmuc}", "fetch_userinfo": true}}]}}
+  volumes:
+    - /srv/docker/inventree/data:/home/inventree/data
+    - ./config/config.yaml:/etc/inventree/config.yaml:ro
+  networks: [default]
+
+services:
+  server:
+    <<: *inventree
+    # Migrations and static files at every start, so an image update needs no manual step. Last line: the image's own command.
+    command:
+      - sh
+      - -c
+      - >-
+        invoke migrate && invoke static --skip-plugins &&
+        exec gunicorn -c ./gunicorn.conf.py InvenTree.wsgi -b 0.0.0.0:8000 --chdir /home/inventree/src/backend/InvenTree
+    depends_on:
+      db: {condition: service_healthy}
+      cache: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD-SHELL", "invoke server-health --address http://127.0.0.1:8000"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 5m
+    mem_limit: 1500m
+
+  worker:
+    <<: *inventree
+    command: ["invoke", "worker"]
+    depends_on:
+      server: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD-SHELL", "invoke worker-health"]
+      interval: 60s
+      timeout: 15s
+      retries: 3
+      start_period: 3m
+    mem_limit: 1200m
+
+  proxy:
+    image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    restart: unless-stopped
+    user: "1000:1000"
+    read_only: true
+    tmpfs: ["/data:uid=1000", "/config:uid=1000"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging: *logging
+    depends_on: [server]
+    ports:
+      - "10.8.0.34:8099:8080"  # Nebula only, haproxy on the webfrontends
+    volumes:
+      - ./config/Caddyfile:/etc/caddy/Caddyfile:ro
+      - /srv/docker/inventree/data/static:/srv/static:ro
+      - /srv/docker/inventree/data/media:/srv/media:ro
+    networks: [default, proxy]
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=proxy
+      - traefik.http.routers.inventree.rule=Host(`inventar.ov.ffmuc.net`)
+      - traefik.http.routers.inventree.entrypoints=https
+      - traefik.http.routers.inventree.tls=true
+      - traefik.http.routers.inventree.tls.certresolver=http
+      - traefik.http.services.inventree.loadbalancer.server.port=8081
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9090/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    mem_limit: 128m
+
+  db:
+    image: postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+    restart: unless-stopped
+    user: "70:70"
+    read_only: true
+    tmpfs: [/tmp, "/var/run/postgresql:uid=70"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging: *logging
+    environment:
+      POSTGRES_USER: inventree
+      POSTGRES_DB: inventree
+      POSTGRES_PASSWORD: ${INVENTREE_DB_PASSWORD:?}
+    volumes:
+      - /srv/docker/inventree/postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U inventree -d inventree"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    mem_limit: 768m
+
+  cache:
+    image: valkey/valkey:9.2.2-alpine@sha256:ae04a5023e8dcdcf6aee74542ca38e1e55769bad888e7b2fb99c232b6a63b21a
+    restart: unless-stopped
+    user: "999:1000"
+    command: ["valkey-server", "--save", "", "--appendonly", "no", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru"]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging: *logging
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    mem_limit: 192m
+
+networks:
+  default:
+  proxy:
+    external: true
