@@ -1,0 +1,55 @@
+{
+	admin off
+	auto_https off
+	servers {
+		trusted_proxies static 10.8.0.29 10.8.0.30 10.8.0.39 10.8.0.40 172.16.0.0/12
+	}
+}
+
+(app) {
+	encode gzip
+	request_body {
+		max_size 100MB
+	}
+	handle_path /static/* {
+		root * /srv/static
+		file_server
+	}
+	handle_path /media/* {
+		forward_auth server:8000 {
+			uri /auth/
+		}
+		root * /srv/media
+		header Content-Disposition attachment
+		header X-Content-Type-Options nosniff
+		file_server
+	}
+	handle {
+		reverse_proxy server:8000
+	}
+}
+
+# Public, through HAProxy: OIDC is the only way to log in.
+:8080 {
+	@closed {
+		path /admin /admin/* /scim/* /o/* /api-doc /api-doc/* /api/schema /api/schema/* /api/admin/* /api/email/* /auth/login /auth/login/* /accounts/* /api/auth/*
+		not path /accounts/keycloak/login/callback/ /api/auth/login-redirect/ /api/auth/v1/config /api/auth/v1/auth/session /api/auth/v1/auth/provider/redirect /api/auth/v1/auth/provider/signup
+	}
+	@basic header_regexp Authorization (?i)^\s*basic
+	# route keeps this order; without it Caddy runs the proxy first and nothing is blocked
+	route {
+		respond @closed 404
+		respond @basic 403
+		import app
+	}
+}
+
+# Container health check
+:9090 {
+	respond 200
+}
+
+# inventar.ov.ffmuc.net through Traefik, Nebula only: complete, for the emergency account and the admin pages.
+:8081 {
+	import app
+}

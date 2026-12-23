@@ -442,6 +442,27 @@ run_directory = "stacks/docker05/cryptpad"
 file_paths = ["compose.yaml"]
 
 [[stack]]
+name = "docker05-inventree"
+tags = ["ffmuc"]
+deploy = false
+[stack.config]
+poll_for_updates = true
+server = "docker05"
+project_name = "inventree"
+repo = "freifunkMUC/ffmuc-salt-public"
+branch = "main"
+run_directory = "stacks/docker05/inventree"
+file_paths = ["compose.yaml"]
+environment = """
+INVENTREE_DB_PASSWORD = [[INVENTREE_DB_PASSWORD]]
+INVENTREE_SECRET_KEY = [[INVENTREE_SECRET_KEY]]
+INVENTREE_ADMIN_PASSWORD = [[INVENTREE_ADMIN_PASSWORD]]
+INVENTREE_EMAIL_USERNAME = [[INVENTREE_EMAIL_USERNAME]]
+INVENTREE_EMAIL_PASSWORD = [[INVENTREE_EMAIL_PASSWORD]]
+INVENTREE_OIDC_CLIENT_SECRET = [[INVENTREE_OIDC_CLIENT_SECRET]]
+"""
+
+[[stack]]
 name = "docker05-mattermost-docker"
 tags = ["ffmuc"]
 deploy = false

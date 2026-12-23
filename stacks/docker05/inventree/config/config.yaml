@@ -1,0 +1,4 @@
+---
+# Everything else is in inventree.settings. No magic link by mail, no proxy login: only OIDC, plus the local emergency account.
+authentication_backends:
+  - allauth.account.auth_backends.AuthenticationBackend
