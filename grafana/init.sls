@@ -3,7 +3,7 @@
 #
 {% if 'grafana_server' in salt['pillar.get']('netbox:tag_list', []) %}
 {#- renovate: datasource=deb depName=grafana registryUrl=https://apt.grafana.com?suite=stable&components=main&binaryArch=amd64 #}
-{%- set grafana_base_version = '13.4.0' %}
+{%- set grafana_base_version = '13.4.1' %}
 {%- set grafana_version = salt['config.get']('netbox:config_context:grafana:version', grafana_base_version) %}
 
 grafana-repo-key:
