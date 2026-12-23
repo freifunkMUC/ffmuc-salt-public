@@ -11,6 +11,7 @@ bird:
     service.running:
         - enable: True
 
+# only when bird.conf changed, so an unchanged host reports nothing pending
 bird2_configure:
   cmd.run:
     - name: /usr/sbin/birdc configure
@@ -52,7 +53,7 @@ bird2_config:
             - service: systemd-networkd
         - require_in:
             - service: bird
-        - watch_in:
+        - onchanges_in:
             - cmd: bird2_configure
         - mode: "0644"
         - user: root
