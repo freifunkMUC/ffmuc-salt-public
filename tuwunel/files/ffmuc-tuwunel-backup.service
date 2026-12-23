@@ -4,4 +4,5 @@ After=docker.service
 
 [Service]
 Type=oneshot
-ExecStart=/usr/bin/docker kill --signal=USR2 tuwunel-homeserver-1
+# not `docker kill`: Docker then treats the container as stopped by hand and does not start it after a reboot
+ExecStart=/bin/sh -c 'pid=$$(docker inspect -f "{{.State.Pid}}" tuwunel-homeserver-1) && [ "$$pid" -gt 1 ] && kill -USR2 "$$pid"'
