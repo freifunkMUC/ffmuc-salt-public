@@ -13,10 +13,24 @@ for name, write in (("lesen", False), ("pflege", True)):
     for rule_name in RULESET_NAMES:
         rule, _ = RuleSet.objects.get_or_create(group=group, name=rule_name)
         on = rule.name in READ
-        rule.can_view, rule.can_add, rule.can_change, rule.can_delete = on, on and write, on and write, False
+        rule.can_view, rule.can_add, rule.can_change, rule.can_delete = (
+            on,
+            on and write,
+            on and write,
+            False,
+        )
         rule.save()
 for path in ("Wien", "München", "Lager", "Ausgeliehen"):
-    StockLocation.objects.get_or_create(name=path, parent=None, defaults={"structural": path == "Ausgeliehen"})
+    StockLocation.objects.get_or_create(
+        name=path, parent=None, defaults={"structural": path == "Ausgeliehen"}
+    )
 for group in Group.objects.filter(name__in=("lesen", "pflege")):
-    print(group.name, sorted(f"{r.name}:{'v' * r.can_view}{'a' * r.can_add}{'c' * r.can_change}{'d' * r.can_delete}" for r in group.rule_sets.all() if r.can_view))
+    print(
+        group.name,
+        sorted(
+            f"{r.name}:{'v' * r.can_view}{'a' * r.can_add}{'c' * r.can_change}{'d' * r.can_delete}"
+            for r in group.rule_sets.all()
+            if r.can_view
+        ),
+    )
 print("locations", StockLocation.objects.count())
