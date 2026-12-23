@@ -50,7 +50,7 @@
       "matchFileNames": [
         "stacks/docker04/{cfssl,conferencemapper,dokuwiki,excalidraw-backend,meet-reserve,owncast,packetyeeter-analyzer,traefik,whitebophir}/**",
         "stacks/docker05/{meet-reserve,speedtest,traefik}/**",
-        "stacks/docker06/{mastodon-paywall,meet-reserve,packetyeeter-analyzer,traefik}/**",
+        "stacks/docker06/{meet-reserve,packetyeeter-analyzer,traefik}/**",
         "stacks/docker07/{bgpalerter,element-web,federated-map,libretranslate,meet-reserve,oauth2-proxy,speedtest,traefik}/**",
         "stacks/build/meet-reserve/**"
       ],
