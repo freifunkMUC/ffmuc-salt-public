@@ -22,7 +22,7 @@ executions = [
 ]
 
 # Nextcloud app updates (stacks/docker05/nextcloud/app-update.sh), after the nightly backup.
-# Runs a one-off `cron` container of the stack. Disabled until a manual run passed.
+# Runs a one-off `cron` container of the stack.
 [[procedure]]
 name = "docker05-nextcloud-app-update"
 description = "Daily 05:00 Europe/Berlin: install Nextcloud app updates that have been out for 5 days"
@@ -31,7 +31,7 @@ tags = ["ffmuc"]
 schedule_format = "Cron"
 schedule = "0 0 5 ? * *"
 schedule_timezone = "Europe/Berlin"
-schedule_enabled = false
+schedule_enabled = true
 schedule_alert = false
 failure_alert = true
 webhook_enabled = false
