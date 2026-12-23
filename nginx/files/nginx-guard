@@ -1,0 +1,41 @@
+#!/bin/sh
+# Managed by Salt. Keeps a state run from leaving a configuration behind that nginx cannot load.
+#   snapshot  before the run: copy the configuration directory, only if it passes nginx -t
+#   restore   after a failed nginx -t: put that copy back, keep the refused files in <state>/rejected
+set -eu
+CONF=${NGINX_CONF_DIR:-/etc/nginx}
+STATE=${NGINX_GUARD_DIR:-/var/lib/nginx-guard}
+TEST=${NGINX_TEST:-/usr/sbin/nginx -t -q}
+
+case "${1:-}" in
+  snapshot)
+    # last line is read by Salt (stateful: True)
+    rm -rf "$STATE/good" "$STATE/good.tmp"
+    mkdir -p "$STATE"
+    chmod 0700 "$STATE"
+    if $TEST >/dev/null 2>&1; then
+      # only a complete copy gets the name restore looks for
+      cp -a "$CONF" "$STATE/good.tmp"
+      mv "$STATE/good.tmp" "$STATE/good"
+      echo "changed=no comment='snapshot taken'"
+    else
+      echo "changed=no comment='configuration does not pass nginx -t, no snapshot'"
+    fi
+    ;;
+  restore)
+    if [ ! -d "$STATE/good" ]; then
+      echo "no snapshot, nothing restored" >&2
+      exit 1
+    fi
+    rm -rf "$STATE/rejected" "$CONF.restore"
+    cp -a "$STATE/good" "$CONF.restore"
+    mv "$CONF" "$STATE/rejected"
+    mv "$CONF.restore" "$CONF"
+    $TEST
+    echo "restored the previous configuration"
+    ;;
+  *)
+    echo "usage: $0 snapshot|restore" >&2
+    exit 2
+    ;;
+esac

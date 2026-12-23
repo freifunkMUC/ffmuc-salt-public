@@ -1,0 +1,12 @@
+# Managed by Salt (highstate-drift)
+[Unit]
+Description=Daily highstate drift report
+
+[Timer]
+# well before the daily highstate: salt-call refuses to run next to another state job
+OnCalendar=*-*-* 12:00:00
+RandomizedDelaySec=30min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

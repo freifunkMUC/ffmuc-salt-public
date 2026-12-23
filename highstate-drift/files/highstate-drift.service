@@ -1,0 +1,9 @@
+# Managed by Salt (highstate-drift)
+[Unit]
+Description=Report pending changes of states outside the highstate (test=True)
+After=network-online.target salt-minion.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/highstate-drift nginx,dnsdist,bird2

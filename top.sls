@@ -80,6 +80,8 @@ base:
     - pdns-recursor
     - github-downloader
     - iptables
+    # test=True report of nginx, dnsdist and bird2, applies none of them
+    - highstate-drift
   'docker0[4-7].in.ffmuc.net':
     - docker-user-firewall
   'docker04.in.ffmuc.net':
