@@ -4,7 +4,7 @@ services:
   kafka:
     image: apache/kafka:4.4.0@sha256:833b867a9585a141da455dc2b57431c65cbccb27f11c91f694444cca9f777e0f # \d+\.\d+\.\d+
   redis:
-    image: valkey/valkey:9.0@sha256:576f01afef3e5fa0110d73dfc24b33369a16c74c16d5f31846c71fc345355d9d # \d+\.\d+
+    image: valkey/valkey:9.0@sha256:81b77c3a752eb99f0f7dcf8a3d02597417746bda602a8ecf07d0f156c956b1fa # \d+\.\d+
   clickhouse:
     image: clickhouse/clickhouse-server:26.8@sha256:1412fa78a67352fd3d919534800ae3323ea40019e70c7a834a25930de89c082b # \d+\.[38]
   clickhouse-keeper:
