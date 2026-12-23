@@ -28,6 +28,11 @@ def between(text, start, end):
     return text.split(start, 1)[1].split(end, 1)[0]
 
 
+def complete_lines(path):
+    # The daemon may still be writing the last line, so it only counts once terminated.
+    return path.read_bytes().split(b"\n")[:-1]
+
+
 class LogChecks:
     def request_log(self, target, host="meet.ffmuc.net", port=None, connection=None):
         count = len(self.entries())
@@ -57,8 +62,8 @@ class LogChecks:
 
     def entries(self):
         entries = []
-        for line in self.log.read_text().splitlines():
-            if line.startswith("{"):
+        for line in complete_lines(self.log):
+            if line.startswith(b"{"):
                 entries.append(json.loads(line))
         return entries
 
@@ -326,7 +331,5 @@ class NginxLogTest(LogChecks, DaemonTest):
     def entries(self):
         log = self.path / "json.log"
         return (
-            [json.loads(line) for line in log.read_text().splitlines()]
-            if log.exists()
-            else []
+            [json.loads(line) for line in complete_lines(log)] if log.exists() else []
         )
