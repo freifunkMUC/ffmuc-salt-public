@@ -40,7 +40,7 @@ services:
       - no-new-privileges:true
     mem_limit: 128m
 
-  # MQTT broker (replaced EMQX); plan: docs/plans/ffmuc-mqtt-vernemq.md.
+  # MQTT broker (replaced EMQX).
   # Host network: the cluster listener advertises its own address, so it must be the Nebula address of the host.
   # Host ports: MQTT nebula0:1883; cluster nebula0:44053, epmd and
   # Erlang distribution (9100-9109) on nebula0, metrics/health 127.0.0.1:8888, ws 127.0.0.1:18080 (unused).
