@@ -23,9 +23,10 @@ INVENTREE_CACHE_PORT=6379
 INVENTREE_ADMIN_USER=notfall
 INVENTREE_ADMIN_EMAIL=noc@ffmuc.net
 # SSO sign-up only works with a mail server configured (INVE-W11)
-INVENTREE_EMAIL_HOST=mail.ffmuc.net
+INVENTREE_EMAIL_HOST=mail01.fnmuc.net
 INVENTREE_EMAIL_PORT=587
 INVENTREE_EMAIL_TLS=True
-INVENTREE_EMAIL_SENDER=noc@ffmuc.net
+INVENTREE_EMAIL_USERNAME=no-reply@ffmuc.net
+INVENTREE_EMAIL_SENDER=no-reply@ffmuc.net
 # Locked in the UI. Backups: pg_dump by rustic (InvenTree's own only supports PostgreSQL up to 17).
 INVENTREE_GLOBAL_SETTINGS={"INVENTREE_BACKUP_ENABLE": false, "INVENTREE_INSTANCE": "FFMUC Inventar", "LOGIN_ENABLE_REG": false, "LOGIN_ENABLE_PWD_FORGOT": false, "LOGIN_ENABLE_SSO": true, "LOGIN_ENABLE_SSO_REG": true, "LOGIN_SIGNUP_SSO_AUTO": true, "LOGIN_ENABLE_SSO_GROUP_SYNC": true, "SSO_GROUP_KEY": "groups", "SSO_GROUP_MAP": "{\"inventar\": \"lesen\", \"inventar-pflege\": \"pflege\"}", "SSO_REMOVE_GROUPS": true, "STOCK_DELETE_DEPLETED_DEFAULT": false}
