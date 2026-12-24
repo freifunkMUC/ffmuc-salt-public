@@ -7,7 +7,7 @@
 # Secrets come from the Periphery secrets (see the Stack in stacks.toml).
 services:
   mailserver:
-    image: docker.io/mailserver/docker-mailserver:18.0.0@sha256:db75e8bd33634f5fd374dc3c8724d22efe7b778bc04be89a405f8c8c6ae21fff
+    image: docker.io/mailserver/docker-mailserver:18.0.1@sha256:31a4a3fe5d2f8aa8ae81f929bdc1e0d86287629bcdf14655344f5984cb792e3f
     hostname: mail01
     domainname: fnmuc.net
     env_file: mailserver.env
