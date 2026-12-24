@@ -2,15 +2,18 @@
     Docker and wg-access-server build their own chains (client SNAT from the container's postUp), and a full
     iptables-restore would drop them mid-run, so this state never touches /etc/iptables/rules.v4.
     Applied by hand, one host at a time (not in top.sls):
-      salt rw-vpn02.ov.ffmuc.net state.apply hostfw pillar='{"hostfw": {"mode": "log"}}'
-    `log` only logs what would be rejected (read it with `ops/ffmuc-host-firewall.sh <host> logs`), `enforce` adds
+      salt <host> state.apply hostfw pillar='{"hostfw_mode": "log"}'
+    `log` only logs what would be rejected (the kernel log carries it with the prefix `hostfw-reject`), `enforce` adds
     the REJECT. Run a host in `log` for about a day before `enforce`: conntrack sees connections that already
     existed as NEW until the host sends once. The policy stays ACCEPT, so a failed load locks nobody out. #}
-{% set mode = salt['pillar.get']('hostfw:mode', 'log') %}
+{% set mode = salt['pillar.get']('hostfw_mode', 'log') %}
 {% set uplink_iface = salt['pillar.get']('netbox:config_context:network:uplink_vlan:interface') %}
 {#- The uplink router is the only BGP neighbour, one per site (AS 212567); the gateways do not peer here. #}
-{% set uplink = {'vlan101': {'v4': '172.31.0.0/16', 'v6': '2001:678:e68:fff0::/64'},
-                 'vlan102': {'v4': '172.31.0.0/16', 'v6': '2001:678:ed0:fff0::/64'}}.get(uplink_iface) %}
+{% set uplinks = {
+     'vlan101': {'v4': '172.31.0.0/16', 'v6': '2001:678:e68:fff0::/64'},
+     'vlan102': {'v4': '172.31.0.0/16', 'v6': '2001:678:ed0:fff0::/64'},
+   } %}
+{% set uplink = uplinks.get(uplink_iface) %}
 {#- Komodo Periphery is polled from docker06 only #}
 {% set komodo_v4 = '10.8.0.15' %}
 {#- The Icinga master that polls these two; the second master sits on an overlay they do not have. #}
@@ -112,6 +115,6 @@ netfilter_persistent_off:
 
 hostfw_not_for_this_host:
   test.fail_without_changes:
-    - name: "hostfw: no uplink VLAN in the NetBox context, or hostfw:mode is neither log nor enforce"
+    - name: "hostfw: no uplink VLAN in the NetBox context, or hostfw_mode is neither log nor enforce"
 
 {% endif %}
