@@ -1,4 +1,4 @@
-# Dovecot 2.4 syntax (docker-mailserver 16 and 17). docker-mailserver copies this
+# Dovecot 2.4 syntax (docker-mailserver 16 and later). docker-mailserver copies this
 # file to /etc/dovecot/local.conf, which dovecot.conf includes last.
 
 # 20 (default 10): per user and IP, several devices behind one NAT fit; process limit default 100.
@@ -6,8 +6,8 @@ mail_max_userip_connections = 20
 
 # Mails are encrypted at rest with one global EC key pair (mail_crypt, global
 # keys mode), for IMAP, POP3 and LMTP as under 2.3. The blocks add to the
-# plugin lists of docker-mailserver's own conf.d/20-*.conf (quota, imap_quota,
-# sieve). crypt_write_algorithm keeps its default aes-256-gcm-sha256, which is
+# plugin lists of docker-mailserver's dovecot.conf and features.d/ (quota,
+# imap_quota, sieve). crypt_write_algorithm keeps its default aes-256-gcm-sha256, which is
 # what mail_crypt_save_version = 2 wrote under 2.3.
 protocol imap {
   mail_plugins {
