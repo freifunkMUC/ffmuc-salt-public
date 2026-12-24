@@ -7,6 +7,8 @@ realm={{ turn.realm }}
 
 cert=/etc/coturn/tls/fullchain.pem
 pkey=/etc/coturn/tls/privkey.pem
+{#- TLS 1.2: ECDHE with AEAD only (no static RSA, no DHE); TLS 1.3 is unaffected #}
+cipher-list=ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-RSA-CHACHA20-POLY1305:ECDHE-RSA-AES128-GCM-SHA256
 
 listening-port={{ turn.listening_port }}
 tls-listening-port={{ turn.tls_listening_port }}
