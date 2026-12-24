@@ -1,6 +1,3 @@
-# Locally submitted mail (bounces, Sieve, sendmail) also through Rspamd, so it is DKIM-signed.
-non_smtpd_milters = $rspamd_milter
-
-# Hybrid post-quantum key exchange first (needs OpenSSL 3.5); the classical
-# groups stay for peers without it.
-tls_eecdh_auto_curves = X25519MLKEM768 X25519 X448 prime256v1 secp384r1 secp521r1
+# Port 25 keeps Postfix's broader TLS 1.2 ciphers, so old peers do not fall back to plaintext;
+# submission keeps the strict list of DMS_TLS_LEVEL. docker-mailserver 18 narrowed port 25 too.
+smtpd_tls_ciphers = medium
