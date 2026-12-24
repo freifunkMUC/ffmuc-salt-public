@@ -237,6 +237,15 @@
       "matchManagers": ["custom.regex"],
       "matchDepNames": ["ghcr.io/cdalvaro/docker-salt-master"],
       "pinDigests": false
+    },
+    {
+      "description": "Images outside Docker Hub carry no release timestamp, so minimumReleaseAge cannot hold them back: timestamp-optional lets the update through right away. These merge by hand instead. Our own images keep automerge, and a new registry belongs in this list",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": [
+        "/^(quay\\.io|ghcr\\.io|gcr\\.io|lscr\\.io|public\\.ecr\\.aws)\\//",
+        "!ghcr.io/freifunkmuc/**"
+      ],
+      "automerge": false
     }
   ],
   "customManagers": [
