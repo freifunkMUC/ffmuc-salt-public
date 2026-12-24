@@ -41,7 +41,7 @@ polld-python3-virtualenv:
   git.latest:
     - name: https://github.com/freifunkMUC/polld.git
     {# renovate: datasource=git-refs depName=https://github.com/freifunkMUC/polld branch=main (bump after reviewing the change) #}
-    - rev: b123ff37c8bedb15b96a9a2c966f931216ea82c3
+    - rev: 99ee146b9206867c9e04d9226c2079757403aa9f
     - target: /srv/polld/polld-git
     - user: polld
     - force_reset: True
