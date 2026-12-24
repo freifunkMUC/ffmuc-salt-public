@@ -1,0 +1,21 @@
+{%- from 'iptables/files/input_common.jinja' import base, ssh, extra, reject with context %}
+{%- from 'nebula/map.jinja' import nebula with context %}
+# Managed with Salt
+
+*filter
+:HOST-INPUT -
+{{ base(v6=true, chain='HOST-INPUT') }}
+{{ ssh([], v6=true, chain='HOST-INPUT') }}
+-A HOST-INPUT -p tcp -m tcp --dport 443 -m comment --comment "haproxy proxyguard" -j ACCEPT
+-A HOST-INPUT -p udp -m udp --dport 51820 -m comment --comment "wireguard" -j ACCEPT
+-A HOST-INPUT -i {{ uplink_iface }} -s {{ uplink_v6 }} -p tcp -m tcp --dport 179 -m comment --comment "bgp uplink" -j ACCEPT
+-A HOST-INPUT -i wg0 -p udp -m udp --dport 53 -m comment --comment "vpn client dns" -j ACCEPT
+-A HOST-INPUT -i wg0 -p tcp -m tcp --dport 53 -m comment --comment "vpn client dns" -j ACCEPT
+-A HOST-INPUT -i wg0 -p udp -m udp --dport 123 -m comment --comment "vpn client ntp" -j ACCEPT
+-A HOST-INPUT -p udp -m udp --dport {{ nebula.listen.port }} -m comment --comment "nebula underlay" -j ACCEPT
+{{ extra(v6=true, chain='HOST-INPUT') }}
+-A HOST-INPUT -m hashlimit --hashlimit-name hostfw --hashlimit-mode srcip,dstport --hashlimit-upto 2/min --hashlimit-burst 3 -j LOG --log-prefix "hostfw-reject: " --log-level 4
+{%- if mode == 'enforce' %}
+{{ reject(v6=true, chain='HOST-INPUT') }}
+{%- endif %}
+COMMIT

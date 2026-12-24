@@ -1,0 +1,31 @@
+{%- from 'iptables/files/input_common.jinja' import base, ssh, extra, reject with context %}
+{%- from 'nebula/map.jinja' import nebula with context %}
+# Managed with Salt
+
+*filter
+:HOST-INPUT -
+{{ base(chain='HOST-INPUT') }}
+{{ ssh([nebula.interface], chain='HOST-INPUT') }}
+{#- SNMP and the Icinga agent API, both bound to the overlay interface: the source addresses live there, and
+    without the interface a packet from outside could carry them. The Icinga master is a fixed address on
+    purpose - the mine fallback of iptables/files/input_common.jinja would open the whole overlay. #}
+{%- for ip in salt['pillar.get']('netbox:services:snmp:ipaddresses', []) if ip['family']['value'] == 4 %}
+-A HOST-INPUT -i {{ nebula.interface }} -s {{ ip['address'].split('/')[0] }} -p udp -m udp --dport 161 -m comment --comment "snmp from nms" -j ACCEPT
+{%- endfor %}
+-A HOST-INPUT -i {{ nebula.interface }} -s {{ icinga_master_v4 }} -p tcp -m tcp --dport 5665 -m comment --comment "icinga master" -j ACCEPT
+-A HOST-INPUT -p tcp -m tcp --dport 443 -m comment --comment "haproxy proxyguard" -j ACCEPT
+-A HOST-INPUT -p udp -m udp --dport 51820 -m comment --comment "wireguard" -j ACCEPT
+-A HOST-INPUT -i {{ uplink_iface }} -s {{ uplink_v4 }} -p tcp -m tcp --dport 179 -m comment --comment "bgp uplink" -j ACCEPT
+-A HOST-INPUT -i {{ nebula.interface }} -p tcp -m tcp --dport 8000 -m comment --comment "wg-access-server ui via webfrontends" -j ACCEPT
+-A HOST-INPUT -i {{ nebula.interface }} -p tcp -m tcp --dport 8443 -m comment --comment "wg-access-server" -j ACCEPT
+-A HOST-INPUT -i {{ nebula.interface }} -s {{ komodo_v4 }} -p tcp -m tcp --dport 8120 -m comment --comment "komodo periphery" -j ACCEPT
+-A HOST-INPUT -i wg0 -p udp -m udp --dport 53 -m comment --comment "vpn client dns" -j ACCEPT
+-A HOST-INPUT -i wg0 -p tcp -m tcp --dport 53 -m comment --comment "vpn client dns" -j ACCEPT
+-A HOST-INPUT -i wg0 -p udp -m udp --dport 123 -m comment --comment "vpn client ntp" -j ACCEPT
+-A HOST-INPUT -p udp -m udp --dport {{ nebula.listen.port }} -m comment --comment "nebula underlay" -j ACCEPT
+{{ extra(chain='HOST-INPUT') }}
+-A HOST-INPUT -m hashlimit --hashlimit-name hostfw --hashlimit-mode srcip,dstport --hashlimit-upto 2/min --hashlimit-burst 3 -j LOG --log-prefix "hostfw-reject: " --log-level 4
+{%- if mode == 'enforce' %}
+{{ reject(chain='HOST-INPUT') }}
+{%- endif %}
+COMMIT
