@@ -3,7 +3,7 @@
 # Secrets come from Komodo (Periphery secrets); data in /srv/docker/node-alert/data (owner 65532, encrypted with DATA_KEY).
 services:
   node-alert:
-    image: ghcr.io/freifunkmuc/node-alert:main@sha256:4cc6b4c2e75b5bae2fac78aac812293bb3e8dfbbe4e21ed5bb39d9fe21af01df
+    image: ghcr.io/freifunkmuc/node-alert:1.0.0@sha256:57219ac01842e5006d69db994e8aab0b9158950dec952911e045e0f4839dee1f
     restart: unless-stopped
     stop_grace_period: 30s
     read_only: true
