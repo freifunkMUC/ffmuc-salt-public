@@ -8,7 +8,7 @@
 ###
 
 {#- renovate: datasource=gitea-releases depName=lacontrevoie/keycloak-altcha registryUrl=https://git.lacontrevoie.fr #}
-{%- set altcha_version = '2.0.0' %}
+{%- set altcha_version = '2.1.0' %}
 {%- set altcha_sha256 = '78ccf6b9927b8100c5dcd1f1defd35eb86adf59a518652db5e11ca30fc70d559' %}
 
 keycloak-providers-dir:
