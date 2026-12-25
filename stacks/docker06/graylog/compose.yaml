@@ -49,6 +49,10 @@ services:
       GRAYLOG_DATANODE_OPENSEARCH_BOOTSTRAP_MEMORY_LOCK: "true"
       # Old standalone data dir (OpenSearch 3.7.0); the entrypoint chowns it to the graylog user
       GRAYLOG_DATANODE_OPENSEARCH_DATA_LOCATION: "/var/lib/graylog-datanode/opensearch/data"
+      # Single node: there is no other node to move shards to, so the default low watermark only
+      # produces notifications. The flood stage (95 %, default) keeps the read-only protection.
+      opensearch.cluster.routing.allocation.disk.watermark.low: "90%"
+      opensearch.cluster.routing.allocation.disk.watermark.high: "93%"
     ulimits:
       memlock:
         hard: -1
