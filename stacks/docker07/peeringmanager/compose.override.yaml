@@ -11,7 +11,7 @@ x-peering-manager-secrets: &pm-secrets
   REDIS_CACHE_PASSWORD: ${REDIS_CACHE_PASSWORD:?}
   PEERINGDB_PASSWORD: ${PEERINGDB_PASSWORD:?}
   PEERINGDB_API_KEY: ${PEERINGDB_API_KEY:?}
-x-peering-manager-image: &pm-image docker.io/peeringmanager/peering-manager:v1.11.1-2.4.0@sha256:dbb0f83ab86299be4e9020c1780abed4cf07328ab74c505bb96752119937f152
+x-peering-manager-image: &pm-image docker.io/peeringmanager/peering-manager:v1.11.2-2.5.0@sha256:065c96918be2a08e1b5ec6d591670a4381006d87f6fbc8a04a918e538e3f9450
 
 services:
   peering-manager:
