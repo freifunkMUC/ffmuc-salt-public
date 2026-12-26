@@ -66,7 +66,7 @@ services:
     environment:
       # renovate: datasource=github-tags depName=Digitalist-Open-Cloud/Matomo-Plugin-RebelOIDC
       VERSION: 6.0.2
-      SHA256: fc1cfbcf094fa8a9a000acfd3b18771114d2e5e66e6750c62a08f67bef594f5f
+      SHA256: 5af35d6459f92ee2b8d028a3b34859b57f9c5766a5db7393af5d8ca14473797f
 
   # Migrates the database after a new version, does nothing otherwise.
   matomo-update:
