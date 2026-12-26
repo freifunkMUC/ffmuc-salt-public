@@ -27,7 +27,10 @@ services:
     restart: always
     network_mode: host
     user: root:root
+    # Master CLI: acme.sh reloads HAProxy through it after a renewal
+    command: ["haproxy", "-f", "/usr/local/etc/haproxy/haproxy.cfg", "-S", "/master/haproxy.sock,mode,600,level,admin"]
     volumes:
+      - haproxy-master:/master
       - /srv/docker/wg-access-server/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
       - /srv/docker/wg-access-server/haproxy-certs:/certs:ro
   acme-sh:
@@ -37,8 +40,10 @@ services:
     command: daemon
     environment:
       DEPLOY_HAPROXY_PEM_PATH: /haproxy-certs
-      DEPLOY_HAPROXY_RELOAD: ""
+      # Runs only after a successful deploy; the PEM holds the private key
+      DEPLOY_HAPROXY_RELOAD: "chmod 600 /haproxy-certs/*.pem && echo reload | socat -t 60 - UNIX-CONNECT:/master/haproxy.sock | grep -q Success=1"
     volumes:
+      - haproxy-master:/master
       - /srv/docker/wg-access-server/acme.sh-out:/acme.sh
       - /srv/docker/wg-access-server/haproxy-certs:/haproxy-certs
   proxyguard:
@@ -48,3 +53,5 @@ services:
     environment:
       LISTEN_PORT: "8080"
       TO: "[::1]:51820"
+volumes:
+  haproxy-master:
