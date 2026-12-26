@@ -6,6 +6,8 @@
 :HOST-INPUT -
 {{ base(v6=true, chain='HOST-INPUT') }}
 {{ ssh([], v6=true, chain='HOST-INPUT') }}
+{#- acme.sh listens on 80 only while it renews the HAProxy certificate (HTTP-01) #}
+-A HOST-INPUT -p tcp -m tcp --dport 80 -m comment --comment "acme http-01" -j ACCEPT
 -A HOST-INPUT -p tcp -m tcp --dport 443 -m comment --comment "haproxy proxyguard" -j ACCEPT
 -A HOST-INPUT -p udp -m udp --dport 51820 -m comment --comment "wireguard" -j ACCEPT
 -A HOST-INPUT -i {{ uplink_iface }} -s {{ uplink_v6 }} -p tcp -m tcp --dport 179 -m comment --comment "bgp uplink" -j ACCEPT
