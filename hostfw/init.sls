@@ -2,11 +2,11 @@
     Docker and wg-access-server build their own chains (client SNAT from the container's postUp), and a full
     iptables-restore would drop them mid-run, so this state never touches /etc/iptables/rules.v4.
     Applied by hand, one host at a time (not in top.sls):
-      salt <host> state.apply hostfw pillar='{"hostfw_mode": "log"}'
-    `log` only logs what would be rejected (the kernel log carries it with the prefix `hostfw-reject`), `enforce` adds
-    the REJECT. Run a host in `log` for about a day before `enforce`: conntrack sees connections that already
-    existed as NEW until the host sends once. The policy stays ACCEPT, so a failed load locks nobody out. #}
-{% set mode = salt['pillar.get']('hostfw_mode', 'log') %}
+      salt <host> state.apply hostfw
+    `enforce` (default) rejects what no rule allows, `log` only logs it (kernel log prefix `hostfw-reject`); the default
+    must not undo an enforced host. A new host starts with pillar='{"hostfw_mode": "log"}' for about a day: conntrack sees
+    connections that already existed as NEW until the host sends once. The policy stays ACCEPT, so a failed load locks nobody out. #}
+{% set mode = salt['pillar.get']('hostfw_mode', 'enforce') %}
 {% set uplink_iface = salt['pillar.get']('netbox:config_context:network:uplink_vlan:interface') %}
 {#- The uplink router is the only BGP neighbour, one per site (AS 212567); the gateways do not peer here. #}
 {% set uplinks = {
