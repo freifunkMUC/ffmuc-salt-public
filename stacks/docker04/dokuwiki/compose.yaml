@@ -1,7 +1,7 @@
 ---
 services:
   dokuwiki:
-    image: dokuwiki/dokuwiki:2026-07-14c@sha256:5d9eba8edb0c31c39c55efeb9d066bc5cb0e845024147c3eeb9bc63baf153b1f
+    image: dokuwiki/dokuwiki:2026-07-14d@sha256:389df2d0a6337411aec7e597906ce087f0a41243251e039b31a63982f1a84d97
     user: "1000:1000"
     restart: always
     ports:
