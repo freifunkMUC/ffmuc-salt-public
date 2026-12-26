@@ -1,7 +1,7 @@
 ---
 services:
   whiteboard:
-    image: lovasoa/wbo:v2.18.64@sha256:b9bcc1804810de16ba325f4e7b14032a58cdd2fffdff72034aabefa953e47151
+    image: lovasoa/wbo:v2.18.67@sha256:636212f5ffa8adf188907daaf7e40d191fb01ab1163417343eaf59f5f6380aaa
     restart: unless-stopped
     environment:
       # nginx on the webfrontends proxies /draw/ and passes X-Forwarded-For
