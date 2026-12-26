@@ -78,6 +78,10 @@ object Host "{{ node_id }}" {
 	{%- if 'metrics.in.ffmuc.net' == node_id %}
 	vars.disk_wfree = "15"
 	vars.disk_cfree = "10"
+	{% elif 'docker06.in.ffmuc.net' == node_id %}
+	# 1.2 T root disk: 20 % free is 240 G, far more than this host ever needs as a warning
+	vars.disk_wfree = "10%"
+	vars.disk_cfree = "5%"
 	{% else %}
 	vars.disk_wfree = "20%"
 	vars.disk_cfree = "10%"
