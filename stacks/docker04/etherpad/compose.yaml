@@ -7,9 +7,19 @@ services:
     depends_on:
       mariadb:
         condition: service_healthy
+    volumes:
+      - ./skin-ffmuc:/opt/etherpad-lite/src/static/skins/ffmuc:ro
     environment:
-      TITLE: Etherpad Freifunk Muenchen
-      DEFAULT_PAD_TEXT: "Willkommen im Etherpad von Freifunk Muenchen."
+      TITLE: "Etherpad \u00b7 Freifunk M\u00fcnchen"
+      SOCIAL_META_DESCRIPTION: "Gemeinsam in Echtzeit schreiben \u2013 Etherpad von Freifunk M\u00fcnchen."
+      SKIN_NAME: ffmuc
+      DEFAULT_PAD_TEXT: |
+        Willkommen im Etherpad von Freifunk München.
+
+        Wer den Pad-Namen kennt, kann mitlesen und schreiben – für Vertrauliches bitte nicht nutzen.
+        Impressum: https://ffmuc.net/impressum/ · Datenschutz: https://ffmuc.net/privacy/
+
+        Anyone who knows the pad name can read and edit.
       PORT: "9001"
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?}
       DB_TYPE: mysql
@@ -21,8 +31,19 @@ services:
       DB_CHARSET: utf8mb4
       TRUST_PROXY: "true"
       NODE_ENV: production
-      IMPORT_EXPORT_RATE_LIMIT_WINDOW: "1"
-      IMPORT_EXPORT_MAX_REQ_PER_IP: "100000"
+      # Upstream limits, slightly wider: the limiter keys on the real client
+      # address, which HAProxy sets.
+      IMPORT_EXPORT_RATE_LIMIT_WINDOW: "60000"
+      IMPORT_EXPORT_MAX_REQ_PER_IP: "30"
+      IMPORT_MAX_FILE_SIZE: "5242880"
+      IMPORT_MAX_DOCX_CONVERSION_MEMORY: "256"
+      ALLOW_UNKNOWN_FILE_ENDS: "false"
+      # Nothing of ours reads these, and they are reachable from the internet.
+      ENABLE_METRICS: "false"
+      SHOW_SETTINGS_IN_ADMIN_PAGE: "false"
+      UPDATES_TIER: "off"
+      PRIVACY_UPDATE_CHECK: "false"
+      PRIVACY_PLUGIN_CATALOG: "false"
     ports:
       - "0.0.0.0:8081:9001"
     cap_drop:

@@ -1,0 +1,20 @@
+/* FFMUC skin: colibris plus our colours (Keycloak theme, 5.7:1 on white). */
+@import url("../colibris/pad.css");
+
+:root {
+    --ffmuc-magenta: #de2c68;
+    --ffmuc-magenta-dark: #c41f5c;
+    --ffmuc-yellow: #ffcc33;
+    --ffmuc-ink: #1d2127;
+    --primary-color: var(--ffmuc-magenta-dark);
+}
+
+html.super-dark-editor,
+html.super-dark-toolbar {
+    --primary-color: var(--ffmuc-yellow);
+}
+
+.popup a,
+#users .popup a {
+    color: var(--ffmuc-magenta-dark);
+}

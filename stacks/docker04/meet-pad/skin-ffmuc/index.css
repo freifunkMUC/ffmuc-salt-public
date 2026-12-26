@@ -1,0 +1,33 @@
+/* FFMUC skin: colibris start page with our colours and logo. */
+@import url("../colibris/index.css");
+
+:root {
+    --ffmuc-magenta-dark: #c41f5c;
+    --ffmuc-yellow: #ffcc33;
+    --ep-color: var(--ffmuc-magenta-dark);
+    --etherpad-color: var(--ffmuc-magenta-dark);
+}
+
+.body {
+    background: #f8f9fa;
+}
+
+.logo-box {
+    background: url("ffmuc-logo.png") center/contain no-repeat;
+}
+
+.logo-box svg,
+.logo-box img {
+    display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --ep-color: var(--ffmuc-yellow);
+        --etherpad-color: var(--ffmuc-yellow);
+    }
+
+    #button input[type="submit"] {
+        color: #1d2127;
+    }
+}

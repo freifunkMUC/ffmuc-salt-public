@@ -14,6 +14,7 @@ services:
       NODE_ENV: production
     volumes:
       - ./settings.json:/opt/etherpad-lite/settings.json:ro
+      - ./skin-ffmuc:/opt/etherpad-lite/src/static/skins/ffmuc:ro
       # owned by 5001:0; keep the .nobackup file in it (rustic skips the directory)
       - /srv/docker/meet-pad/data:/data
     ports:
