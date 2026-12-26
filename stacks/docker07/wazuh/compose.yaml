@@ -70,8 +70,8 @@ services:
     hostname: wazuh.indexer
     restart: unless-stopped
     environment:
-      # heap 4 GiB (half of mem_limit); -XX:-UseBASE64Intrinsics is the JDK stopgap of the other Java stacks
-      OPENSEARCH_JAVA_OPTS: -Xms4g -Xmx4g -XX:-UseBASE64Intrinsics
+      # heap 4 GiB (half of mem_limit)
+      OPENSEARCH_JAVA_OPTS: -Xms4g -Xmx4g
     ulimits:
       memlock: {soft: -1, hard: -1}
       nofile: {soft: 65536, hard: 65536}
