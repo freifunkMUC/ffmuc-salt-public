@@ -1,9 +1,12 @@
-/* FFMUC skin: colibris start page with our colours and logo. */
+/* FFMUC skin: colibris start page with our colours and logo. Magenta is the
+   brand colour, the logo yellow is only an accent (focus ring). */
 @import url("../colibris/index.css");
 
 :root {
     --ffmuc-magenta-dark: #c41f5c;
+    --ffmuc-magenta-light: #ff5c93;
     --ffmuc-yellow: #ffcc33;
+    --ffmuc-ink: #1d2127;
     --ep-color: var(--ffmuc-magenta-dark);
     --etherpad-color: var(--ffmuc-magenta-dark);
 }
@@ -21,13 +24,18 @@
     display: none;
 }
 
+:focus-visible {
+    outline: 2px solid var(--ffmuc-yellow);
+    outline-offset: 1px;
+}
+
 @media (prefers-color-scheme: dark) {
     :root {
-        --ep-color: var(--ffmuc-yellow);
-        --etherpad-color: var(--ffmuc-yellow);
+        --ep-color: var(--ffmuc-magenta-light);
+        --etherpad-color: var(--ffmuc-magenta-light);
     }
 
     #button input[type="submit"] {
-        color: #1d2127;
+        color: var(--ffmuc-ink);
     }
 }

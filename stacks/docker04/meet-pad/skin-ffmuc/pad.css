@@ -1,20 +1,27 @@
-/* FFMUC skin: colibris plus our colours (Keycloak theme, 5.7:1 on white). */
+/* FFMUC skin: colibris plus our colours. Magenta is the brand colour, the
+   logo yellow is only an accent (focus ring). */
 @import url("../colibris/pad.css");
 
 :root {
     --ffmuc-magenta: #de2c68;
     --ffmuc-magenta-dark: #c41f5c;
+    --ffmuc-magenta-light: #ff5c93;
     --ffmuc-yellow: #ffcc33;
-    --ffmuc-ink: #1d2127;
     --primary-color: var(--ffmuc-magenta-dark);
 }
 
 html.super-dark-editor,
 html.super-dark-toolbar {
-    --primary-color: var(--ffmuc-yellow);
+    /* lighter magenta so it still reads on the dark surface (5.6:1) */
+    --primary-color: var(--ffmuc-magenta-light);
 }
 
 .popup a,
 #users .popup a {
     color: var(--ffmuc-magenta-dark);
+}
+
+:focus-visible {
+    outline: 2px solid var(--ffmuc-yellow);
+    outline-offset: 1px;
 }
