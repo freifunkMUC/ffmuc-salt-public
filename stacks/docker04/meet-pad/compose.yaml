@@ -5,7 +5,7 @@ services:
     # Ephemeral by design: pads go 24 h after the last edit, the data directory is never backed up.
     # ghcr.io/freifunkmuc/etherpad-jitsi: Etherpad with the plugin ep_ffmuc_meetpad (notice on new pads,
     # removal 24 h after the last edit), built and smoke-tested in freifunkMUC/etherpad-jitsi
-    image: ghcr.io/freifunkmuc/etherpad-jitsi:3.3.31@sha256:123fb1272d579dc6ca5f0966bb3612a939b1962e007883b1b46fb523840ef210
+    image: ghcr.io/freifunkmuc/etherpad-jitsi:3.4.0@sha256:a9fc696d636f64c41f9d9f6942c8b9d054de23a5fb874d33cd5092597458018b
     restart: unless-stopped
     user: "5001:0"
     # API key: random, in tmpfs, unused (/api is blocked at HAProxy)
