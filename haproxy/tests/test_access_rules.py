@@ -334,6 +334,32 @@ class AccessRuleTest(unittest.TestCase):
             stats, ("/api/ds/query",), headers={"X-Pad": "a" * 12000}, body=padded
         )
 
+    def test_grafana_query_contents(self):
+        stats, path = "stats.ffmuc.net", "/api/ds/query"
+        flux = '{"queries":[{"query":"%s"}]}'
+        flow = '{"queries":[{"dimensions":["%s"],"expression":"SrcAddr = 192.0.2.1"}]}'
+        for body in (
+            flux
+            % 'import \\"date\\"\\nimport \\"experimental/aggregate\\"\\nfrom(bucket: \\"a\\")',
+            flux % 'SELECT \\"important\\" FROM x',
+            flow % 'DstAS","InIfDescription',
+        ):
+            self.assert_forwarded(stats, (path,), body=body)
+        for body in (
+            flux % 'import \\"http\\"',
+            flux % 'import \\"date\\"\\nimport \\"http/requests\\"',
+            flux % '//a\\nimport h \\"http\\"',
+            flux % 'import// \\"date\\"\\n\\"http\\"',
+            flux % 'import\\"sql\\"',
+            flux % '\\bimport \\"http\\"',
+            flux % '\\fimport \\"http\\"',
+            flow % "SrcAddr",
+            flow % 'DstAS","DstNetName',
+        ):
+            self.assert_denied(stats, (path,), body=body)
+            self.assert_denied("map.ffmuc.net", ("/grafana" + path,), body=body)
+            self.assert_forwarded(stats, (path,), body=body, source=ADMIN)
+
     def test_meet_and_matrix_unaffected(self):
         self.assert_forwarded(
             "meet.ffmuc.net",
