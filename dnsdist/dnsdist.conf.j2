@@ -121,15 +121,17 @@ rsa_key="{{ ddr_rsa_cert_dir }}/privkey.pem"
 {%- set doq_cert_args = 'ddr_cert, ddr_key' %}
 {%- endif %}
 
+-- TLS 1.2 only with forward secrecy and AEAD, TLS 1.3 is not affected
+dot_ciphers="ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305:ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256"
 -- listen for DoT on external interface
-addTLSLocal("0.0.0.0", {{ dot_cert_args }}, { numberOfStoredSessions=0, reusePort=true, tcpFastOpenQueueSize=20, minTLSVersion="tls1.2", enableProxyProtocol=false })
-addTLSLocal("0.0.0.0", {{ dot_cert_args }}, { numberOfStoredSessions=0, reusePort=true, tcpFastOpenQueueSize=20, minTLSVersion="tls1.2", enableProxyProtocol=false })
-addTLSLocal("0.0.0.0", {{ dot_cert_args }}, { numberOfStoredSessions=0, reusePort=true, tcpFastOpenQueueSize=20, minTLSVersion="tls1.2", enableProxyProtocol=false })
-addTLSLocal("0.0.0.0", {{ dot_cert_args }}, { numberOfStoredSessions=0, reusePort=true, tcpFastOpenQueueSize=20, minTLSVersion="tls1.2", enableProxyProtocol=false })
-addTLSLocal("[::]", {{ dot_cert_args }}, { numberOfStoredSessions=0, reusePort=true, tcpFastOpenQueueSize=20, minTLSVersion="tls1.2", enableProxyProtocol=false })
-addTLSLocal("[::]", {{ dot_cert_args }}, { numberOfStoredSessions=0, reusePort=true, tcpFastOpenQueueSize=20, minTLSVersion="tls1.2", enableProxyProtocol=false })
-addTLSLocal("[::]", {{ dot_cert_args }}, { numberOfStoredSessions=0, reusePort=true, tcpFastOpenQueueSize=20, minTLSVersion="tls1.2", enableProxyProtocol=false })
-addTLSLocal("[::]", {{ dot_cert_args }}, { numberOfStoredSessions=0, reusePort=true, tcpFastOpenQueueSize=20, minTLSVersion="tls1.2", enableProxyProtocol=false })
+addTLSLocal("0.0.0.0", {{ dot_cert_args }}, { numberOfStoredSessions=0, reusePort=true, tcpFastOpenQueueSize=20, minTLSVersion="tls1.2", ciphers=dot_ciphers, enableProxyProtocol=false })
+addTLSLocal("0.0.0.0", {{ dot_cert_args }}, { numberOfStoredSessions=0, reusePort=true, tcpFastOpenQueueSize=20, minTLSVersion="tls1.2", ciphers=dot_ciphers, enableProxyProtocol=false })
+addTLSLocal("0.0.0.0", {{ dot_cert_args }}, { numberOfStoredSessions=0, reusePort=true, tcpFastOpenQueueSize=20, minTLSVersion="tls1.2", ciphers=dot_ciphers, enableProxyProtocol=false })
+addTLSLocal("0.0.0.0", {{ dot_cert_args }}, { numberOfStoredSessions=0, reusePort=true, tcpFastOpenQueueSize=20, minTLSVersion="tls1.2", ciphers=dot_ciphers, enableProxyProtocol=false })
+addTLSLocal("[::]", {{ dot_cert_args }}, { numberOfStoredSessions=0, reusePort=true, tcpFastOpenQueueSize=20, minTLSVersion="tls1.2", ciphers=dot_ciphers, enableProxyProtocol=false })
+addTLSLocal("[::]", {{ dot_cert_args }}, { numberOfStoredSessions=0, reusePort=true, tcpFastOpenQueueSize=20, minTLSVersion="tls1.2", ciphers=dot_ciphers, enableProxyProtocol=false })
+addTLSLocal("[::]", {{ dot_cert_args }}, { numberOfStoredSessions=0, reusePort=true, tcpFastOpenQueueSize=20, minTLSVersion="tls1.2", ciphers=dot_ciphers, enableProxyProtocol=false })
+addTLSLocal("[::]", {{ dot_cert_args }}, { numberOfStoredSessions=0, reusePort=true, tcpFastOpenQueueSize=20, minTLSVersion="tls1.2", ciphers=dot_ciphers, enableProxyProtocol=false })
 
 -- listen for DoQ on external interface; idle 300 s (as AdGuard DNS) instead of the default 5 s:
 -- clients that reuse a connection after a pause (Little Snitch 7) time out otherwise
