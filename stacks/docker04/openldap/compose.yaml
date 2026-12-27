@@ -47,13 +47,19 @@ services:
   ldap-account-manager:
     image: ghcr.io/ldapaccountmanager/lam:9.8@sha256:41f5c9b3ce02ec26456255683bac4f5a0197bd251c511342534145f5f42c2848
     restart: unless-stopped
+    # Komodo leaves [[NAME]] as is when the secret does not exist: unset it, start.sh then defaults to cn=admin.
+    command:
+      - sh
+      - -c
+      - 'case "$$LDAP_USER" in *"[["*) unset LDAP_USER;; esac; exec /usr/local/bin/start.sh'
     environment:
       - LAM_PASSWORD=${LAM_PASSWORD}
       - LAM_LANG=en_US
       - LDAP_SERVER=ldap://openldap:1389
       - LDAP_DOMAIN=ffmuc.net
       - LDAP_BASE_DN=dc=ffmuc,dc=net
-      - LDAP_USER=cn=admin,dc=ffmuc,dc=net
+      # DNs allowed to log in to LAM, separated by ";" (pillar secret, not in git); start.sh writes them into lam.conf.
+      - LDAP_USER=${LAM_ADMINS:-cn=admin,dc=ffmuc,dc=net}
     volumes:
       # lam.conf (hash mode LDAP_EXOP) survives a recreate;
       # start.sh keeps an existing lam.conf and only rewrites its server/DN/master-password keys.
