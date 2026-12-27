@@ -7,3 +7,5 @@ Nice=19
 IOSchedulingClass=idle
 TimeoutStartSec=12h
 ExecStart=/usr/local/bin/rustic check --read-data --read-data-subset 1%
+# Icinga check_ffmuc_rustic reads the mtime
+ExecStartPost=/usr/bin/touch /var/lib/ffmuc-rustic-check-last-success
