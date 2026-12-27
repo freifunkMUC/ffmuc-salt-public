@@ -258,23 +258,11 @@ nginx-systemd-daemon-reload:
       - group: deploy-ffmuc
       - mode: '0755'
 
-# .ssh and authorized_keys of deploy-ffmuc belong to the ssh state (a system user in ssh_user_keys)
-/srv/www/ffmuc.net/.ssh/id_ed25519:
-    file.managed:
-      - contents_pillar: netbox:config_context:ffmuc-net_deploy:ssh_privkey
-      - user: deploy-ffmuc
-      - group: deploy-ffmuc
-      - mode: '0600'
-      - makedirs: True
-      - dir_mode: '0700'
-      - show_changes: False
-
-/srv/www/ffmuc.net/.ssh/id_ed25519.pub:
-    file.managed:
-      - contents_pillar: netbox:config_context:ffmuc-net_deploy:ssh_pubkey
-      - user: deploy-ffmuc
-      - group: deploy-ffmuc
-      - mode: '0644'
+# The website is fetched by web-fetch now; the key pair of the former rsync deploy is removed.
+{% for key in ['id_ed25519', 'id_ed25519.pub'] %}
+/srv/www/ffmuc.net/.ssh/{{ key }}:
+    file.absent
+{% endfor %}
 
 {% endif %}{# "ffmuc.net" in salt['pillar.get']('netbox:config_context:webserver:domains') #}
 
