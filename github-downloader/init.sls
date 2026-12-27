@@ -87,6 +87,30 @@ ffmuc-xrx500-downloader-timer:
       - file: /etc/systemd/system/ffmuc-xrx500-downloader.timer
 {% endif %}
 
+# Keeps the newest releases per kind and everything a link passes through; removes nothing while a link is broken.
+{%- for unit in ["service", "timer"] %}
+/etc/systemd/system/ffmuc-firmware-prune.{{ unit }}:
+  file.managed:
+    - source: salt://github-downloader/ffmuc-firmware-prune.{{ unit }}
+{%- endfor %}
+
+systemd-reload-ffmuc-firmware-prune:
+  cmd.run:
+    - name: systemctl --system daemon-reload
+    - onchanges:
+      - file: /etc/systemd/system/ffmuc-firmware-prune.service
+      - file: /etc/systemd/system/ffmuc-firmware-prune.timer
+
+ffmuc-firmware-prune-timer:
+  service.running:
+    - name: ffmuc-firmware-prune.timer
+    - enable: True
+    - require:
+      - cmd: systemd-reload-ffmuc-firmware-prune
+      - file: /usr/local/bin/firmware-downloader
+    - watch:
+      - file: /etc/systemd/system/ffmuc-firmware-prune.timer
+
 # Maps and website: the CI of each repository publishes its build in the release "web-build", the web frontends
 # fetch it. Only builds attested for this workflow on main are installed, repo_id is GitHub's number of the repository.
 # The trees are the top-level directories of the archive; the users own the web roots.

@@ -1,0 +1,15 @@
+[Unit]
+Description=Remove firmware releases that no link needs any more
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/firmware-downloader prune --delete
+Nice=10
+IOSchedulingClass=idle
+TimeoutStartSec=2h
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+# /run/lock: shared lock with the download and the merge
+ReadWritePaths=/srv/www/firmware.ffmuc.net /run/lock
