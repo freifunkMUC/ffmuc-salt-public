@@ -38,10 +38,19 @@ class PruneTest(unittest.TestCase):
         link.symlink_to(target)
 
     def prune(self, *args):
-        env = dict(os.environ, FIRMWARE_ROOT=str(self.root), KEEP="2",
-                   FIRMWARE_LOCK=str(self.www / "lock"))
-        return subprocess.run(["bash", str(SCRIPT), "prune", *args], env=env,
-                              capture_output=True, text=True, timeout=60)
+        env = dict(
+            os.environ,
+            FIRMWARE_ROOT=str(self.root),
+            KEEP="2",
+            FIRMWARE_LOCK=str(self.www / "lock"),
+        )
+        return subprocess.run(
+            ["bash", str(SCRIPT), "prune", *args],
+            env=env,
+            capture_output=True,
+            text=True,
+            timeout=60,
+        )
 
     def left(self):
         return sorted(p.name for p in self.root.glob("v*"))
@@ -76,9 +85,13 @@ class PruneTest(unittest.TestCase):
     def test_delete(self):
         result = self.prune("--delete")
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(self.left(), sorted(NEW + ["v2022.5.8", "v2024.11.1_v2022.5.8"]))
+        self.assertEqual(
+            self.left(), sorted(NEW + ["v2022.5.8", "v2024.11.1_v2022.5.8"])
+        )
         for branch in ("stable", "testing", "experimental"):
-            self.assertTrue((self.root / branch / "sysupgrade" / "stable.manifest").is_file())
+            self.assertTrue(
+                (self.root / branch / "sysupgrade" / "stable.manifest").is_file()
+            )
 
     def assert_kept(self, name):
         result = self.prune("--delete")
@@ -144,7 +157,9 @@ class PruneTest(unittest.TestCase):
     def test_delete_does_not_follow_links(self):
         (self.root / "v2026.1.1" / "keep").symlink_to("../v2026.4.1")
         self.assertEqual(self.prune("--delete").returncode, 0)
-        self.assertTrue((self.root / "v2026.4.1" / "sysupgrade" / "image.bin").is_file())
+        self.assertTrue(
+            (self.root / "v2026.4.1" / "sysupgrade" / "image.bin").is_file()
+        )
 
     def test_keep_file_and_no_manifest(self):
         (self.root / "v2026.1.1" / ".keep").touch()

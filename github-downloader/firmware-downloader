@@ -62,7 +62,8 @@ prune_firmware() {
     walked=$(find "${scan:-/}" -name '.partial-*' -prune -o -type l -print) || return 1
     while read -r link; do
         [[ -n "$link" ]] || continue
-        target=$(realpath -m "$link") || return 1
+        # uutils realpath fails on a link loop, walk_link below reports it
+        target=$(realpath -m "$link" 2>/dev/null) || target=""
         if [[ "$link" == "$root"/* ]]; then
             if [[ ! -e "$link" ]]; then
                 problems+=("broken link ${link}")
