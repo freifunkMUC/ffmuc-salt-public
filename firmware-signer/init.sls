@@ -2,7 +2,7 @@
     It only appends valid signatures of the keys in files/site.conf to manifests that exist.
     HAProxy serves it as firmware-signer.ffmuc.net, signers send to each web frontend on its own. #}
 {#- renovate: datasource=github-releases depName=freifunkMUC/firmware-signer #}
-{%- set version = "v0.1.1" %}
+{%- set signer_version = "v0.1.1" %}
 {#- from SHA256SUMS, after "gh attestation verify" of the file; a new version needs a new hash #}
 {%- set hash = "6ac2e1f76ba9ef57885dd28f527f6b412a8a49d0ddc39ecffc76dc95313d73fe" %}
 {%- set root = "/srv/www/firmware.ffmuc.net" %}
@@ -19,7 +19,7 @@ firmware-signer-user:
 
 /usr/local/bin/firmware-signer:
   file.managed:
-    - source: https://github.com/freifunkMUC/firmware-signer/releases/download/{{ version }}/firmware-signer_linux_amd64
+    - source: https://github.com/freifunkMUC/firmware-signer/releases/download/{{ signer_version }}/firmware-signer_linux_amd64
     - source_hash: sha256={{ hash }}
     - user: root
     - group: root
