@@ -4,6 +4,153 @@ set -eEu
 shopt -s nullglob # required for downloads that have no "debug" artifacts
 set -o pipefail # to capture errors of jq when there is a grep after
 
+# Prints every path the kernel passes through to follow the link $1, intermediate links included.
+walk_link() {
+    local cur="" next comp target hops=0
+    local -a todo parts
+    IFS=/ read -r -a todo <<<"$1"
+    while ((${#todo[@]})); do
+        comp=${todo[0]}
+        todo=("${todo[@]:1}")
+        case "$comp" in
+            "" | .) continue ;;
+            ..) cur=${cur%/*}; continue ;;
+        esac
+        next=$cur/$comp
+        if [[ -L "$next" ]]; then
+            echo "$next"
+            ((++hops <= 40)) || return 1
+            target=$(readlink "$next") || return 1
+            IFS=/ read -r -a parts <<<"$target"
+            todo=("${parts[@]}" "${todo[@]}")
+            [[ "$target" == /* ]] && cur=""
+        else
+            cur=$next
+            echo "$cur"
+        fi
+    done
+}
+
+# Reports releases that nothing needs, "delete" as $1 removes them. Keeps what a link passes through, both halves
+# of a kept merge, the newest KEEP per kind, .keep, PINNED, $2 and directories without a manifest.
+prune_firmware() {
+    local mode=$1 root keep=${KEEP:-2} scan link target path dir name kind own walked
+    local -A kept=() count=()
+    local -a problems=() remove=()
+    # upgrade path of old nodes, also while no link points there
+    local -a pinned=(v2022.5.8 v2024.11.1_v2022.5.8)
+
+    if [[ ! "$keep" =~ ^[1-9][0-9]*$ ]]; then
+        echo "Not pruning: KEEP must be a positive number." >&2
+        return 1
+    fi
+    root=$(realpath -e "${FIRMWARE_ROOT:-/srv/www/firmware.ffmuc.net}") || return 1
+    for link in "$root"/{stable,testing,experimental}; do
+        if [[ ! -e "$link" ]]; then
+            echo "Not pruning: ${link} is missing or dangling." >&2
+            return 1
+        fi
+    done
+
+    for name in "${pinned[@]}" ${2:+"$2"}; do
+        kept[$name]=1
+    done
+
+    # the other web roots next to this one may link into it
+    scan=${root%/*}
+    # a failed search must not look like "nothing is linked"
+    walked=$(find "${scan:-/}" -name '.partial-*' -prune -o -type l -print) || return 1
+    while read -r link; do
+        [[ -n "$link" ]] || continue
+        # uutils realpath fails on a link loop, walk_link below reports it
+        target=$(realpath -m "$link" 2>/dev/null) || target=""
+        if [[ "$link" == "$root"/* ]]; then
+            if [[ ! -e "$link" ]]; then
+                problems+=("broken link ${link}")
+            elif [[ "$target" != "$root" && "$target" != "$root"/* ]]; then
+                problems+=("link leaving the tree ${link} -> ${target}")
+            fi
+        elif [[ ! -e "$link" && "$target" == "$root"/* ]]; then
+            problems+=("broken link ${link}")
+        fi
+        own=""
+        [[ "$link" == "$root"/v*/* ]] && own=${link#"$root"/} && own=${own%%/*}
+        # also for broken links: keep whatever they still reach
+        path=$(walk_link "$link") || problems+=("link loop ${link}")
+        while read -r path; do
+            [[ "$path" == "$root"/v* ]] || continue
+            name=${path#"$root"/}
+            name=${name%%/*}
+            # links within one release do not protect it
+            [[ "$name" == "$own" ]] || kept[$name]=1
+        done <<<"$path"
+    done <<<"$walked"
+
+    while read -r name; do
+        [[ "$name" =~ ^v[0-9]+\.[0-9]+\.[0-9]+ ]] || continue
+        kind=${name#"${BASH_REMATCH[0]}"}
+        kind=${kind%"${kind##*[!0-9]}"}
+        [[ "$name" == *_* ]] && kind=merged
+        kind=${kind:-classic}
+        if ! compgen -G "$root/$name/sysupgrade/*.manifest" >/dev/null; then
+            echo "Keeping ${root}/${name}: no manifest, check it by hand."
+            kept[$name]=1
+            continue
+        fi
+        count[$kind]=$((${count[$kind]:-0} + 1))
+        if ((count[$kind] <= keep)) || [[ -e "$root/$name/.keep" ]]; then
+            kept[$name]=1
+        fi
+    done < <(find "$root" -mindepth 1 -maxdepth 1 -type d -name 'v*' -printf '%f\n' | sort -rV)
+
+    for name in "${!kept[@]}"; do
+        if [[ "$name" == *_* ]]; then
+            kept[${name%%_*}]=1
+            kept[${name#*_}]=1
+        fi
+    done
+
+    for dir in "$root"/v*/; do
+        dir=${dir%/}
+        name=${dir##*/}
+        [[ ! -L "$dir" && "$name" =~ ^v[0-9]+\.[0-9]+\.[0-9]+ && -z "${kept[$name]:-}" ]] || continue
+        remove+=("$dir")
+    done
+
+    if ((${#problems[@]})); then
+        printf 'Check by hand: %s\n' "${problems[@]}" >&2
+    fi
+    if [[ "$mode" != "delete" ]]; then
+        for dir in "${remove[@]}"; do
+            echo "Would remove ${dir}"
+        done
+        echo "Report only, ${#remove[@]} old release(s). 'firmware-downloader prune --delete' removes them."
+        ((${#problems[@]} == 0)) || echo "It refuses until the links above are fixed."
+        return 0
+    fi
+    if ((${#problems[@]})); then
+        echo "Not pruning: unexpected links, nothing removed." >&2
+        return 1
+    fi
+    for dir in "${remove[@]}"; do
+        echo "Removing old release ${dir}"
+        rm -rf --one-file-system -- "$dir"
+    done
+}
+
+# Download, merge and prune must not run at the same time
+exec 9>"${FIRMWARE_LOCK:-/run/lock/firmware-mirror.lock}"
+flock 9
+
+if [[ "${1:-}" == "prune" ]]; then
+    case "${2:-}" in
+        "") prune_firmware report ;;
+        --delete) prune_firmware delete ;;
+        *) echo "Usage: ${0##*/} prune [--delete]" >&2; exit 1 ;;
+    esac
+    exit
+fi
+
 SITE=${2:-ffm}
 if [[ "${SITE}" == "ffm" ]]; then
     base_url=https://api.github.com/repos/freifunkMUC/site-ffm
@@ -20,8 +167,8 @@ if [[ "${TAG}" == "latest" ]]; then
     echo "Latest tag is $TAG"
 fi
 
-TAG_ID=$(curl -s "${base_url}/releases" | jq '.[] | "\(.tag_name) \(.id)"' | grep \""${TAG}"\  | cut -d" " -f2 | sed 's/"//g')
-URLS=$(curl -s "${base_url}/releases/${TAG_ID}" | jq '.assets[].browser_download_url' | tr -d \")
+# by tag: the release list only returns the newest 30, older ones could not be fetched again
+URLS=$(curl -s "${base_url}/releases/tags/${TAG}" | jq -r '.assets[]?.browser_download_url')
 
 if [[ -z "${URLS}" ]]; then
     echo "No Assets found for release ${TAG} at ${base_url}"
@@ -67,15 +214,23 @@ then
         # Add --- to easily add signatures below
         echo '---' >> "extracted/$branch"
     done
-    mkdir -p "$FIRMWARE_DIR"
-    cp -R extracted/*/debug extracted/*/images/* extracted/*/packages "$FIRMWARE_DIR"/
-    cp extracted/*.manifest "$FIRMWARE_DIR/sysupgrade/"
+    # hidden until complete: a failed copy leaves no release directory behind
+    PARTIAL_DIR="${FIRMWARE_DIR%/*}/.partial-${TAG}"
+    rm -rf -- "$PARTIAL_DIR"
+    mkdir -p "$PARTIAL_DIR"
+    cp -R extracted/*/debug extracted/*/images/* extracted/*/packages "$PARTIAL_DIR"/
+    cp extracted/*.manifest "$PARTIAL_DIR/sysupgrade/"
     # the signature receiver (Salt state firmware-signer) may write to the manifests
     if getent group firmware-signer >/dev/null; then
-        chgrp firmware-signer "$FIRMWARE_DIR"/sysupgrade/*.manifest
-        chmod 0664 "$FIRMWARE_DIR"/sysupgrade/*.manifest
+        chgrp firmware-signer "$PARTIAL_DIR"/sysupgrade/*.manifest
+        chmod 0664 "$PARTIAL_DIR"/sysupgrade/*.manifest
     fi
+    mv -T "$PARTIAL_DIR" "$FIRMWARE_DIR"
     rm -r "$TEMP_DIR"
 else
     echo "Stopping. Firmware folder already exists: ${FIRMWARE_DIR}"
+fi
+
+if [[ "${SITE}" == "ffm" ]]; then
+    prune_firmware report "$TAG" || echo "Retention report failed, the download is complete." >&2
 fi

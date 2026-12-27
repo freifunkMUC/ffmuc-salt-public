@@ -94,6 +94,10 @@ if [ -d "${FIRMWARE_DIR_MERGED}" ]; then
     read -r
 fi
 
+# Download, merge and prune must not run at the same time
+exec 9>"${FIRMWARE_LOCK:-/run/lock/firmware-mirror.lock}"
+flock 9
+
 # Check that both firmwares have been downloaded already
 if [ ! -d "${FIRMWARE_DIR_STABLE}" ]; then
     echo "Unable to find stable firmware ${STABLE_VERSION} at ${FIRMWARE_DIR_STABLE}."
