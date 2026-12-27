@@ -1,0 +1,4 @@
+version: STSv1
+mode: testing
+mx: mail01.fnmuc.net
+max_age: 86400
