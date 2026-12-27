@@ -94,7 +94,7 @@ addLocal("::", {reusePort=true, enableProxyProtocol=false})
 {%- if 'webfrontend' in grains.id %}
 ssl_cert="/etc/letsencrypt/live/ffmuc.net/fullchain.pem"
 ssl_key="/etc/letsencrypt/live/ffmuc.net/privkey.pem"
-{%- from "certs/ddr_cert.jinja" import ddr_cert_dir, ddr_serve_dot, ddr_serve_doq with context %}
+{%- from "certs/ddr_cert.jinja" import ddr_cert_dir, ddr_serve_dot, ddr_serve_doq, ddr_rsa_cert_dir, ddr_serve_rsa with context %}
 {%- set dot_cert_args = 'ssl_cert, ssl_key' %}
 {%- set doq_cert_args = 'ssl_cert, ssl_key' %}
 {%- if ddr_serve_dot or ddr_serve_doq %}
@@ -107,7 +107,14 @@ ddr_key="{{ ddr_cert_dir }}/privkey.pem"
 -- DoT: dnsdist selects the certificate by exact SNI match (no wildcards), else the first one.
 -- The DDR certificate is first: it contains the IP addresses for clients without SNI.
 -- SNI ffmuc.net gets the wildcard certificate. Other names that are not in a certificate get the DDR certificate.
+{%- if ddr_serve_rsa %}
+-- RSA certificate for the same names: only clients without ECDSA get it
+rsa_cert="{{ ddr_rsa_cert_dir }}/fullchain.pem"
+rsa_key="{{ ddr_rsa_cert_dir }}/privkey.pem"
+{%- set dot_cert_args = '{ddr_cert, ssl_cert, rsa_cert}, {ddr_key, ssl_key, rsa_key}' %}
+{%- else %}
 {%- set dot_cert_args = '{ddr_cert, ssl_cert}, {ddr_key, ssl_key}' %}
+{%- endif %}
 {%- endif %}
 {%- if ddr_serve_doq %}
 -- DoQ: quiche has no SNI selection, so serve only the DDR certificate
