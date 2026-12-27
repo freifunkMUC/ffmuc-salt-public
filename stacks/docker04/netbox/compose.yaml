@@ -1,7 +1,7 @@
 services:
   netbox: &netbox
     # FFMUC: exact version, pinned by digest
-    image: docker.io/netboxcommunity/netbox:v4.7.5-5.1.1@sha256:d125fb51e8adc2c6f1987c61f3f15a6ceb9dfac983f14087c190be262c5313fb
+    image: docker.io/netboxcommunity/netbox:v4.7.8-5.1.2@sha256:47211a3e66519a48262ad8260457cc9b873d1d64bbf841922c5d77296c75e716
     depends_on:
       - postgres
       - redis
