@@ -7,7 +7,7 @@
 {%- set instances = salt['pillar.get']('unified_respondd:instances', {}) %}
 {%- if instances %}
 {# renovate: datasource=pypi depName=unified_respondd #}
-{% set unified_respondd_version = '0.2.0' %}
+{% set unified_respondd_version = '0.3.1' %}
 
 unified-respondd-python3-venv:
   pkg.installed:
