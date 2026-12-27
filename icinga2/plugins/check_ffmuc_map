@@ -1,0 +1,144 @@
+#!/usr/bin/python3
+#
+# Icinga plugin: is the public map current and complete?
+#
+# Reads meshviewer.json. CRITICAL when it cannot be read or its timestamp is old (the sink stands still),
+# when fewer nodes are online than required, in total or per data source (a forwarder is gone), and
+# WARNING/CRITICAL when the online count fell against the highest one of the last hours.
+# A source is "name=minimum=regex on the node's domain"; its nodes go offline 10 minutes after the
+# last respondd data (yanic offline_after).
+#
+
+import argparse
+import json
+import os
+import re
+import sys
+import tempfile
+import time
+import urllib.request
+from datetime import datetime
+
+OK, WARNING, CRITICAL, UNKNOWN = 0, 1, 2, 3
+STATUS = {OK: "OK", WARNING: "WARNING", CRITICAL: "CRITICAL", UNKNOWN: "UNKNOWN"}
+
+
+def source(value):
+    try:
+        name, minimum, pattern = value.split("=", 2)
+        return name, int(minimum), re.compile(pattern)
+    except (ValueError, re.error) as err:
+        raise argparse.ArgumentTypeError(f"not name=minimum=regex: {value}") from err
+
+
+def parse_args(argv=None):
+    p = argparse.ArgumentParser(description="Check age and node count of the map")
+    p.add_argument("--url", default="https://map.ffmuc.net/data/meshviewer.json")
+    p.add_argument("--file", help="read this file instead of the URL")
+    p.add_argument("--age-warning", type=int, default=300, help="seconds")
+    p.add_argument("--age-critical", type=int, default=900, help="seconds")
+    p.add_argument("--min-warning", type=int, default=0, help="online nodes")
+    p.add_argument("--min-critical", type=int, default=0, help="online nodes")
+    p.add_argument("--drop-warning", type=float, default=10, help="percent")
+    p.add_argument("--drop-critical", type=float, default=25, help="percent")
+    p.add_argument("--window", type=int, default=21600, help="seconds of history")
+    p.add_argument("--state", help="history file for the drop check")
+    p.add_argument("--source", type=source, action="append", default=[])
+    return p.parse_args(argv)
+
+
+def load(args):
+    if args.file:
+        with open(args.file, "rb") as fh:
+            data = json.load(fh)
+    else:
+        with urllib.request.urlopen(args.url, timeout=20) as r:
+            data = json.load(r)
+    stamp = datetime.strptime(data["timestamp"], "%Y-%m-%dT%H:%M:%S%z").timestamp()
+    online = [n.get("domain") or "" for n in data["nodes"] if n.get("is_online")]
+    return stamp, len(data["nodes"]), online
+
+
+def history(path, now, online, window):
+    """Return the highest online count within the window and add the current one."""
+    try:
+        with open(path) as fh:
+            samples = [
+                (float(t), int(n)) for t, n in json.load(fh) if now - float(t) <= window
+            ]
+    except (OSError, ValueError, TypeError):
+        samples = []
+    peak = max((n for _, n in samples), default=None)
+    samples.append((now, online))
+    fd, tmp = tempfile.mkstemp(dir=os.path.dirname(os.path.abspath(path)))
+    with os.fdopen(fd, "w") as fh:
+        json.dump(samples, fh)
+    os.replace(tmp, path)
+    return peak
+
+
+def judge(args, now):
+    try:
+        stamp, total, online = load(args)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as err:
+        return CRITICAL, f"cannot read the map: {type(err).__name__}: {err}", ""
+    age = int(now - stamp)
+    count = len(online)
+    code, problems = OK, []
+
+    def raise_to(level, text):
+        nonlocal code
+        code = max(code, level)
+        problems.append(text)
+
+    if age >= args.age_critical:
+        raise_to(CRITICAL, f"data is {age // 60} min old")
+    elif age >= args.age_warning:
+        raise_to(WARNING, f"data is {age // 60} min old")
+
+    if count < args.min_critical:
+        raise_to(CRITICAL, f"only {count} nodes online")
+    elif count < args.min_warning:
+        raise_to(WARNING, f"only {count} nodes online")
+
+    perf = [
+        f"age={age}s;{args.age_warning};{args.age_critical};0",
+        f"online={count};{args.min_warning}:;{args.min_critical}:;0",
+        f"nodes={total};;;0",
+    ]
+    for name, minimum, pattern in args.source:
+        found = sum(1 for domain in online if pattern.search(domain))
+        perf.append(f"online_{name}={found};;{minimum}:;0")
+        if found < minimum:
+            raise_to(CRITICAL, f"source {name}: {found} online, expected {minimum}")
+
+    # no history from stale data: the count of a frozen file says nothing
+    if args.state and age < args.age_critical:
+        try:
+            peak = history(args.state, now, count, args.window)
+        except OSError as err:
+            raise_to(UNKNOWN if code == OK else code, f"cannot write state: {err}")
+            peak = None
+        if peak:
+            drop = 100.0 * (peak - count) / peak
+            text = f"online fell {drop:.0f} % from {peak}"
+            if drop >= args.drop_critical:
+                raise_to(CRITICAL, text)
+            elif drop >= args.drop_warning:
+                raise_to(WARNING, text)
+
+    text = f"{count} of {total} nodes online, data {age} s old"
+    if problems:
+        text = f"{', '.join(problems)} ({text})"
+    return code, text, " ".join(perf)
+
+
+def main(argv=None):
+    args = parse_args(argv)
+    code, text, perf = judge(args, time.time())
+    print(f"MAP {STATUS[code]} - {text}" + (f" | {perf}" if perf else ""))
+    return code
+
+
+if __name__ == "__main__":
+    sys.exit(main())

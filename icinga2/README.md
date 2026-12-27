@@ -113,6 +113,9 @@ Beyond `gateway-interfaces`/`gateway-daemons` (`services/gateway-extra.conf`, `c
 - `zammad_index` (`plugins/check_zammad_index`): tickets, users and organizations in the Zammad database minus the
   Elasticsearch document count (rows changed in the last 15 minutes ignored); WARNING from 5, CRITICAL from 20
   missing rows of any type. Runs on docker05 through sudo (`icinga2.sudoers`); `docker05.in.ffmuc.net` only.
+- `map-data` (`plugins/check_ffmuc_map`, master only): reads the public `meshviewer.json`. CRITICAL when it cannot be
+  read, is older than 15 min (WARNING 5 min), has too few nodes online in total or in one data source (gw04 mesh,
+  Parker, controller APs), or lost 25 % (WARNING 10 %) against the peak of the last 6 h.
 - `heartbeat` (`plugins/check_heartbeat`, master only): every 5 minutes a request to the URL in
   `/etc/icinga2/heartbeat.url`, written by Salt from the NetBox config context `icinga2.heartbeat_url` of the master
   (`icinga2_server`). The external service (Statuscake heartbeat or healthchecks.io) alerts when the pings stop, on a
