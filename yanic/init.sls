@@ -1,5 +1,5 @@
 {#- bump the file name and source_hash together #}
-{% set yanic_deb = 'yanic_2.1.1+batmanv5-2_amd64.deb' %}
+{% set yanic_deb = 'yanic_2.1.1+batmanv6-1_amd64.deb' %}
 #
 # yanic
 #
@@ -26,7 +26,7 @@
 /var/cache/salt-pkgs/{{ yanic_deb }}:
   file.managed:
     - source: https://apt.ffmuc.net/{{ yanic_deb | replace('+', '%2B') }}
-    - source_hash: sha256=f28ddef1adc212415a24bf7c2b6ecc21fcbb06cd56e050471f10101dd9b156fd
+    - source_hash: sha256=8309381a2a2403226d4ffec6acfb74a6e585ebd1c9f8ffcd5dbe013bee5524f8
     - makedirs: True
     - user: root
     - group: root
