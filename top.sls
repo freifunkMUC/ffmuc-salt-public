@@ -44,7 +44,8 @@ base:
     - ntp
     - snmpd
     - trivy
-  'icinga-vie01.in.ffmuc.net':
+  'icinga-vie01.in.ffmuc.net,docker05.in.ffmuc.net,docker06.in.ffmuc.net,docker07.in.ffmuc.net,lighthouse01.in.ffmuc.net,metrics.in.ffmuc.net':
+    - match: list
     - nebula-meet
   '*.meet.ffmuc.net':
     - nebula-meet
