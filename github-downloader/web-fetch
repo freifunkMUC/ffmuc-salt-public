@@ -9,14 +9,21 @@ umask 022
 
 usage() {
     cat <<EOF
-Usage: ${0##*/} OWNER/REPO TREE=DEST [TREE=DEST ...]
+Usage: ${0##*/} OWNER/REPO REPO_ID WORKFLOW TREE=DEST [TREE=DEST ...]
 
 Fetches latest.json from the release "web-build" of OWNER/REPO. If it names
 another build than the installed one, the script downloads that archive, checks
 its sha256 and syncs each top-level directory TREE of it into DEST.
 
 latest.json holds "asset" (build-*.tar.zst), "sha256" and "commit". The files
-are fetched without a token and without the GitHub API.
+are fetched without a token.
+
+A new archive is only installed if its Sigstore attestation (asset name plus
+.sigstore.json) proves that .github/workflows/WORKFLOW built it on the main
+branch of OWNER/REPO, so write access to the release is not enough. REPO_ID is
+GitHub's number of the repository: a new repository under the same name is
+refused. Neither protects against a push to main, that is up to the branch
+protection.
 
 DEST must exist. Files that are not in the build are deleted, except .ssh and
 .cache at the top of DEST. Every TREE must contain an index.html.
@@ -38,14 +45,18 @@ case "${1:-}" in
         exit 0
         ;;
 esac
-if [[ $# -lt 2 ]]; then
+if [[ $# -lt 4 ]]; then
     usage >&2
     exit 1
 fi
 
 REPO=$1
-shift
+REPO_ID=$2
+WORKFLOW=$3
+shift 3
 [[ "${REPO}" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ ]] || die "Invalid repository \"${REPO}\"."
+[[ "${REPO_ID}" =~ ^[0-9]+$ ]] || die "Invalid repository ID \"${REPO_ID}\"."
+[[ "${WORKFLOW}" =~ ^[A-Za-z0-9._-]+$ ]] || die "Invalid workflow \"${WORKFLOW}\"."
 STATE=${STATE_DIRECTORY:-}
 [[ -n "${STATE}" && -d "${STATE}" ]] || die "STATE_DIRECTORY is not set or no directory. Start the systemd service instead."
 BASE=https://github.com/${REPO}/releases/download/web-build
@@ -84,8 +95,18 @@ if [[ "$(cat -- "${STATE}/installed" 2>/dev/null || true)" == "${sha256}" ]]; th
 fi
 
 echo "Installing ${asset} (commit ${commit:0:10}) of ${REPO}"
+get "https://api.github.com/repositories/${REPO_ID}" "${WORK}/repo.json" 1048576
+name=$(jq -r '.full_name // empty' "${WORK}/repo.json")
+[[ "${name}" == "${REPO}" ]] || die "Repository ${REPO_ID} is \"${name}\", not ${REPO}."
+
 get "${BASE}/${asset}" "${WORK}/${asset}" 1073741824
 echo "${sha256}  ${WORK}/${asset}" | sha256sum --check --status || die "Checksum mismatch for ${asset}."
+get "${BASE}/${asset}.sigstore.json" "${WORK}/bundle.json" 1048576
+HOME=${WORK} TUF_ROOT=${STATE}/sigstore cosign verify-blob-attestation \
+    --new-bundle-format --bundle "${WORK}/bundle.json" --type slsaprovenance1 \
+    --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+    --certificate-identity "https://github.com/${REPO}/.github/workflows/${WORKFLOW}@refs/heads/main" \
+    "${WORK}/${asset}" || die "${asset} was not built by ${WORKFLOW} on the main branch of ${REPO}."
 
 mkdir "${WORK}/tree"
 tar --extract --zstd --file "${WORK}/${asset}" --directory "${WORK}/tree" \

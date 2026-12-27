@@ -7,7 +7,7 @@ After=network-online.target
 [Service]
 Type=oneshot
 User={{ user }}
-ExecStart=/usr/local/bin/web-fetch {{ repo }}{% for tree, dest in trees.items() %} {{ tree }}={{ dest }}{% endfor %}
+ExecStart=/usr/local/bin/web-fetch {{ repo }} {{ repo_id }} {{ workflow }}{% for tree, dest in trees.items() %} {{ tree }}={{ dest }}{% endfor %}
 StateDirectory=ffmuc-web-fetch/{{ name }}
 TimeoutStartSec=15min
 Nice=10
