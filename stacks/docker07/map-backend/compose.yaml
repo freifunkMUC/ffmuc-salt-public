@@ -17,7 +17,7 @@ services:
   yanic:
     <<: *hardening
     # Built by freifunkMUC/yanic from its main branch
-    image: ghcr.io/freifunkmuc/yanic:main@sha256:d9d7eab2e886ba948c9beb58eb916341064152b79994dd0ebfad5a5a7810f98b
+    image: ghcr.io/freifunkmuc/yanic:main@sha256:510b02e7c98f4b174afa09da69eae5faddfd2569df97de354fba246f2cb2fa2d
     user: "65532:65532"
     volumes:
       # rendered by Salt (state map-backend); holds the InfluxDB password from the cutover on
