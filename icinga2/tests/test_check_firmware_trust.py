@@ -116,6 +116,7 @@ class Differences(unittest.TestCase):
         for conf in (
             CONF.replace("', -- bob", hidden),
             CONF.replace("-- comment", "--\x00"),
+            CONF.replace("n = -0.5", "n = " + "9" * 5000),
             CONF.replace("'Example'", "\u00a0'Example'"),
         ):
             self.assertNotEqual(conf, CONF)
@@ -150,7 +151,9 @@ def archive(files, link=None):
 
 NOW = datetime.datetime(2026, 1, 31, tzinfo=datetime.timezone.utc)
 DOMAIN = "{ domain_names = { a = 'A' }, }"
-GOOD = {"site.conf": CONF, "domains/a.conf": DOMAIN}
+MAKE = "ifneq (,$(TAG))\n\tGLUON_AUTOUPDATER_BRANCH := stable\nelse\n\tX := 1\nendif\n"
+GOOD = {"site.conf": CONF, "domains/a.conf": DOMAIN, "Makefile": MAKE}
+WANTED["build"] = check.build_digest(GOOD)
 
 
 def releases(*days):
@@ -205,6 +208,11 @@ class Inspect(unittest.TestCase):
             ({"domains/a.conf": DOMAIN}, "site.conf", "not a plain file"),
             (GOOD, "domains/b.conf", "not a plain file"),
             (GOOD, "domains", "not a plain file"),
+            (GOOD, "site.mk", "not a plain file"),
+            (GOOD | {"site.conf": CONF + " " * check.FILE}, None, "too large"),
+            (GOOD | {"Makefile": MAKE.replace("ifneq", "ifeq")}, None, "make files"),
+            (GOOD | {"Makefile": MAKE.replace("stable", "beta")}, None, "make files"),
+            (GOOD | {"site.mk": "GLUON_AUTOUPDATER_BRANCH=beta"}, None, "make files"),
         ):
             with self.subTest(expected=expected, link=link):
                 found = self.run_with(**{"refs/heads/main": archive(files, link)})
@@ -212,6 +220,10 @@ class Inspect(unittest.TestCase):
         for broken in (b"", b"x", archive(GOOD)[:-20]):
             found = self.run_with(**{"refs/heads/main": broken})
             self.assertIn("main: cannot be read", found[0][0])
+
+    def test_harmless_make_change(self):
+        files = GOOD | {"Makefile": MAKE.replace("X := 1", "X := 2") + "\nall:\n"}
+        self.assertEqual(self.run_with(**{"refs/heads/main": archive(files)})[0], [])
 
     def test_decoys(self):
         """New releases do not push an older one of the same week out of sight."""

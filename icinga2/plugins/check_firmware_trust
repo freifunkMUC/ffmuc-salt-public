@@ -18,7 +18,7 @@ import urllib.request
 import zlib
 
 OK, WARNING, CRITICAL, UNKNOWN = 0, 1, 2, 3
-LIMIT, UNPACKED = 8 * 1024 * 1024, 64 * 1024 * 1024
+LIMIT, UNPACKED, FILE = 8 * 1024 * 1024, 64 * 1024 * 1024, 256 * 1024
 NEWEST, DAYS, MANY = 3, 7, 20  # releases; their list is long, it names every image
 
 TOKEN = re.compile(
@@ -26,6 +26,8 @@ TOKEN = re.compile(
     r"""|(?P<name>[A-Za-z_]\w*)|(?P<punct>[{}\[\]=,;])""",
     re.ASCII,
 )
+BUILD = ("Makefile", "site.mk")
+RELEVANT = re.compile(r"AUTOUPDATER|^\s*(ifn?eq|ifn?def|else|endif)\b")
 # Lua ends a comment at a lone carriage return, so what follows would be code for Gluon only.
 CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f]")
 
@@ -79,6 +81,8 @@ def parse(text):
         if kind == "string":
             return text[1:-1]
         if kind == "number":
+            if len(text) > 15:
+                raise Unreadable("number is too long")
             return float(text) if "." in text else int(text)
         if text in ("true", "false", "nil"):
             return {"true": True, "false": False, "nil": None}[text]
@@ -184,7 +188,7 @@ def fetch(url, timeout):
 
 
 def files(archive):
-    """site.conf and the domain files of one commit, by name."""
+    """site.conf, the domain files and the make files of one commit, by name."""
     unpacker = zlib.decompressobj(wbits=31)
     try:
         data = unpacker.decompress(archive, UNPACKED + 1)
@@ -194,16 +198,28 @@ def files(archive):
         with tarfile.open(fileobj=io.BytesIO(data), mode="r:") as tar:
             for member in tar:
                 name = member.name.partition("/")[2]
-                if name != "site.conf" and name != "domains" and not name.startswith("domains/"):
+                if name not in ("site.conf", *BUILD) and name != "domains" and not name.startswith("domains/"):
                     continue
                 if member.isdir():
                     continue
                 if not member.isreg() or name in out:
                     raise Unreadable(f"{name} is not a plain file")
+                if member.size > FILE:
+                    raise Unreadable(f"{name} is too large")
                 out[name] = tar.extractfile(member).read().decode("utf-8")
     except (tarfile.TarError, zlib.error) as error:
         raise Unreadable(f"archive: {type(error).__name__}") from None
     return out
+
+
+def build_digest(found):
+    """Gluon prefers GLUON_AUTOUPDATER_BRANCH over the default branch in site.conf. The conditions around it count too."""
+    lines = []
+    for name in BUILD:
+        text = found.get(name, "")
+        if "AUTOUPDATER" in text:
+            lines += [" ".join(line.split()) for line in text.splitlines() if RELEVANT.search(line)]
+    return hashlib.sha256("\n".join(lines).encode()).hexdigest()[:16]
 
 
 def inspect_version(archive, wanted):
@@ -212,6 +228,9 @@ def inspect_version(archive, wanted):
     if "site.conf" not in found:
         return ["no site.conf"]
     out = []
+    digest = build_digest(found)
+    if digest != wanted["build"]:
+        out.append(f"the make files choose the default branch in another way: {digest}")
     for name, text in sorted(found.items()):
         if name != "site.conf" and not name.endswith(".conf"):
             continue
@@ -298,10 +317,12 @@ def main():
     parser.add_argument("--good", action="append", type=branch_good, required=True, metavar="BRANCH=NUMBER")
     parser.add_argument("--key", action="append", required=True)
     parser.add_argument("--mirror", action="append", required=True, help="{branch} stands for the branch")
+    parser.add_argument("--build", required=True, help="digest of the lines about the autoupdater in the make files")
     parser.add_argument("--known", action="append", default=[], help="accepted difference, word for word, with or without the version")
     parser.add_argument("--timeout", type=float, default=8)
     args = parser.parse_args()
     wanted = {"default": args.default, "good": dict(args.good), "keys": args.key, "mirrors": args.mirror}
+    wanted["build"] = args.build
     critical, unknown, count = inspect(
         args.repo,
         args.repo_id,
@@ -324,4 +345,9 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        code = main()
+    except Exception as error:  # hostile content must not turn an alert into a traceback, which would be a WARNING
+        print(f"CRITICAL: the check failed: {type(error).__name__}")
+        code = CRITICAL
+    sys.exit(code)
