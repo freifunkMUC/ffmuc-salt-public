@@ -1,5 +1,5 @@
-{#- Web frontends: nginx is opt-in per host (grain highstate_nginx: True) and reaches one node per site and day,
-    only while the other node of the site answers HTTPS, DNS and DoT (03/04 and 05/06 are pairs).
+{#- Web frontends: nginx and dnsdist are opt-in per host (grains highstate_nginx, highstate_dnsdist) and reach one
+    node per site and day, only while the other node of the site answers HTTPS, DNS and DoT (03/04, 05/06 pairs).
     The grain highstate_hold: True keeps a node out. The probe cannot see a drain, so hold both nodes of a
     site while one is drained. None of this applies to a manual `state.apply <sls>`. #}
 {%- set frontend_partner = {
@@ -10,7 +10,8 @@
 } %}
 {%- set frontend_apply = False %}
 {#- 03 and 05 on even days of the year, 04 and 06 on odd ones #}
-{%- if grains.id in frontend_partner and grains.get('highstate_nginx') and not grains.get('highstate_hold')
+{%- if grains.id in frontend_partner and (grains.get('highstate_nginx') or grains.get('highstate_dnsdist'))
+      and not grains.get('highstate_hold')
       and ((None|strftime('%j'))|int + grains.id[12]|int) % 2 == 1 %}
 {%- set peer = frontend_partner[grains.id] ~ '.ext.ffmuc.net' %}
 {%- set probe = 'curl -fsS -o /dev/null --max-time 10 --connect-to ffmuc.net:443:' ~ peer ~ ':443 https://ffmuc.net/'
@@ -102,8 +103,11 @@ base:
     - iptables
     # test=True report of nginx, dnsdist and bird2, applies none of them
     - highstate-drift
-{%- if frontend_apply %}
+{%- if frontend_apply and grains.get('highstate_nginx') %}
     - nginx
+{%- endif %}
+{%- if frontend_apply and grains.get('highstate_dnsdist') %}
+    - dnsdist
 {%- endif %}
   'docker0[4-7].in.ffmuc.net':
     - docker-user-firewall
