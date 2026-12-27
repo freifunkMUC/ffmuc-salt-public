@@ -47,6 +47,11 @@ services:
   ldap-account-manager:
     image: ghcr.io/ldapaccountmanager/lam:9.8@sha256:41f5c9b3ce02ec26456255683bac4f5a0197bd251c511342534145f5f42c2848
     restart: unless-stopped
+    # Komodo leaves [[NAME]] as is when the secret does not exist: unset it, start.sh then defaults to cn=admin.
+    command:
+      - sh
+      - -c
+      - 'case "$$LDAP_USER" in *"[["*) unset LDAP_USER;; esac; exec /usr/local/bin/start.sh'
     environment:
       - LAM_PASSWORD=${LAM_PASSWORD}
       - LAM_LANG=en_US
