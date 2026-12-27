@@ -22,14 +22,17 @@ A new archive is only installed if its Sigstore attestation (asset name plus
 .sigstore.json) proves that .github/workflows/WORKFLOW built it on the main
 branch of OWNER/REPO, so write access to the release is not enough. REPO_ID is
 GitHub's number of the repository: a new repository under the same name is
-refused. Neither protects against a push to main, that is up to the branch
+refused. An attestation older than the last installed one is refused as well, so
+nobody can offer an old archive again; a re-run of an old workflow run signs anew
+and works as rollback. None of this protects against a push to main, that is up to the branch
 protection.
 
 DEST must exist. Files that are not in the build are deleted, except .ssh and
 .cache at the top of DEST. Every TREE must contain an index.html.
 
 State is kept in STATE_DIRECTORY (set by systemd): "installed" is the sha256 of
-the installed archive, delete it to force a reinstall. "last-success" is
+the installed archive, delete it to force a reinstall. "attested" is the time of
+its attestation in seconds since 1970. "last-success" is
 rewritten after every run that ends well, Icinga checks its age.
 EOF
 }
@@ -108,6 +111,13 @@ HOME=${WORK} TUF_ROOT=${STATE}/sigstore cosign verify-blob-attestation \
     --certificate-identity "https://github.com/${REPO}/.github/workflows/${WORKFLOW}@refs/heads/main" \
     "${WORK}/${asset}" || die "${asset} was not built by ${WORKFLOW} on the main branch of ${REPO}."
 
+# The start of the certificate that cosign has just verified, it is issued for every run.
+attested=$(jq -er '.verificationMaterial.certificate.rawBytes' "${WORK}/bundle.json" | base64 --decode \
+    | openssl x509 -inform der -noout -startdate) || die "The attestation of ${asset} has no certificate."
+attested=$(date --date="${attested#notBefore=}" +%s) || die "The certificate of ${asset} has no valid date."
+newest=$(cat -- "${STATE}/attested" 2>/dev/null || echo 0)
+(( attested >= newest )) || die "${asset} was attested before the installed build. Re-run its workflow to go back."
+
 mkdir "${WORK}/tree"
 tar --extract --zstd --file "${WORK}/${asset}" --directory "${WORK}/tree" \
     --no-same-owner --no-same-permissions || die "Unpacking ${asset} failed."
@@ -122,6 +132,7 @@ done
 
 # Forget the old build first, so that an interrupted sync is repeated.
 rm -f -- "${STATE}/installed"
+echo "${attested}" > "${STATE}/attested"
 for pair in "$@"; do
     # New files are renamed into place at the end and old ones deleted after that.
     rsync --recursive --times --perms --checksum --chmod=D0755,F0644 \
