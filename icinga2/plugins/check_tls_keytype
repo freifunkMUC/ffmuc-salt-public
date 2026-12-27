@@ -1,0 +1,28 @@
+#!/bin/bash
+# Expiry of the certificate a server hands to a client that can only verify RSA (or only ECDSA).
+usage() { echo "UNKNOWN: check_tls_keytype -H host -p port -n sni -t rsa|ecdsa [-w days] [-c days]"; exit 3; }
+host='' port=443 sni='' type='' warn=21 crit=7
+while getopts 'H:p:n:t:w:c:' opt; do
+	case $opt in
+	H) host=$OPTARG ;; p) port=$OPTARG ;; n) sni=$OPTARG ;;
+	t) type=$OPTARG ;; w) warn=$OPTARG ;; c) crit=$OPTARG ;;
+	*) usage ;;
+	esac
+done
+case $type in
+rsa) ciphers=ECDHE-RSA-AES128-GCM-SHA256:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-RSA-CHACHA20-POLY1305 ;;
+ecdsa) ciphers=ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305 ;;
+*) usage ;;
+esac
+[[ -n $host && -n $sni ]] || usage
+
+cert=$(timeout 10 openssl s_client -connect "$host:$port" -servername "$sni" -tls1_2 -cipher "$ciphers" </dev/null 2>/dev/null |
+	openssl x509 2>/dev/null)
+[[ -n $cert ]] || { echo "CRITICAL: no $type certificate for $sni on port $port"; exit 2; }
+
+end=$(openssl x509 -noout -enddate <<<"$cert")
+days=$((($(date -d "${end#*=}" +%s) - $(date +%s)) / 86400))
+msg="$type certificate for $sni on port $port expires in $days days"
+openssl x509 -noout -checkend $((crit * 86400)) <<<"$cert" >/dev/null || { echo "CRITICAL: $msg"; exit 2; }
+openssl x509 -noout -checkend $((warn * 86400)) <<<"$cert" >/dev/null || { echo "WARNING: $msg"; exit 1; }
+echo "OK: $msg"
