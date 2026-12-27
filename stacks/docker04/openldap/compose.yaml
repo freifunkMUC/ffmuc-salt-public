@@ -53,7 +53,8 @@ services:
       - LDAP_SERVER=ldap://openldap:1389
       - LDAP_DOMAIN=ffmuc.net
       - LDAP_BASE_DN=dc=ffmuc,dc=net
-      - LDAP_USER=cn=admin,dc=ffmuc,dc=net
+      # DNs allowed to log in to LAM, separated by ";" (pillar secret, not in git); start.sh writes them into lam.conf.
+      - LDAP_USER=${LAM_ADMINS:-cn=admin,dc=ffmuc,dc=net}
     volumes:
       # lam.conf (hash mode LDAP_EXOP) survives a recreate;
       # start.sh keeps an existing lam.conf and only rewrites its server/DN/master-password keys.

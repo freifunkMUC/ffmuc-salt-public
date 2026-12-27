@@ -158,6 +158,7 @@ run_directory = "stacks/docker04/openldap"
 file_paths = ["compose.yaml"]
 environment = """
 LAM_PASSWORD = [[OPENLDAP_LAM_PASSWORD]]
+LAM_ADMINS = [[OPENLDAP_LAM_ADMINS]]
 """
 
 [[stack]]
