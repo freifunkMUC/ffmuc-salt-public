@@ -80,6 +80,7 @@ backup-script:
 /etc/systemd/system/ffmuc-rustic-backup.service:
   file.managed:
     - source: salt://rustic/files/ffmuc-rustic-backup.service
+    - template: jinja
     - require:
       - file: backup-config
       - file: /usr/local/sbin/ffmuc-rustic-dumps.sh
