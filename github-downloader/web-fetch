@@ -1,0 +1,113 @@
+#!/bin/bash
+#
+# Installs the web build that a repository's CI publishes in its rolling
+# "web-build" release. Run it with --help for the details.
+
+set -eEu
+set -o pipefail
+umask 022
+
+usage() {
+    cat <<EOF
+Usage: ${0##*/} OWNER/REPO TREE=DEST [TREE=DEST ...]
+
+Fetches latest.json from the release "web-build" of OWNER/REPO. If it names
+another build than the installed one, the script downloads that archive, checks
+its sha256 and syncs each top-level directory TREE of it into DEST.
+
+latest.json holds "asset" (build-*.tar.zst), "sha256" and "commit". The files
+are fetched without a token and without the GitHub API.
+
+DEST must exist. Files that are not in the build are deleted, except .ssh and
+.cache at the top of DEST. Every TREE must contain an index.html.
+
+State is kept in STATE_DIRECTORY (set by systemd): "installed" is the sha256 of
+the installed archive, delete it to force a reinstall. "last-success" is
+rewritten after every run that ends well, Icinga checks its age.
+EOF
+}
+
+die() {
+    echo "ERROR: $*" >&2
+    exit 1
+}
+
+case "${1:-}" in
+    -h|--help)
+        usage
+        exit 0
+        ;;
+esac
+if [[ $# -lt 2 ]]; then
+    usage >&2
+    exit 1
+fi
+
+REPO=$1
+shift
+[[ "${REPO}" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ ]] || die "Invalid repository \"${REPO}\"."
+STATE=${STATE_DIRECTORY:-}
+[[ -n "${STATE}" && -d "${STATE}" ]] || die "STATE_DIRECTORY is not set or no directory. Start the systemd service instead."
+BASE=https://github.com/${REPO}/releases/download/web-build
+
+for pair in "$@"; do
+    [[ "${pair}" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*=/.+$ ]] || die "Expected TREE=/DEST, got \"${pair}\"."
+    [[ -d "${pair#*=}" ]] || die "${pair#*=} does not exist."
+done
+
+exec 9>"${STATE}/lock"
+flock -n 9 || die "Another run holds ${STATE}/lock."
+
+WORK=$(mktemp -d)
+trap 'rm -r -- "${WORK}"' EXIT
+
+get() {
+    curl --silent --show-error --fail --location \
+        --proto '=https' --proto-redir '=https' \
+        --connect-timeout 15 --speed-limit 1024 --speed-time 60 \
+        --retry 3 --retry-delay 5 --retry-all-errors \
+        --max-filesize "$3" --output "$2" "$1" \
+        || die "Download of $1 failed."
+}
+
+get "${BASE}/latest.json" "${WORK}/latest.json" 65536
+asset=$(jq -er '.asset | select(type == "string" and test("^build-[0-9]+-[0-9]+[.]tar[.]zst$"))' \
+    "${WORK}/latest.json") || die "latest.json names no valid asset."
+sha256=$(jq -er '.sha256 | select(type == "string" and test("^[0-9a-f]{64}$"))' \
+    "${WORK}/latest.json") || die "latest.json has no valid sha256."
+commit=$(jq -er '.commit | select(type == "string" and test("^[0-9a-f]{40}$"))' \
+    "${WORK}/latest.json") || die "latest.json has no valid commit."
+
+if [[ "$(cat -- "${STATE}/installed" 2>/dev/null || true)" == "${sha256}" ]]; then
+    date -u +%Y-%m-%dT%H:%M:%SZ > "${STATE}/last-success"
+    exit 0
+fi
+
+echo "Installing ${asset} (commit ${commit:0:10}) of ${REPO}"
+get "${BASE}/${asset}" "${WORK}/${asset}" 1073741824
+echo "${sha256}  ${WORK}/${asset}" | sha256sum --check --status || die "Checksum mismatch for ${asset}."
+
+mkdir "${WORK}/tree"
+tar --extract --zstd --file "${WORK}/${asset}" --directory "${WORK}/tree" \
+    --no-same-owner --no-same-permissions || die "Unpacking ${asset} failed."
+
+# nginx would follow a symlink and serve files from outside the web root.
+odd=$(find "${WORK}/tree" ! -type f ! -type d -print -quit)
+[[ -z "${odd}" ]] || die "${asset} contains ${odd#"${WORK}/tree/"}, which is neither a file nor a directory."
+# Check every tree before the first one goes live.
+for pair in "$@"; do
+    [[ -s "${WORK}/tree/${pair%%=*}/index.html" ]] || die "${asset} has no ${pair%%=*}/index.html."
+done
+
+# Forget the old build first, so that an interrupted sync is repeated.
+rm -f -- "${STATE}/installed"
+for pair in "$@"; do
+    # New files are renamed into place at the end and old ones deleted after that.
+    rsync --recursive --times --perms --checksum --chmod=D0755,F0644 \
+        --delay-updates --delete-after --exclude=/.ssh --exclude=/.cache \
+        "${WORK}/tree/${pair%%=*}/" "${pair#*=}/" || die "Sync to ${pair#*=} failed."
+done
+
+echo "${sha256}" > "${STATE}/installed"
+date -u +%Y-%m-%dT%H:%M:%SZ > "${STATE}/last-success"
+echo "Installed ${asset}"
