@@ -110,6 +110,11 @@ merge_manifests "${FIRMWARE_DIR_LEGACY}" "${FIRMWARE_DIR_STABLE}" "${TEMP_DIR}/m
 
 mkdir -p "${FIRMWARE_DIR_MERGED}/sysupgrade"
 mv "${TEMP_DIR}/merged"/*manifest "${FIRMWARE_DIR_MERGED}"/sysupgrade/
+# the signature receiver (Salt state firmware-signer) may write to the manifests
+if getent group firmware-signer >/dev/null; then
+    chgrp firmware-signer "${FIRMWARE_DIR_MERGED}"/sysupgrade/*.manifest
+    chmod 0664 "${FIRMWARE_DIR_MERGED}"/sysupgrade/*.manifest
+fi
 
 rm -r "$TEMP_DIR"
 

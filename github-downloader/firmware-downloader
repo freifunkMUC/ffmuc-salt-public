@@ -70,6 +70,11 @@ then
     mkdir -p "$FIRMWARE_DIR"
     cp -R extracted/*/debug extracted/*/images/* extracted/*/packages "$FIRMWARE_DIR"/
     cp extracted/*.manifest "$FIRMWARE_DIR/sysupgrade/"
+    # the signature receiver (Salt state firmware-signer) may write to the manifests
+    if getent group firmware-signer >/dev/null; then
+        chgrp firmware-signer "$FIRMWARE_DIR"/sysupgrade/*.manifest
+        chmod 0664 "$FIRMWARE_DIR"/sysupgrade/*.manifest
+    fi
     rm -r "$TEMP_DIR"
 else
     echo "Stopping. Firmware folder already exists: ${FIRMWARE_DIR}"

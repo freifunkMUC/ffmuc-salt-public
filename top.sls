@@ -100,6 +100,7 @@ base:
     - dns-auth
     - pdns-recursor
     - github-downloader
+    - firmware-signer
     - iptables
     # test=True report of nginx, dnsdist and bird2, applies none of them
     - highstate-drift
