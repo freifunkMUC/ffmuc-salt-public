@@ -40,7 +40,7 @@ exclude-if-present = [".nobackup", "CACHEDIR.TAG"] # Default: not set
 {#- mastodon-data is on external filesystem in /srv/docker. if this is true it wont be backed up #}
 one-file-system = false
 {#- Docker internals (image layers, container logs, build cache) are recreatable; named volumes in /var/lib/docker/volumes stay in. #}
-{%- set excludes = ['/var/lib/docker/overlay2', '/var/lib/docker/image', '/var/lib/docker/containers', '/var/lib/docker/buildkit', '/var/lib/docker/tmp'] + salt['config.get']('netbox:config_context:backup:excludes', []) %}
+{%- set excludes = ['/var/lib/docker/overlay2', '/var/lib/docker/image', '/var/lib/docker/containers', '/var/lib/docker/buildkit', '/var/lib/docker/tmp'] + salt['config.get']('netbox:config_context:backup:excludes', []) + (own.get('excludes', []) if own_repo else []) %}
 globs = [
 {%- for path in excludes %}
     "!{{ path }}",
@@ -69,7 +69,7 @@ as-path = "{{ name }}"
 {%- endfor %}
 
 [forget]
-prune = false # shared repository: host tagged with 'backup-cleaner'; own repository: weekly in the backup unit
+prune = false # done {{ 'weekly by the backup unit' if own_repo else "centrally by host tagged with 'backup-cleaner'" }}
 filter-hosts = ["{{ grains.id }}"]
 
 keep-last = 7

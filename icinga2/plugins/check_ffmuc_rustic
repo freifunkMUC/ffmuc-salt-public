@@ -4,6 +4,7 @@
 # WARNING when the last run logged "not found in index" (damaged repo; rustic still exits 0): count in /var/lib/ffmuc-rustic-index-errors.
 # armhf hosts (guardians) are outside the rustic state and keep ffmuc-backup.service: its last exit counts there.
 # Where the check/cleaner units exist: CRITICAL when one failed, WARNING when the enabled data check is older than 8 days.
+# WARNING/CRITICAL when /var/lib/ffmuc-rustic-last-maintenance exists and is older than 9/16 days (weekly prune and check of an own repository).
 # Usage: check_ffmuc_rustic [warning hours] [critical hours]
 M=/var/lib/ffmuc-rustic-last-success
 W=${1:-30}
@@ -52,6 +53,18 @@ if [ "$(systemctl is-enabled ffmuc-rustic-check.timer 2>/dev/null)" = "enabled" 
   days=$(( ($(date +%s) - $(stat -c %Y "$C_M")) / 86400 ))
   if [ "$days" -ge 8 ]; then
     echo "WARNING - last successful data check ${days}d ago"
+    exit 1
+  fi
+fi
+# hosts with their own repository prune and check it on Sundays; the unit touches this file afterwards
+P=/var/lib/ffmuc-rustic-last-maintenance
+if [ -e "$P" ]; then
+  page=$(( ($(date +%s) - $(stat -c %Y "$P")) / 86400 ))
+  if [ "$page" -ge 16 ]; then
+    echo "CRITICAL - last successful prune and check ${page}d ago"
+    exit 2
+  elif [ "$page" -ge 9 ]; then
+    echo "WARNING - last successful prune and check ${page}d ago"
     exit 1
   fi
 fi
