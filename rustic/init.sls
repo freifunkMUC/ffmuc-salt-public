@@ -176,13 +176,13 @@ ffmuc-backup-cleaner-timer-enable:
     - onchanges_in:
       - cmd: systemd-reload-ffmuc-backup
 
+{% if salt['config.get']('netbox:config_context:backup:check_enabled', False) %}
 # seeded once so enabling the check does not alert before its first run
 ffmuc-rustic-check-last-success-seed:
   cmd.run:
     - name: touch /var/lib/ffmuc-rustic-check-last-success
     - creates: /var/lib/ffmuc-rustic-check-last-success
 
-{% if salt['config.get']('netbox:config_context:backup:check_enabled', False) %}
 ffmuc-rustic-check-timer-enable:
   service.running:
     - name: ffmuc-rustic-check.timer
