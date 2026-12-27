@@ -200,6 +200,7 @@ def served_chain(host, port, timeout, address=None):
         if not reply(stream).startswith(b"220"):
             raise OSError("STARTTLS refused")
         context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+        context.minimum_version = ssl.TLSVersion.TLSv1_2
         context.check_hostname = False
         context.verify_mode = ssl.CERT_NONE  # the TLSA records decide, not the CA store
         with context.wrap_socket(raw, server_hostname=host) as tls:

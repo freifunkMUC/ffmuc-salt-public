@@ -79,7 +79,10 @@ class Certificates:
                 "-CAkey", f"{ca}.key", "-CAcreateserial", "-days", "2",
                 "-out", f"{leaf}.pem",
             )  # fmt: skip
-            pem = (leaf.with_suffix(".pem").read_bytes(), ca.with_suffix(".pem").read_bytes())
+            pem = (
+                leaf.with_suffix(".pem").read_bytes(),
+                ca.with_suffix(".pem").read_bytes(),
+            )
             (d / f"{name}-chain.pem").write_bytes(pem[0] + pem[1])
             setattr(cls, f"{name}_pem", pem)
             setattr(cls, f"{name}_chain", check.chain_from_pem(d / f"{name}-chain.pem"))
@@ -105,15 +108,21 @@ class Hashes(unittest.TestCase):
 
     def test_spki_equals_openssl(self):
         for name in ("rsa", "ec"):
-            chain, pem = getattr(self.c, f"{name}_chain"), getattr(self.c, f"{name}_pem")
+            chain, pem = getattr(self.c, f"{name}_chain"), getattr(
+                self.c, f"{name}_pem"
+            )
             for cert, source in zip(chain, pem):
                 with self.subTest(key=name):
                     self.assertEqual(check.association(cert, 1, 1), openssl_pin(source))
 
     def test_selectors_and_matching_types(self):
         cert = self.c.rsa_chain[0]
-        self.assertEqual(check.association(cert, 0, 1), hashlib.sha256(cert).hexdigest())
-        self.assertEqual(check.association(cert, 0, 2), hashlib.sha512(cert).hexdigest())
+        self.assertEqual(
+            check.association(cert, 0, 1), hashlib.sha256(cert).hexdigest()
+        )
+        self.assertEqual(
+            check.association(cert, 0, 2), hashlib.sha512(cert).hexdigest()
+        )
         self.assertEqual(check.association(cert, 0, 0), cert.hex())
         self.assertEqual(
             check.association(cert, 1, 2), hashlib.sha512(check.spki(cert)).hexdigest()
@@ -261,7 +270,8 @@ class Judge(unittest.TestCase):
 
     def test_mx_trouble_never_hides_a_missing_match(self):
         got, _text = self.judge(
-            {"a": ("secure", {(3, 1, 1, "33" * 32)}, 90000)}, mx={"example.org": "failed"}
+            {"a": ("secure", {(3, 1, 1, "33" * 32)}, 90000)},
+            mx={"example.org": "failed"},
         )
         self.assertEqual(got, check.CRITICAL)
 
@@ -309,15 +319,21 @@ class Dns(unittest.TestCase):
 
     def test_question_asks_for_signatures(self):
         self.ask(answer())
-        flags, questions, _an, _ns, additional = struct.unpack(">HHHHH", self.sent[2:12])
+        flags, questions, _an, _ns, additional = struct.unpack(
+            ">HHHHH", self.sent[2:12]
+        )
         self.assertEqual((flags, questions, additional), (0x0100, 1, 1))
         # OPT record: root name, type 41, DO bit in the TTL field
-        self.assertEqual(self.sent[-11:], b"\0" + struct.pack(">HHIH", 41, 1232, 0x8000, 0))
+        self.assertEqual(
+            self.sent[-11:], b"\0" + struct.pack(">HHIH", 41, 1232, 0x8000, 0)
+        )
         self.ask(answer(), checking_disabled=True)
         self.assertEqual(struct.unpack(">H", self.sent[2:4])[0], 0x0110)
 
     def test_answer(self):
-        result = self.ask(answer(records=[tlsa(3, 1, 1, "ab" * 32), rrsig(52, 2000000000)]))
+        result = self.ask(
+            answer(records=[tlsa(3, 1, 1, "ab" * 32), rrsig(52, 2000000000)])
+        )
         self.assertEqual((result["rcode"], result["ad"]), (0, True))
         self.assertEqual([r[0] for r in result["records"]], [52, 46])
         self.assertFalse(self.ask(answer(ad=False))["ad"])
@@ -352,7 +368,11 @@ class TlsaAt(unittest.TestCase):
 
     @staticmethod
     def reply(rcode=0, ad=True, records=()):
-        return {"rcode": rcode, "ad": ad, "records": [(t, d, 0, b"") for t, d in records]}
+        return {
+            "rcode": rcode,
+            "ad": ad,
+            "records": [(t, d, 0, b"") for t, d in records],
+        }
 
     def test_states(self):
         one = [tlsa(3, 1, 1, "ab" * 32)]
@@ -411,12 +431,16 @@ class MxState(unittest.TestCase):
 
     @staticmethod
     def reply(target, ad=True, rcode=0):
-        packet = answer(rcode=rcode, ad=ad, records=[(15, struct.pack(">H", 10) + name(target))])
+        packet = answer(
+            rcode=rcode, ad=ad, records=[(15, struct.pack(">H", 10) + name(target))]
+        )
         offset = len(packet) - len(name(target)) - 2
         return {"rcode": rcode, "ad": ad, "records": [(15, b"", offset, packet)]}
 
     def test_states(self):
-        good, plain = self.reply("mx.example.org"), self.reply("mx.example.org", ad=False)
+        good, plain = self.reply("mx.example.org"), self.reply(
+            "mx.example.org", ad=False
+        )
         other = self.reply("mail.example.com")
         down = self.reply("mx.example.org", ad=False, rcode=2)
         for answers, expected in (
@@ -437,7 +461,13 @@ class MxState(unittest.TestCase):
 class FakeServer(threading.Thread):
     """An SMTP server on the loopback address that speaks just enough for STARTTLS."""
 
-    def __init__(self, certfile, keyfile, banner=b"220 mx.example.org ESMTP\r\n", starttls=b"220 go\r\n"):
+    def __init__(
+        self,
+        certfile,
+        keyfile,
+        banner=b"220 mx.example.org ESMTP\r\n",
+        starttls=b"220 go\r\n",
+    ):
         super().__init__(daemon=True)
         self.banner, self.starttls = banner, starttls
         self.context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
@@ -454,7 +484,9 @@ class FakeServer(threading.Thread):
             try:
                 conn.sendall(self.banner)
                 self.seen.append(stream.readline())
-                conn.sendall(b"250-mx.example.org\r\n250-PIPELINING\r\n250 STARTTLS\r\n")
+                conn.sendall(
+                    b"250-mx.example.org\r\n250-PIPELINING\r\n250 STARTTLS\r\n"
+                )
                 self.seen.append(stream.readline())
                 conn.sendall(self.starttls)
                 if not self.starttls.startswith(b"220"):
@@ -474,7 +506,9 @@ class ServedChain(unittest.TestCase):
         cls.c = Certificates.make()
 
     def serve(self, kind="rsa", **kwargs):
-        server = FakeServer(self.c.path(f"{kind}-chain.pem"), self.c.path(f"{kind}-leaf.key"), **kwargs)
+        server = FakeServer(
+            self.c.path(f"{kind}-chain.pem"), self.c.path(f"{kind}-leaf.key"), **kwargs
+        )
         server.start()
         self.addCleanup(server.join, 5)
         return server
@@ -483,7 +517,9 @@ class ServedChain(unittest.TestCase):
         for kind in ("rsa", "ec"):
             with self.subTest(key=kind):
                 server = self.serve(kind)
-                chain = check.served_chain("mx.example.org", server.port, 5, "127.0.0.1")
+                chain = check.served_chain(
+                    "mx.example.org", server.port, 5, "127.0.0.1"
+                )
                 server.join(5)
                 self.assertEqual(chain, getattr(self.c, f"{kind}_chain"))
                 self.assertTrue(server.seen[0].startswith(b"EHLO "))
@@ -496,7 +532,10 @@ class ServedChain(unittest.TestCase):
         self.assertEqual(chain[0], self.c.rsa_chain[0])
 
     def test_refusals(self):
-        for kwargs in ({"banner": b"554 no service\r\n"}, {"starttls": b"454 not now\r\n"}):
+        for kwargs in (
+            {"banner": b"554 no service\r\n"},
+            {"starttls": b"454 not now\r\n"},
+        ):
             with self.subTest(**kwargs):
                 server = self.serve(**kwargs)
                 with self.assertRaises(OSError):
@@ -519,7 +558,9 @@ class Main(unittest.TestCase):
 
     def main(self, *argv, entry="main"):
         out = io.StringIO()
-        with mock.patch("sys.argv", ["check_dane_smtp", "--host", "mx.example.org", *argv]):
+        with mock.patch(
+            "sys.argv", ["check_dane_smtp", "--host", "mx.example.org", *argv]
+        ):
             with mock.patch("signal.alarm", lambda _s: 0), mock.patch("signal.signal"):
                 with redirect_stdout(out):
                     code = getattr(check, entry)()
@@ -547,12 +588,16 @@ class Main(unittest.TestCase):
         pathlib.Path(empty).write_text("", encoding="ascii")
         for path in (empty, self.c.path("missing.pem")):
             with self.subTest(path=pathlib.Path(path).name):
-                got, text = self.main("--chain-file", path, "--tlsa", self.text(self.c.rsa_leaf))
+                got, text = self.main(
+                    "--chain-file", path, "--tlsa", self.text(self.c.rsa_leaf)
+                )
                 self.assertEqual(got, check.UNKNOWN, text)
 
     def test_error_in_the_check_is_unknown(self):
         """A traceback leaves with exit code 1, which Icinga reads as WARNING."""
-        self.assertTrue(hasattr(check, "run"), "the plugin has no entry point that catches errors")
+        self.assertTrue(
+            hasattr(check, "run"), "the plugin has no entry point that catches errors"
+        )
         with mock.patch.object(check, "judge", side_effect=KeyError("boom")):
             got, text = self.main(
                 "--chain-file", self.c.path("rsa-chain.pem"),
@@ -563,7 +608,9 @@ class Main(unittest.TestCase):
 
     def test_dns_runs_in_parallel_within_icingas_timeout(self):
         """Four silent resolvers and two mail domains must not add up past 60 s."""
-        self.assertTrue(hasattr(check, "gather"), "DNS and SMTP are not gathered in parallel")
+        self.assertTrue(
+            hasattr(check, "gather"), "DNS and SMTP are not gathered in parallel"
+        )
         started = []
 
         def slow(*_args, **_kwargs):
@@ -582,7 +629,9 @@ class Main(unittest.TestCase):
         self.assertLess(time.monotonic() - begin, 4.5)
 
     def test_address_families_with_different_certificates(self):
-        self.assertTrue(hasattr(check, "gather"), "only one address family is looked at")
+        self.assertTrue(
+            hasattr(check, "gather"), "only one address family is looked at"
+        )
         c = self.c
         records = {c.rsa_leaf, c.rsa_ca, c.ec_ca}
         states = {"a": ("secure", records, 90000)}
@@ -591,7 +640,9 @@ class Main(unittest.TestCase):
             ({"IPv4": c.rsa_chain, "IPv6": c.ec_chain}, check.WARNING),
         ):
             with self.subTest(code=code):
-                with mock.patch.object(check, "gather", lambda *_a, c=chains: (c, {}, states, {})):
+                with mock.patch.object(
+                    check, "gather", lambda *_a, c=chains: (c, {}, states, {})
+                ):
                     got, text = self.main("--legs", "both")
                 self.assertEqual(got, code, text)
         unpinned = {"a": ("secure", {c.rsa_leaf, c.rsa_ca}, 90000)}
