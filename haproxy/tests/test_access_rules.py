@@ -350,6 +350,8 @@ class AccessRuleTest(unittest.TestCase):
             flux % '//a\\nimport h \\"http\\"',
             flux % 'import// \\"date\\"\\n\\"http\\"',
             flux % 'import\\"sql\\"',
+            flux % '\\bimport \\"http\\"',
+            flux % '\\fimport \\"http\\"',
             flow % 'SrcAddr',
             flow % 'DstAS\",\"DstNetName',
         ):
