@@ -441,6 +441,51 @@ class CertsStateRenderTest(unittest.TestCase):
         self.assertNotIn("ffmuc-dns-acme", sls)
 
 
+class RsaCertTest(unittest.TestCase):
+    RSA_ON = dict(ALL_ON, rsa=True)
+
+    def state(self, ddr_cert):
+        return CertsStateRenderTest("test_issue").render_sls(ddr_cert)
+
+    def test_off_by_default(self):
+        salt = FakeSalt(ALL_ON, cert_exists=True)
+        for path in ["haproxy/haproxy.cfg", "dnsdist/dnsdist.conf.j2"]:
+            self.assertNotIn("ffmuc-dns-rsa", render(path, salt))
+        self.assertNotIn("ffmuc-dns-rsa-cert:", self.state(ALL_ON))
+
+    def test_cert_state(self):
+        sls = self.state(self.RSA_ON)
+        issue = sls.split("ffmuc-dns-rsa-cert:")[1].split("- require:")[0]
+        self.assertIn("--key-type rsa --rsa-key-size 2048", issue)
+        for name in ["ffmuc.net", "doh.ffmuc.net", "dns.ffmuc.net", "dot.ffmuc.net"]:
+            self.assertIn('-d "{}"'.format(name), issue)
+        self.assertNotIn("--ip-address", issue)
+        self.assertNotIn("*.", issue)
+
+    def test_needs_responder(self):
+        self.assertNotIn("ffmuc-dns-rsa-cert:", self.state({"rsa": True}))
+
+    def test_served_next_to_the_others(self):
+        salt = FakeSalt(self.RSA_ON, cert_exists=True)
+        cfg = render("haproxy/haproxy.cfg", salt)
+        binds = [line for line in cfg.splitlines() if ":443" in line and "bind" in line]
+        self.assertEqual(len(binds), 4)
+        for bind in binds:
+            self.assertIn('crt "@/muenchen.freifunk.net" crt "@/ffmuc-dns-rsa"', bind)
+        cfg = render("dnsdist/dnsdist.conf.j2", salt)
+        tls = [line for line in cfg.splitlines() if line.startswith("addTLSLocal")]
+        self.assertEqual(len(tls), 8)
+        for line in tls:
+            self.assertIn(
+                "{ddr_cert, ssl_cert, rsa_cert}, {ddr_key, ssl_key, rsa_key}", line
+            )
+
+    def test_not_served_without_certificate(self):
+        salt = FakeSalt(self.RSA_ON, cert_exists=False)
+        for path in ["haproxy/haproxy.cfg", "dnsdist/dnsdist.conf.j2"]:
+            self.assertNotIn("ffmuc-dns-rsa", render(path, salt))
+
+
 class OwnAddressTest(unittest.TestCase):
     """The mine (network.ip_addrs) has unicast and anycast addresses in any order."""
 

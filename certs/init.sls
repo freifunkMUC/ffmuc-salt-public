@@ -189,7 +189,7 @@ ffmuc-int-v2-missing:
 {% endif %}{# if "docker" in role or "mailserver" in role #}
 
 {% set gcore_token = salt['pillar.get']('netbox:config_context:gcore:api_token') %}
-{% from "certs/ddr_cert.jinja" import ddr_responder, ddr_staging, ddr_issue, ddr_cert_name, ddr_dns_names, ddr_ips with context %}
+{% from "certs/ddr_cert.jinja" import ddr_responder, ddr_staging, ddr_issue, ddr_cert_name, ddr_dns_names, ddr_ips, ddr_rsa, ddr_rsa_cert_name, ddr_rsa_names with context %}
 {% set cloudflare_token = salt['config.get']('netbox:config_context:cloudflare:api_token') %}
 
 {% if "webserver-external" in role %}
@@ -400,7 +400,7 @@ ffmuc-dns-acme-thumbprints:
     - contents: |
         #!/bin/sh
         case "$RENEWED_LINEAGE" in
-          */{{ ddr_cert_name }}|*/{{ ddr_cert_name }}-staging)
+          */{{ ddr_cert_name }}|*/{{ ddr_cert_name }}-staging|*/{{ ddr_rsa_cert_name }})
             key="$(readlink -f "$RENEWED_LINEAGE/privkey.pem")"
             chgrp ssl-cert "$key" && chmod 0640 "$key"
             ;;
@@ -454,6 +454,42 @@ ffmuc-dns-acme-thumbprints:
     - onchanges:
       - cmd: {{ lineage }}-cert
 {% endfor %}
+
+{% if ddr_rsa %}
+# RSA certificate for clients without ECDSA, see certs/ddr_cert.jinja. DNS-01 only, 90 days.
+{{ ddr_rsa_cert_name }}-cert:
+  cmd.run:
+    - name: >
+        /opt/certbot-venv/bin/certbot certonly -n --agree-tos -m hilfe@ffmuc.net
+        --cert-name {{ ddr_rsa_cert_name }}
+        --authenticator dns-gcore
+        --dns-gcore-credentials /var/lib/cache/salt/dns_gcore_credentials.ini
+        --dns-gcore-propagation-seconds=80
+        --preferred-challenges dns --expand
+        --key-type rsa --rsa-key-size 2048
+        {%- for name in ddr_rsa_names %}
+        -d "{{ name }}"
+        {%- endfor %}
+    - unless: >
+        /opt/certbot-venv/bin/python3 {{ acme_hook }} covers /etc/letsencrypt/live/{{ ddr_rsa_cert_name }}/fullchain.pem 2592000
+        {{ ddr_rsa_names | join(' ') }}
+    - require:
+      - file: ffmuc-dns-acme-hook
+      - file: dns_gcore_credentials
+      - pip: certbot-venv-gcore-plugin
+      - file: /etc/letsencrypt/renewal-hooks/deploy/00-ffmuc-dns-permissions.sh
+      - file: /etc/letsencrypt/renewal-hooks/deploy/01-reload-nginx.sh
+      - file: /etc/letsencrypt/renewal-hooks/deploy/02-reload-dnsdist-certs.sh
+      - file: /etc/letsencrypt/renewal-hooks/deploy/03-reload-haproxy.sh
+
+{{ ddr_rsa_cert_name }}-key-permissions:
+  cmd.run:
+    - name: /etc/letsencrypt/renewal-hooks/deploy/00-ffmuc-dns-permissions.sh
+    - env:
+      - RENEWED_LINEAGE: /etc/letsencrypt/live/{{ ddr_rsa_cert_name }}
+    - onchanges:
+      - cmd: {{ ddr_rsa_cert_name }}-cert
+{% endif %}
 
 {% if not ddr_staging %}
 {{ ddr_cert_name }}-staging-cert-absent:

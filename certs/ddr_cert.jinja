@@ -10,6 +10,7 @@
         haproxy: true     # serve ffmuc-dns on 443 (TCP + QUIC) for SNI doh/dns.ffmuc.net and as default (no SNI)
         dot: true         # serve ffmuc-dns on DoT 853 for SNI dot.ffmuc.net and as default (no SNI)
         doq: true         # serve ONLY ffmuc-dns on DoQ 853 (quiche has no SNI selection)
+        rsa: true         # extra RSA certificate "ffmuc-dns-rsa" for DoH/DoT clients without ECDSA (needs responder)
 
     Import with: {% from "certs/ddr_cert.jinja" import ... with context %} -#}
 
@@ -110,3 +111,11 @@
 {%- set ddr_serve_haproxy = ddr_cert_exists and ddr_config.get('haproxy', False) is sameas true %}
 {%- set ddr_serve_dot = ddr_cert_exists and ddr_config.get('dot', False) is sameas true %}
 {%- set ddr_serve_doq = ddr_cert_exists and ddr_config.get('doq', False) is sameas true %}
+
+{#- Extra RSA certificate for the same names plus ffmuc.net, served next to the ECDSA ones: HAProxy and dnsdist
+    pick by what the client offers. Must stay RSA, an ECDSA one would replace the wildcard for ffmuc.net. -#}
+{%- set ddr_rsa = ddr_responder and ddr_config.get('rsa', False) is sameas true %}
+{%- set ddr_rsa_cert_name = 'ffmuc-dns-rsa' %}
+{%- set ddr_rsa_cert_dir = '/etc/letsencrypt/live/' ~ ddr_rsa_cert_name %}
+{%- set ddr_rsa_names = ['ffmuc.net'] + ddr_dns_names %}
+{%- set ddr_serve_rsa = ddr_rsa and salt['file.file_exists'](ddr_rsa_cert_dir ~ '/fullchain.pem') %}
