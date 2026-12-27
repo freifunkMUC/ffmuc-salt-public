@@ -72,6 +72,11 @@ nothing until the host has the NetBox tag `icinga2_client`.
 - `dnssec` (`plugins/check_dnssec`, master only): asks validating resolvers for every signed zone. CRITICAL when a
   resolver rejects a zone (SERVFAIL, but an answer with checking disabled), WARNING when none confirms it. Add a zone to
   `dnssec_zones` in `services/dns.conf` once its DS is set, and remove it before the DS is taken away.
+- `firmware-trust` (`plugins/check_firmware_trust`, master only): compares the signers, the number of signatures, the
+  update servers and the default branch in the firmware repository (release branches and newest releases, with domain
+  and make files) with the wanted state in `services/firmware.conf`. CRITICAL on any difference, on a `site.conf` that is
+  more than plain tables and on a repository that is gone or replaced. For a wanted change confirm it with the other
+  signers first, then update the state. It checks settings, not code: a patch can still do anything.
 - `parker-dns64` (`plugins/check_parker_dns64`): CRITICAL when the dummy interface `dns64` has no global IPv6
   address, or when the recursor on that address gives no `64:ff9b::/96` AAAA answer for `ipv4only.arpa`.
   Role `parker-gateway`.

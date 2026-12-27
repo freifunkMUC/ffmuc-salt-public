@@ -1,0 +1,353 @@
+#!/usr/bin/python3
+# Compare who may sign firmware updates and where routers look for them (autoupdater in site.conf) with the wanted
+# state given here. Any difference is CRITICAL: these are the settings a takeover of the firmware needs to change.
+
+import argparse
+import concurrent.futures
+import datetime
+import hashlib
+import http.client
+import io
+import json
+import re
+import sys
+import tarfile
+import urllib.error
+import urllib.parse
+import urllib.request
+import zlib
+
+OK, WARNING, CRITICAL, UNKNOWN = 0, 1, 2, 3
+LIMIT, UNPACKED, FILE = 8 * 1024 * 1024, 64 * 1024 * 1024, 256 * 1024
+NEWEST, DAYS, MANY = 3, 7, 20  # releases; their list is long, it names every image
+
+TOKEN = re.compile(
+    r"""\s+|--(?!\[)[^\n]*|(?P<string>'[^'\\\n]*'|"[^"\\\n]*")|(?P<number>-?\d+(?:\.\d+)?)"""
+    r"""|(?P<name>[A-Za-z_]\w*)|(?P<punct>[{}\[\]=,;])""",
+    re.ASCII,
+)
+BUILD = ("Makefile", "site.mk")
+RELEVANT = re.compile(r"AUTOUPDATER|^\s*(ifn?eq|ifn?def|else|endif)\b")
+# Lua ends a comment at a lone carriage return, so what follows would be code for Gluon only.
+CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f]")
+
+
+class Unreadable(Exception):
+    pass
+
+
+class Gone(Exception):
+    pass
+
+
+def tokens(text):
+    """Plain tables only: anything that computes a value could hide what routers really get."""
+    pos, out = 0, []
+    while pos < len(text):
+        match = TOKEN.match(text, pos)
+        if not match:
+            line = text.count("\n", 0, pos) + 1
+            raise Unreadable(f"line {line}: more than plain tables")
+        if match.lastgroup:
+            out.append((match.lastgroup, match.group()))
+        pos = match.end()
+    return out
+
+
+def parse(text):
+    """site.conf as dicts; list items get the keys 1, 2, ..."""
+    text = text.replace("\r\n", "\n")
+    hidden = CONTROL.search(text)
+    if hidden:
+        raise Unreadable(f"line {text.count(chr(10), 0, hidden.start()) + 1}: control character")
+    items = tokens(text)
+    if items[:1] == [("name", "return")]:
+        items.pop(0)
+    items.append(("end", ""))
+    pos = 0
+
+    def take(expected=None):
+        nonlocal pos
+        kind, value = items[pos]
+        if expected is not None and value != expected or kind == "end" and expected != "":
+            raise Unreadable(f"unexpected {value or 'end of file'!r}")
+        pos += 1
+        return kind, value
+
+    def value():
+        kind, text = take()
+        if text == "{" and kind == "punct":
+            return table()
+        if kind == "string":
+            return text[1:-1]
+        if kind == "number":
+            if len(text) > 15:
+                raise Unreadable("number is too long")
+            return float(text) if "." in text else int(text)
+        if text in ("true", "false", "nil"):
+            return {"true": True, "false": False, "nil": None}[text]
+        raise Unreadable(f"unexpected {text!r}")
+
+    def table():
+        out, index = {}, 0
+        while items[pos][1] != "}" or items[pos][0] != "punct":
+            if items[pos][0] == "name" and items[pos + 1] == ("punct", "="):
+                key = take()[1]
+                take("=")
+            elif items[pos] == ("punct", "["):
+                take("[")
+                key = value()
+                if isinstance(key, (dict, bool, float)) or key is None:
+                    raise Unreadable("unexpected table key")
+                take("]")
+                take("=")
+            else:
+                index += 1
+                key = index
+            if key in out:
+                raise Unreadable(f"{key!r} is set twice")
+            out[key] = value()
+            if items[pos][1] in (",", ";"):
+                take()
+            elif items[pos] != ("punct", "}"):
+                raise Unreadable(f"unexpected {items[pos][1]!r}")
+        take("}")
+        return out
+
+    result = value()
+    take("")
+    if not isinstance(result, dict):
+        raise Unreadable("not a table")
+    return result
+
+
+def listed(table, key):
+    found = table.get(key)
+    if not isinstance(found, dict) or not all(isinstance(v, str) for v in found.values()):
+        raise Unreadable(f"{key} is not a list of strings")
+    return list(found.values())
+
+
+def server(url):
+    """Without the protocol: http, https and // are all in use for the same servers, signatures protect the rest."""
+    return re.sub(r"^https?:", "", url)
+
+
+def differences(conf, wanted):
+    """What differs from the wanted state, in words."""
+    updater = conf.get("autoupdater")
+    if not isinstance(updater, dict) or not isinstance(updater.get("branches"), dict):
+        raise Unreadable("no autoupdater branches")
+    out = []
+    if updater.get("branch") != wanted["default"]:
+        out.append(f"default branch is {updater.get('branch')}")
+    branches = updater["branches"]
+    for name in sorted(set(wanted["good"]) - set(branches), key=str):
+        out.append(f"{name}: branch is missing")
+    for name, branch in branches.items():
+        if name not in wanted["good"]:
+            # With a digest, so that an exception for it does not hide later changes.
+            digest = hashlib.sha256(json.dumps(branch).encode()).hexdigest()
+            out.append(f"{name}: unknown branch {digest[:16]}")
+            continue
+        if not isinstance(branch, dict):
+            raise Unreadable(f"{name} is not a table")
+        if branch.get("name") != name:
+            out.append(f"{name}: is called {branch.get('name')}")
+        good = branch.get("good_signatures")
+        if good != wanted["good"][name] or isinstance(good, bool):
+            out.append(f"{name}: {good} signatures instead of {wanted['good'][name]}")
+        keys, mirrors = listed(branch, "pubkeys"), [server(m) for m in listed(branch, "mirrors")]
+        servers = [server(m.replace("{branch}", name)) for m in wanted["mirrors"]]
+        out += [f"{name}: unknown key {k[:16]}" for k in keys if k not in wanted["keys"]]
+        out += [f"{name}: key {k[:16]} is missing" for k in wanted["keys"] if k not in keys]
+        out += [f"{name}: unknown update server {m}" for m in mirrors if m not in servers]
+        out += [f"{name}: update server {m} is missing" for m in servers if m not in mirrors]
+        if len(set(keys)) != len(keys):
+            out.append(f"{name}: a key is listed twice")
+    return out
+
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *_args):
+        return None  # GitHub redirects renamed repositories
+
+
+def fetch(url, timeout):
+    request = urllib.request.Request(url, headers={"User-Agent": "check_firmware_trust"})
+    try:
+        with urllib.request.build_opener(NoRedirect).open(request, timeout=timeout) as answer:
+            data = answer.read(LIMIT + 1)
+    except urllib.error.HTTPError as error:
+        if error.code in (301, 302, 307, 308, 404, 410, 451):
+            raise Gone(f"HTTP {error.code}") from None
+        raise
+    if len(data) > LIMIT:
+        raise Unreadable("too large")
+    return data
+
+
+def files(archive):
+    """site.conf, the domain files and the make files of one commit, by name."""
+    unpacker = zlib.decompressobj(wbits=31)
+    try:
+        data = unpacker.decompress(archive, UNPACKED + 1)
+        if len(data) > UNPACKED or not unpacker.eof:
+            raise Unreadable("the archive is too large or cut off")
+        out = {}
+        with tarfile.open(fileobj=io.BytesIO(data), mode="r:") as tar:
+            for member in tar:
+                name = member.name.partition("/")[2]
+                if name not in ("site.conf", *BUILD) and name != "domains" and not name.startswith("domains/"):
+                    continue
+                if member.isdir():
+                    continue
+                if not member.isreg() or name in out:
+                    raise Unreadable(f"{name} is not a plain file")
+                if member.size > FILE:
+                    raise Unreadable(f"{name} is too large")
+                out[name] = tar.extractfile(member).read().decode("utf-8")
+    except (tarfile.TarError, zlib.error) as error:
+        raise Unreadable(f"archive: {type(error).__name__}") from None
+    return out
+
+
+def build_digest(found):
+    """Gluon prefers GLUON_AUTOUPDATER_BRANCH over the default branch in site.conf. The conditions around it count too."""
+    lines = []
+    for name in BUILD:
+        text = found.get(name, "")
+        if "AUTOUPDATER" in text:
+            lines += [" ".join(line.split()) for line in text.splitlines() if RELEVANT.search(line)]
+    return hashlib.sha256("\n".join(lines).encode()).hexdigest()[:16]
+
+
+def inspect_version(archive, wanted):
+    """What differs in one version, in words."""
+    found = files(archive)
+    if "site.conf" not in found:
+        return ["no site.conf"]
+    out = []
+    digest = build_digest(found)
+    if digest != wanted["build"]:
+        out.append(f"the make files choose the default branch in another way: {digest}")
+    for name, text in sorted(found.items()):
+        if name != "site.conf" and not name.endswith(".conf"):
+            continue
+        try:
+            conf = parse(text)
+            if name == "site.conf":
+                out += differences(conf, wanted)
+            elif "autoupdater" in conf:
+                out.append(f"{name} changes the autoupdater")  # Gluon lets a domain replace the update servers
+        except (Unreadable, RecursionError) as error:
+            out.append(f"{name} cannot be read: {error}")
+    return out
+
+
+def recent(releases, now):
+    """The tags of the newest releases and of all from the last days: a few more must not push one out of sight."""
+    tags = []
+    for number, release in enumerate(releases):
+        published = datetime.datetime.fromisoformat(release["published_at"].replace("Z", "+00:00"))
+        if number < NEWEST or now - published < datetime.timedelta(days=DAYS):
+            tags.append(str(release["tag_name"]))
+    return tags
+
+
+def inspect(repo, repo_id, branches, wanted, get, now):
+    """Returns (critical, unknown, number of versions), the first two as lists of texts."""
+    critical, unknown = [], []
+    refs = [f"heads/{name}" for name in branches]
+    api = f"https://api.github.com/repos/{repo}"
+    try:
+        found = json.loads(get(api))
+        if found.get("id") != repo_id:
+            critical.append(f"{repo} is another repository now")
+        refs.append(f"heads/{found['default_branch']}")
+        tags = recent(json.loads(get(f"{api}/releases?per_page={MANY}")), now)
+        if len(tags) == MANY:
+            critical.append(f"{MANY} or more releases in {DAYS} days, the rest is not checked")
+        refs += [f"tags/{name}" for name in tags]
+    except Gone as error:
+        critical.append(f"{repo} is not there any more ({error})")
+    except Unreadable as error:
+        critical.append(f"GitHub API: {error}")
+    except (OSError, http.client.HTTPException, ValueError, KeyError, TypeError, AttributeError) as error:
+        unknown.append(f"GitHub API: {type(error).__name__}")
+    refs = list(dict.fromkeys(refs))
+
+    def one(ref):
+        # The full name: a tag that is called like a branch must not answer instead.
+        name = ref.partition("/")[2]
+        try:
+            archive = get(f"https://codeload.github.com/{repo}/tar.gz/refs/{urllib.parse.quote(ref)}")
+            return [f"{name}: {text}" for text in inspect_version(archive, wanted)], []
+        except Gone as error:
+            return [f"{name}: is not there any more ({error})"], []
+        except (Unreadable, UnicodeDecodeError) as error:
+            return [f"{name}: cannot be read: {error}"], []
+        except (OSError, http.client.HTTPException) as error:
+            return [], [f"{name}: {type(error).__name__}"]
+
+    with concurrent.futures.ThreadPoolExecutor(4) as pool:
+        for bad, unclear in pool.map(one, refs):
+            critical += bad
+            unknown += unclear
+    return critical, unknown, len(refs)
+
+
+def unexpected(texts, known):
+    return [text for text in texts if text not in known and text.partition(": ")[2] not in known]
+
+
+def branch_good(text):
+    name, _, good = text.partition("=")
+    if not name or not good.isdigit() or int(good) < 1:
+        raise argparse.ArgumentTypeError("want branch=number")
+    return name, int(good)
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--repo", required=True, help="owner/name on GitHub")
+    parser.add_argument("--repo-id", type=int, required=True, help="numeric id, survives no re-creation")
+    parser.add_argument("--branch", action="append", default=[], help="git branch to check besides the default one")
+    parser.add_argument("--default", required=True, help="branch routers follow unless changed")
+    parser.add_argument("--good", action="append", type=branch_good, required=True, metavar="BRANCH=NUMBER")
+    parser.add_argument("--key", action="append", required=True)
+    parser.add_argument("--mirror", action="append", required=True, help="{branch} stands for the branch")
+    parser.add_argument("--build", required=True, help="digest of the lines about the autoupdater in the make files")
+    parser.add_argument("--known", action="append", default=[], help="accepted difference, word for word, with or without the version")
+    parser.add_argument("--timeout", type=float, default=8)
+    args = parser.parse_args()
+    wanted = {"default": args.default, "good": dict(args.good), "keys": args.key, "mirrors": args.mirror}
+    wanted["build"] = args.build
+    critical, unknown, count = inspect(
+        args.repo,
+        args.repo_id,
+        args.branch,
+        wanted,
+        lambda url: fetch(url, args.timeout),
+        datetime.datetime.now(datetime.timezone.utc),
+    )
+    critical = unexpected(critical, args.known)
+    # Foreign text: one line, no control characters, no separator for performance data.
+    show = lambda texts: re.sub(r"[^\x20-\x7e]|\|", "?", "; ".join(texts))[:1500]
+    if critical:
+        print(f"CRITICAL: firmware signers or update servers differ: {show(critical)}")
+        return CRITICAL
+    if unknown:
+        print(f"UNKNOWN: {show(unknown)}")
+        return UNKNOWN
+    print(f"OK: signers and update servers as wanted in {count} versions")
+    return OK
+
+
+if __name__ == "__main__":
+    try:
+        code = main()
+    except Exception as error:  # hostile content must not turn an alert into a traceback, which would be a WARNING
+        print(f"CRITICAL: the check failed: {type(error).__name__}")
+        code = CRITICAL
+    sys.exit(code)
