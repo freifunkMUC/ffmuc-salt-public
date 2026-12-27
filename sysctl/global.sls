@@ -77,6 +77,11 @@ net.ipv6.route.max_size:
 #
 # Increase conntrack table size (default 32k)
 {% if salt['sysctl.get']('net.netfilter.nf_conntrack_max')|int(-1) != -1 %}
+# load the module before systemd-sysctl runs, otherwise the value below is lost at boot
+/etc/modules-load.d/nf_conntrack.conf:
+  file.managed:
+    - contents: nf_conntrack
+
 net.netfilter.nf_conntrack_max:
   sysctl.present:
     - value: 16777216
