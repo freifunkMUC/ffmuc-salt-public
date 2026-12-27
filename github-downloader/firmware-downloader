@@ -220,6 +220,11 @@ then
     mkdir -p "$PARTIAL_DIR"
     cp -R extracted/*/debug extracted/*/images/* extracted/*/packages "$PARTIAL_DIR"/
     cp extracted/*.manifest "$PARTIAL_DIR/sysupgrade/"
+    # the signature receiver (Salt state firmware-signer) may write to the manifests
+    if getent group firmware-signer >/dev/null; then
+        chgrp firmware-signer "$PARTIAL_DIR"/sysupgrade/*.manifest
+        chmod 0664 "$PARTIAL_DIR"/sysupgrade/*.manifest
+    fi
     mv -T "$PARTIAL_DIR" "$FIRMWARE_DIR"
     rm -r "$TEMP_DIR"
 else

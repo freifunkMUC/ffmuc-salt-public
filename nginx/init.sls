@@ -33,6 +33,9 @@ nginx:
 nginx-configtest:
   cmd.run:
     - name: /usr/sbin/nginx -t
+    # a new package must be tested against the config too
+    - onchanges:
+      - pkg: nginx-pkg
 
 # A failed test would only block the reload and leave the refused files on disk, where the next restart or boot
 # finds them. Snapshot before anything is written, restore when the test fails.
@@ -225,6 +228,19 @@ nginx-systemd-daemon-reload:
       - cmd: nginx-configtest
 {% endfor %}{# stream #}
 
+# tv.ffmuc.net is retired; remove this block once applied everywhere
+{% for old in ["/etc/nginx/sites-enabled/tv.ffmuc.net.conf", "/etc/nginx/streams-enabled/tv.conf"] %}
+{{ old }}:
+  file.absent:
+    - onchanges_in:
+      - cmd: nginx-configtest
+{% endfor %}{# old #}
+
+/var/cache/nginx-tv:
+  file.absent:
+    - require:
+      - file: /etc/nginx/sites-enabled/tv.ffmuc.net.conf
+
 {% for config in ["cloudflare-realips", "log_json"] %}
 /etc/nginx/conf.d/{{ config }}.conf:
   file.managed:
@@ -258,23 +274,11 @@ nginx-systemd-daemon-reload:
       - group: deploy-ffmuc
       - mode: '0755'
 
-# .ssh and authorized_keys of deploy-ffmuc belong to the ssh state (a system user in ssh_user_keys)
-/srv/www/ffmuc.net/.ssh/id_ed25519:
-    file.managed:
-      - contents_pillar: netbox:config_context:ffmuc-net_deploy:ssh_privkey
-      - user: deploy-ffmuc
-      - group: deploy-ffmuc
-      - mode: '0600'
-      - makedirs: True
-      - dir_mode: '0700'
-      - show_changes: False
-
-/srv/www/ffmuc.net/.ssh/id_ed25519.pub:
-    file.managed:
-      - contents_pillar: netbox:config_context:ffmuc-net_deploy:ssh_pubkey
-      - user: deploy-ffmuc
-      - group: deploy-ffmuc
-      - mode: '0644'
+# The website is fetched by web-fetch now; the key pair of the former rsync deploy is removed.
+{% for key in ['id_ed25519', 'id_ed25519.pub'] %}
+/srv/www/ffmuc.net/.ssh/{{ key }}:
+    file.absent
+{% endfor %}
 
 {% endif %}{# "ffmuc.net" in salt['pillar.get']('netbox:config_context:webserver:domains') #}
 

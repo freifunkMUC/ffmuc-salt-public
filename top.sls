@@ -1,3 +1,23 @@
+{#- Web frontends: nginx is opt-in per host (grain highstate_nginx: True) and reaches one node per site and day,
+    only while the other node of the site answers HTTPS, DNS and DoT (03/04 and 05/06 are pairs).
+    The grain highstate_hold: True keeps a node out. The probe cannot see a drain, so hold both nodes of a
+    site while one is drained. None of this applies to a manual `state.apply <sls>`. #}
+{%- set frontend_partner = {
+  'webfrontend03.in.ffmuc.net': 'webfrontend04',
+  'webfrontend04.in.ffmuc.net': 'webfrontend03',
+  'webfrontend05.in.ffmuc.net': 'webfrontend06',
+  'webfrontend06.in.ffmuc.net': 'webfrontend05',
+} %}
+{%- set frontend_apply = False %}
+{#- 03 and 05 on even days of the year, 04 and 06 on odd ones #}
+{%- if grains.id in frontend_partner and grains.get('highstate_nginx') and not grains.get('highstate_hold')
+      and ((None|strftime('%j'))|int + grains.id[12]|int) % 2 == 1 %}
+{%- set peer = frontend_partner[grains.id] ~ '.ext.ffmuc.net' %}
+{%- set probe = 'curl -fsS -o /dev/null --max-time 10 --connect-to ffmuc.net:443:' ~ peer ~ ':443 https://ffmuc.net/'
+      ~ ' && dig +short +time=3 +tries=2 @' ~ peer ~ ' ffmuc.net SOA | grep -q "^[^;]"'
+      ~ ' && dig +tls +short +time=3 +tries=2 @' ~ peer ~ ' ffmuc.net SOA | grep -q "^[^;]"' %}
+{%- set frontend_apply = salt['cmd.retcode'](probe, python_shell=True, ignore_retcode=True) == 0 %}
+{%- endif %}
 base:
   # Base config for all minions
   '*':
@@ -44,7 +64,8 @@ base:
     - ntp
     - snmpd
     - trivy
-  'icinga-vie01.in.ffmuc.net':
+  'icinga-vie01.in.ffmuc.net,docker05.in.ffmuc.net,docker06.in.ffmuc.net,docker07.in.ffmuc.net,lighthouse01.in.ffmuc.net,metrics.in.ffmuc.net':
+    - match: list
     - nebula-meet
   '*.meet.ffmuc.net':
     - nebula-meet
@@ -79,9 +100,13 @@ base:
     - dns-auth
     - pdns-recursor
     - github-downloader
+    - firmware-signer
     - iptables
     # test=True report of nginx, dnsdist and bird2, applies none of them
     - highstate-drift
+{%- if frontend_apply %}
+    - nginx
+{%- endif %}
   'docker0[4-7].in.ffmuc.net':
     - docker-user-firewall
   'docker04.in.ffmuc.net':

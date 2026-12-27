@@ -70,7 +70,6 @@ executions = [
   { execution.type = "DeployStackIfChanged", execution.params.stack = "docker04-excalidraw-backend" },
   { execution.type = "DeployStackIfChanged", execution.params.stack = "docker04-meet-pad" },
   { execution.type = "DeployStackIfChanged", execution.params.stack = "docker04-meet-reserve" },
-  { execution.type = "DeployStackIfChanged", execution.params.stack = "docker04-owncast" },
   { execution.type = "DeployStackIfChanged", execution.params.stack = "docker04-packetyeeter-analyzer" },
   { execution.type = "DeployStackIfChanged", execution.params.stack = "docker04-whitebophir" },
   { execution.type = "DeployStackIfChanged", execution.params.stack = "docker04-cfssl" },

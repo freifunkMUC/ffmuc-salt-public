@@ -197,6 +197,20 @@ class AccessRuleTest(unittest.TestCase):
             ),
         )
 
+    def test_firmware_signer(self):
+        host = "firmware-signer.ffmuc.net"
+        self.assert_denied(host, ("/", "/healthz", "/%76%31/manifests", "/x/v1/"))
+        self.assert_forwarded(
+            host, ("/v1/manifests", "/v1/manifest?path=a/sysupgrade/stable.manifest")
+        )
+        self.assertEqual(self.request(host, "/v1/signatures", "x" * 5000)[0], 413)
+        statuses = [self.request(host, "/v1/signatures", "{}")[0] for _ in range(35)]
+        self.assertEqual(statuses[0], 200)
+        self.assertEqual(statuses[-1], 429)
+        self.assertEqual(self.request(host, "/v1/%73ignatures", "{}")[0], 429)
+        # reading goes on
+        self.assert_forwarded(host, ("/v1/manifests",))
+
     def test_openwisp(self):
         login = (
             "/admin/login/",
@@ -228,19 +242,6 @@ class AccessRuleTest(unittest.TestCase):
             self.request("openwisp.ffmuc.net", "/%61ccounts/x/")[0] for _ in range(35)
         ]
         self.assertEqual(statuses[-1], 429)
-
-    def test_owncast(self):
-        admin = ("/admin", "//admin", "/%61dmin/", "/api//admin/status", "/API/Admin")
-        for host in (
-            "tv.ffmuc.net",
-            "tv.ffmuc.net.",
-            "TV.ffmuc.net.:443",
-            "tv.ffmuc.net:443.",
-            "tv.ffmuc.net:x",
-        ):
-            self.assert_denied(host, admin)
-        self.assert_forwarded("tv.ffmuc.net", ("/", "/api/status", "/hls/0/1.ts"))
-        self.assert_forwarded("tv.ffmuc.net", ("/admin",), source=ADMIN)
 
     def test_internal_pages(self):
         for host, targets, public in (
@@ -333,6 +334,32 @@ class AccessRuleTest(unittest.TestCase):
         self.assert_denied(
             stats, ("/api/ds/query",), headers={"X-Pad": "a" * 12000}, body=padded
         )
+
+    def test_grafana_query_contents(self):
+        stats, path = "stats.ffmuc.net", "/api/ds/query"
+        flux = '{"queries":[{"query":"%s"}]}'
+        flow = '{"queries":[{"dimensions":["%s"],"expression":"SrcAddr = 192.0.2.1"}]}'
+        for body in (
+            flux
+            % 'import \\"date\\"\\nimport \\"experimental/aggregate\\"\\nfrom(bucket: \\"a\\")',
+            flux % 'SELECT \\"important\\" FROM x',
+            flow % 'DstAS","InIfDescription',
+        ):
+            self.assert_forwarded(stats, (path,), body=body)
+        for body in (
+            flux % 'import \\"http\\"',
+            flux % 'import \\"date\\"\\nimport \\"http/requests\\"',
+            flux % '//a\\nimport h \\"http\\"',
+            flux % 'import// \\"date\\"\\n\\"http\\"',
+            flux % 'import\\"sql\\"',
+            flux % '\\bimport \\"http\\"',
+            flux % '\\fimport \\"http\\"',
+            flow % "SrcAddr",
+            flow % 'DstAS","DstNetName',
+        ):
+            self.assert_denied(stats, (path,), body=body)
+            self.assert_denied("map.ffmuc.net", ("/grafana" + path,), body=body)
+            self.assert_forwarded(stats, (path,), body=body, source=ADMIN)
 
     def test_meet_and_matrix_unaffected(self):
         self.assert_forwarded(
