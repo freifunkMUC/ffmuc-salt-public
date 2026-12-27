@@ -229,19 +229,6 @@ class AccessRuleTest(unittest.TestCase):
         ]
         self.assertEqual(statuses[-1], 429)
 
-    def test_owncast(self):
-        admin = ("/admin", "//admin", "/%61dmin/", "/api//admin/status", "/API/Admin")
-        for host in (
-            "tv.ffmuc.net",
-            "tv.ffmuc.net.",
-            "TV.ffmuc.net.:443",
-            "tv.ffmuc.net:443.",
-            "tv.ffmuc.net:x",
-        ):
-            self.assert_denied(host, admin)
-        self.assert_forwarded("tv.ffmuc.net", ("/", "/api/status", "/hls/0/1.ts"))
-        self.assert_forwarded("tv.ffmuc.net", ("/admin",), source=ADMIN)
-
     def test_internal_pages(self):
         for host, targets, public in (
             ("broker.ffmuc.net", ("/metrics", "/%6Detrics", "//METRICS"), "/api/v2/x"),

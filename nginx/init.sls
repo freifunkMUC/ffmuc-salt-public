@@ -225,6 +225,19 @@ nginx-systemd-daemon-reload:
       - cmd: nginx-configtest
 {% endfor %}{# stream #}
 
+# tv.ffmuc.net is retired; remove this block once applied everywhere
+{% for old in ["/etc/nginx/sites-enabled/tv.ffmuc.net.conf", "/etc/nginx/streams-enabled/tv.conf"] %}
+{{ old }}:
+  file.absent:
+    - onchanges_in:
+      - cmd: nginx-configtest
+{% endfor %}{# old #}
+
+/var/cache/nginx-tv:
+  file.absent:
+    - require:
+      - file: /etc/nginx/sites-enabled/tv.ffmuc.net.conf
+
 {% for config in ["cloudflare-realips", "log_json"] %}
 /etc/nginx/conf.d/{{ config }}.conf:
   file.managed:
