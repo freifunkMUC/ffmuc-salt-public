@@ -248,6 +248,22 @@ class Inspect(unittest.TestCase):
         files = GOOD | {"Makefile": MAKE.replace("X := 1", "X := 2") + "\nall:\n"}
         self.assertEqual(self.run_with(**{"refs/heads/main": archive(files)})[0], [])
 
+    def test_hidden_make_changes(self):
+        for text in (
+            MAKE.replace("else", "# tidy \\\nelse"),
+            MAKE.replace("else", "# tidy \\\r\nelse"),
+            MAKE.replace("\tGLUON", "Y := 1 \\\n\tGLUON"),
+            MAKE + "P := GLUON_AUTO\n%: $(P)UPDATER_BRANCH := testing\n",
+            MAKE + "all: private ${P}_BRANCH = testing\n",
+            MAKE + "SHELL := ./sh\n",
+            MAKE + ".SHELLFLAGS = -c ./sh\n",
+            MAKE + "X" * 200000 + "\n",
+        ):
+            with self.subTest(text):
+                files = GOOD | {"Makefile": text}
+                critical, _, _ = self.run_with(**{"refs/heads/main": archive(files)})
+                self.assertEqual(len(critical), 1)
+
     def test_decoys(self):
         """New releases do not push an older one of the same week out of sight."""
         many = {f"refs/tags/v{n}": archive(GOOD) for n in range(40)}

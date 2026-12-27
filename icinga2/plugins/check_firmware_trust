@@ -19,6 +19,7 @@ import zlib
 
 OK, WARNING, CRITICAL, UNKNOWN = 0, 1, 2, 3
 LIMIT, UNPACKED, FILE, ALL = 8 * 1024 * 1024, 64 * 1024 * 1024, 256 * 1024, 1024 * 1024
+LINE = 500
 NEWEST, DAYS, MANY = 3, 7, 20  # releases; their list is long, it names every image
 
 TOKEN = re.compile(
@@ -31,6 +32,7 @@ BUILD = ("Makefile", "site.mk")
 RELEVANT = re.compile(
     r"AUTOUPDATER|^\s*(-?include|sinclude|-?load|override|export|unexport|define|undefine)\b"
     r"|\$[({](eval|call|file|guile|foreach)\b|^\s*[^\s=]*\$[^\s=]*\s*[:?+!]*=|MAKEFLAGS|MAKEFILES|SECONDEXPANSION"
+    r"|SHELL(FLAGS)?\s*[:?+!]*=|RECIPEPREFIX|^(?=[^=]*\$)[^#=:]*:[^=]*="
 )
 CONDITION = re.compile(r"^\s*(ifn?eq|ifn?def|else|endif)\b")
 # Lua ends a comment at a lone carriage return, so what follows would be code for Gluon only.
@@ -218,13 +220,22 @@ def files(archive):
     return out
 
 
+def relevant(line):
+    return len(line) > LINE or RELEVANT.search(line)  # the patterns are slow on endless lines
+
+
 def build_digest(found):
     """Gluon prefers GLUON_AUTOUPDATER_BRANCH over the default branch in site.conf. The conditions around it count too."""
     lines = []
     for name in BUILD:
         text = found.get(name, "").split("\n")
-        if any(map(RELEVANT.search, text)):
-            lines += [" ".join(line.split()) for line in text if RELEVANT.search(line) or CONDITION.search(line)]
+        if not any(map(relevant, text)):
+            continue
+        for before, line in zip(["", *text], text):
+            if relevant(line) or CONDITION.search(line):
+                # A backslash above, even in a comment, turns the line into a part of that one.
+                joined = before.rstrip("\r").endswith("\\")
+                lines.append("\\" * joined + " ".join(line.split()))
     return hashlib.sha256("\n".join(lines).encode()).hexdigest()[:16]
 
 
