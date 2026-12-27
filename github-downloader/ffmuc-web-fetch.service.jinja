@@ -1,0 +1,22 @@
+# Managed by Salt (github-downloader)
+[Unit]
+Description=Install the latest web build of {{ repo }}
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User={{ user }}
+ExecStart=/usr/local/bin/web-fetch {{ repo }} {{ repo_id }} {{ workflow }}{% for tree, dest in trees.items() %} {{ tree }}={{ dest }}{% endfor %}
+StateDirectory=ffmuc-web-fetch/{{ name }}
+TimeoutStartSec=15min
+Nice=10
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectHome=yes
+ProtectSystem=strict
+{%- for dest in trees.values() %}
+ReadWritePaths={{ dest }}
+{%- endfor %}

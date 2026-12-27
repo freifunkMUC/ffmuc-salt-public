@@ -63,3 +63,7 @@ jobs:
         run: python3 -m unittest discover -s nebula/tests -v
       - name: highstate drift report
         run: python3 -m unittest discover -s highstate-drift/tests -v
+      - name: github downloaders
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q rsync zstd
+          python3 -m unittest discover -s github-downloader/tests -v

@@ -1,0 +1,10 @@
+# Managed by Salt (github-downloader)
+[Unit]
+Description=Look for a new web build of {{ repo }}
+
+[Timer]
+OnCalendar=*:0/2
+RandomizedDelaySec=20s
+
+[Install]
+WantedBy=timers.target

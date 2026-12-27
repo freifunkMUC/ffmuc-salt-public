@@ -86,3 +86,75 @@ ffmuc-xrx500-downloader-timer:
     - watch:
       - file: /etc/systemd/system/ffmuc-xrx500-downloader.timer
 {% endif %}
+
+# Maps and website: the CI of each repository publishes its build in the release "web-build", the web frontends
+# fetch it. Only builds attested for this workflow on main are installed, repo_id is GitHub's number of the repository.
+# The trees are the top-level directories of the archive; the users own the web roots.
+{%- set web_builds = {
+  'meshviewer': {
+    'repo': 'freifunkMUC/meshviewer',
+    'repo_id': 363908426,
+    'workflow': 'deploy.yaml',
+    'user': 'deploy-map',
+    'trees': {
+      'map.ffmuc.net': '/srv/www/map.ffmuc.net',
+      'map.ffdon.net': '/srv/www/map.ffdon.net',
+      'map-parker.ffmuc.net': '/srv/www/map-parker.ffmuc.net',
+    },
+  },
+  'website': {
+    'repo': 'freifunkMUC/freifunkmuc.github.io',
+    'repo_id': 23541288,
+    'workflow': 'deploy.yml',
+    'user': 'deploy-ffmuc',
+    'trees': {'ffmuc.net': '/srv/www/ffmuc.net/_site'},
+  },
+} %}
+
+/usr/local/bin/web-fetch:
+  file.managed:
+    - source: salt://github-downloader/web-fetch
+    - mode: "0755"
+
+web-fetch-dependencies:
+  pkg.installed:
+    - pkgs:
+      - cosign
+      - curl
+      - rsync
+      - zstd
+
+{%- for name, build in web_builds.items() %}
+{%- for unit in ["service", "timer"] %}
+/etc/systemd/system/ffmuc-web-fetch-{{ name }}.{{ unit }}:
+  file.managed:
+    - source: salt://github-downloader/ffmuc-web-fetch.{{ unit }}.jinja
+    - template: jinja
+    - context:
+        name: {{ name }}
+        repo: {{ build.repo }}
+        repo_id: {{ build.repo_id }}
+        workflow: {{ build.workflow }}
+        user: {{ build.user }}
+        trees: {{ build.trees | json }}
+{%- endfor %}
+
+systemd-reload-ffmuc-web-fetch-{{ name }}:
+  cmd.run:
+    - name: systemctl --system daemon-reload
+    - onchanges:
+      - file: /etc/systemd/system/ffmuc-web-fetch-{{ name }}.service
+      - file: /etc/systemd/system/ffmuc-web-fetch-{{ name }}.timer
+
+ffmuc-web-fetch-{{ name }}-timer:
+  service.running:
+    - name: ffmuc-web-fetch-{{ name }}.timer
+    - enable: True
+    - require:
+      - cmd: systemd-reload-ffmuc-web-fetch-{{ name }}
+      - file: /usr/local/bin/web-fetch
+      - pkg: github-downloader-dependencies
+      - pkg: web-fetch-dependencies
+    - watch:
+      - file: /etc/systemd/system/ffmuc-web-fetch-{{ name }}.timer
+{%- endfor %}
