@@ -207,6 +207,7 @@ class AccessRuleTest(unittest.TestCase):
         statuses = [self.request(host, "/v1/signatures", "{}")[0] for _ in range(35)]
         self.assertEqual(statuses[0], 200)
         self.assertEqual(statuses[-1], 429)
+        self.assertEqual(self.request(host, "/v1/%73ignatures", "{}")[0], 429)
         # reading goes on
         self.assert_forwarded(host, ("/v1/manifests",))
 
