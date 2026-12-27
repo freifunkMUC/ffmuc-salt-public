@@ -1,0 +1,69 @@
+# Managed by Salt (firmware-signer), packaging/systemd of the release with our paths
+[Unit]
+Description=Receiver for firmware manifest signatures
+Documentation=https://github.com/freifunkMUC/firmware-signer/blob/main/docs/install.md
+After=network.target
+
+[Service]
+EnvironmentFile=/etc/firmware-signer/receive.env
+ExecStart=/usr/local/bin/firmware-signer receive
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=on-failure
+RestartSec=5
+
+User=firmware-signer
+Group=firmware-signer
+UMask=0022
+ReadWritePaths=/srv/www/firmware.ffmuc.net
+
+# No privileges.
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+RestrictSUIDSGID=yes
+PrivateUsers=yes
+
+# Read-only system, only the service's own binary may run.
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+DevicePolicy=closed
+NoExecPaths=/
+ExecPaths=/usr/local/bin/firmware-signer /bin/kill /usr/bin/kill /lib /lib64 /usr/lib /usr/lib64
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+ProcSubset=pid
+RestrictNamespaces=yes
+RestrictRealtime=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+RemoveIPC=yes
+KeyringMode=private
+
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+SystemCallErrorNumber=EPERM
+
+# Only the TLS proxy on this host connects. A proxy elsewhere needs its address in IPAddressAllow.
+RestrictAddressFamilies=AF_INET AF_INET6
+IPAddressDeny=any
+IPAddressAllow=localhost
+SocketBindDeny=any
+SocketBindAllow=tcp:8377
+
+MemoryMax=256M
+MemorySwapMax=0
+TasksMax=64
+LimitNOFILE=1024
+LimitCORE=0
+CPUQuota=100%
+
+[Install]
+WantedBy=multi-user.target

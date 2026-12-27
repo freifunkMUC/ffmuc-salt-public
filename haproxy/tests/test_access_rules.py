@@ -197,6 +197,19 @@ class AccessRuleTest(unittest.TestCase):
             ),
         )
 
+    def test_firmware_signer(self):
+        host = "firmware-signer.ffmuc.net"
+        self.assert_denied(host, ("/", "/healthz", "/%76%31/manifests", "/x/v1/"))
+        self.assert_forwarded(
+            host, ("/v1/manifests", "/v1/manifest?path=a/sysupgrade/stable.manifest")
+        )
+        self.assertEqual(self.request(host, "/v1/signatures", "x" * 5000)[0], 413)
+        statuses = [self.request(host, "/v1/signatures", "{}")[0] for _ in range(35)]
+        self.assertEqual(statuses[0], 200)
+        self.assertEqual(statuses[-1], 429)
+        # reading goes on
+        self.assert_forwarded(host, ("/v1/manifests",))
+
     def test_openwisp(self):
         login = (
             "/admin/login/",
