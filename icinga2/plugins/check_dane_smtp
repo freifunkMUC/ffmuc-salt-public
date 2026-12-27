@@ -1,0 +1,413 @@
+#!/usr/bin/python3
+# Compare the TLSA records of an SMTP server with the certificate chain it serves behind STARTTLS.
+# CRITICAL when validated records exist and none matches (senders that check DANE stop delivering).
+# DNS and SMTP run in parallel under one deadline; an error in the check itself is UNKNOWN, never exit code 1.
+
+import argparse
+import hashlib
+import os
+import random
+import signal
+import socket
+import ssl
+import struct
+import sys
+import time
+from concurrent.futures import ThreadPoolExecutor
+
+OK, WARNING, CRITICAL, UNKNOWN = 0, 1, 2, 3
+DEFAULT_RESOLVERS = ["1.1.1.1", "9.9.9.9", "5.1.66.255", "185.150.99.255"]
+TYPE_TLSA, TYPE_RRSIG, TYPE_MX = 52, 46, 15
+
+
+# --- DNS -----------------------------------------------------------------------------------------------------------
+
+def encode_name(name):
+    return b"".join(bytes([len(p)]) + p.encode("ascii") for p in name.strip(".").split(".")) + b"\0"
+
+
+def skip_name(data, pos):
+    while True:
+        length = data[pos]
+        if length == 0:
+            return pos + 1
+        if length & 0xC0 == 0xC0:
+            return pos + 2
+        pos += 1 + length
+
+
+def read_name(data, pos, depth=0):
+    labels = []
+    while depth < 20:
+        length = data[pos]
+        if length == 0:
+            break
+        if length & 0xC0 == 0xC0:
+            target = struct.unpack(">H", data[pos:pos + 2])[0] & 0x3FFF
+            labels.append(read_name(data, target, depth + 1))
+            break
+        labels.append(data[pos + 1:pos + 1 + length].decode("ascii", "replace"))
+        pos += 1 + length
+    return ".".join(label for label in labels if label).lower()
+
+
+def exchange(resolver, packet, timeout):
+    family = socket.AF_INET6 if ":" in resolver else socket.AF_INET
+    with socket.socket(family, socket.SOCK_DGRAM) as sock:
+        sock.settimeout(timeout)
+        sock.connect((resolver, 53))
+        sock.send(packet)
+        while True:
+            data = sock.recv(4096)
+            if len(data) >= 12 and data[:2] == packet[:2]:
+                break
+    if not data[2] & 0x02:  # not truncated
+        return data
+    with socket.create_connection((resolver, 53), timeout=timeout) as sock:
+        sock.sendall(struct.pack(">H", len(packet)) + packet)
+        buf = b""
+        while len(buf) < 2 or len(buf) < 2 + struct.unpack(">H", buf[:2])[0]:
+            chunk = sock.recv(4096)
+            if not chunk:
+                raise OSError("short answer over TCP")
+            buf += chunk
+    return buf[2:]
+
+
+def query(resolver, name, rrtype, timeout, checking_disabled=False):
+    """Returns None without an answer, else {rcode, ad, records: [(type, rdata, rdata offset, packet)]}."""
+    flags = 0x0110 if checking_disabled else 0x0100  # RD, optionally CD
+    packet = struct.pack(">HHHHHH", random.randrange(65536), flags, 1, 0, 0, 1)
+    packet += encode_name(name) + struct.pack(">HH", rrtype, 1)
+    packet += b"\0" + struct.pack(">HHIH", 41, 1232, 0x8000, 0)  # EDNS with the DO bit
+    try:
+        data = exchange(resolver, packet, timeout)
+        answers = struct.unpack(">H", data[6:8])[0]
+        pos = skip_name(data, 12) + 4
+        records = []
+        for _ in range(answers):
+            pos = skip_name(data, pos)
+            rtype, _cls, _ttl, rdlen = struct.unpack(">HHIH", data[pos:pos + 10])
+            pos += 10
+            if pos + rdlen > len(data):  # cut off: no answer rather than a shortened record
+                raise IndexError
+            records.append((rtype, data[pos:pos + rdlen], pos, data))
+            pos += rdlen
+        return {"rcode": data[3] & 0x0F, "ad": bool(data[3] & 0x20), "records": records}
+    except (OSError, struct.error, IndexError):
+        return None
+
+
+def tlsa_at(resolver, name, timeout):
+    """Returns (state, records, seconds until the signature expires or None)."""
+    answer = None
+    for _ in range(2):
+        answer = query(resolver, name, TYPE_TLSA, timeout)
+        if answer and answer["rcode"] in (0, 3):
+            break
+    if answer is None:
+        return "failed", set(), None
+    if answer["rcode"] == 2:
+        unchecked = query(resolver, name, TYPE_TLSA, timeout, checking_disabled=True)
+        return ("bogus" if unchecked and unchecked["rcode"] in (0, 3) else "failed"), set(), None
+    if answer["rcode"] not in (0, 3):
+        return "failed", set(), None
+    records, expires = set(), None
+    for rtype, rdata, _pos, _data in answer["records"]:
+        if rtype == TYPE_TLSA and len(rdata) > 3:
+            records.add((rdata[0], rdata[1], rdata[2], rdata[3:].hex()))
+        elif rtype == TYPE_RRSIG and len(rdata) > 18 and struct.unpack(">H", rdata[:2])[0] == TYPE_TLSA:
+            left = struct.unpack(">I", rdata[8:12])[0] - int(time.time())
+            expires = left if expires is None else min(expires, left)
+    if not records:
+        return "none", records, None
+    return ("secure" if answer["ad"] else "insecure"), records, expires
+
+
+def mx_state(resolvers, domain, host, timeout):
+    """secure, insecure, elsewhere (MX does not point to host) or failed. The first resolver that answers decides,
+    except that "insecure" from one resolver is checked with the next: one resolver without AD is not the zone."""
+    result = "failed"
+    for resolver in resolvers:
+        answer = query(resolver, domain, TYPE_MX, timeout)
+        if answer is None or answer["rcode"] != 0:
+            continue
+        try:
+            targets = [read_name(data, pos + 2) for rtype, _rdata, pos, data in answer["records"] if rtype == TYPE_MX]
+        except (IndexError, struct.error):
+            continue
+        if host.strip(".").lower() not in targets:
+            return "elsewhere"
+        if answer["ad"]:
+            return "secure"
+        result = "insecure"
+    return result
+
+
+# --- Certificates --------------------------------------------------------------------------------------------------
+
+def der_item(data, pos):
+    """Returns (tag, start of the content, end of the item)."""
+    tag = data[pos]
+    length = data[pos + 1]
+    start = pos + 2
+    if length & 0x80:
+        count = length & 0x7F
+        length = int.from_bytes(data[start:start + count], "big")
+        start += count
+    return tag, start, start + length
+
+
+def spki(cert):
+    """SubjectPublicKeyInfo of a DER certificate: seventh field of tbsCertificate (sixth without a version)."""
+    _tag, start, _end = der_item(cert, 0)       # Certificate
+    _tag, pos, _end = der_item(cert, start)     # tbsCertificate
+    tag, _start, end = der_item(cert, pos)
+    if tag == 0xA0:                             # explicit version
+        pos = end
+    for _ in range(5):                          # serial, signature, issuer, validity, subject
+        _tag, _start, pos = der_item(cert, pos)
+    _tag, _start, end = der_item(cert, pos)
+    return cert[pos:end]
+
+
+def association(cert, selector, matching):
+    data = cert if selector == 0 else spki(cert)
+    if matching == 1:
+        return hashlib.sha256(data).hexdigest()
+    if matching == 2:
+        return hashlib.sha512(data).hexdigest()
+    return data.hex()
+
+
+def served_chain(host, port, timeout, address=None):
+    """One connection: banner, EHLO, STARTTLS, handshake, QUIT. No login. Returns the chain as DER, leaf first."""
+    def reply(stream):
+        while True:
+            line = stream.readline()
+            if not line:
+                raise OSError("connection closed")
+            if len(line) < 4 or line[3:4] != b"-":
+                return line
+
+    with socket.create_connection((address or host, port), timeout=timeout) as raw:
+        stream = raw.makefile("rb")
+        if not reply(stream).startswith(b"220"):
+            raise OSError("no 220 banner")
+        raw.sendall(b"EHLO " + socket.getfqdn().encode("ascii", "replace") + b"\r\n")
+        reply(stream)
+        raw.sendall(b"STARTTLS\r\n")
+        if not reply(stream).startswith(b"220"):
+            raise OSError("STARTTLS refused")
+        context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+        context.check_hostname = False
+        context.verify_mode = ssl.CERT_NONE  # the TLSA records decide, not the CA store
+        with context.wrap_socket(raw, server_hostname=host) as tls:
+            getter = getattr(tls, "get_unverified_chain", None) or getattr(tls._sslobj, "get_unverified_chain", None)
+            chain = [tls.getpeercert(binary_form=True)]
+            if getter:  # public since Python 3.13, DER bytes there, certificate objects before
+                chain = [c if isinstance(c, (bytes, bytearray)) else c.public_bytes(ssl._ssl.ENCODING_DER)
+                         for c in getter()] or chain
+            try:
+                tls.sendall(b"QUIT\r\n")
+            except OSError:
+                pass
+    return chain
+
+
+def chain_from_pem(path):
+    with open(path, encoding="ascii") as handle:
+        text = handle.read()
+    chain = []
+    for block in text.split("-----BEGIN CERTIFICATE-----")[1:]:
+        chain.append(ssl.PEM_cert_to_DER_cert("-----BEGIN CERTIFICATE-----" + block.split("-----END CERTIFICATE-----")[0]
+                                              + "-----END CERTIFICATE-----\n"))
+    return chain
+
+
+def matches(record, chain):
+    usage, selector, matching, data = record
+    if selector not in (0, 1) or matching not in (0, 1, 2):
+        return False
+    if usage == 3:
+        candidates = chain[:1]
+    elif usage == 2:
+        candidates = chain[1:]
+    else:  # PKIX-TA(0) and PKIX-EE(1) are unusable for SMTP (RFC 7672 section 3.1.3), senders ignore them
+        return False
+    return any(association(cert, selector, matching) == data.lower() for cert in candidates)
+
+
+# --- Verdict -------------------------------------------------------------------------------------------------------
+
+def judge(states, chain, legs, sig_warn, sig_crit, mx_states=None):
+    """states: {resolver: (state, records, expires)}; returns (exit code, text)."""
+    code, parts = OK, []
+    bogus = [r for r, s in states.items() if s[0] == "bogus"]
+    secure = {r: s for r, s in states.items() if s[0] == "secure"}
+    insecure = [r for r, s in states.items() if s[0] == "insecure"]
+    empty = [r for r, s in states.items() if s[0] == "none"]
+    # one resolver with a SERVFAIL of its own is not the zone: CRITICAL needs two, or nobody who says otherwise
+    if len(bogus) > 1 or (bogus and not secure):
+        return CRITICAL, f"CRITICAL: TLSA fails DNSSEC validation at {', '.join(bogus)}"
+    if not secure:
+        if insecure:
+            return WARNING, f"WARNING: TLSA records are not validated at {', '.join(insecure)}, DANE is not in effect"
+        if empty:  # senders deliver as before, so this does not page
+            return WARNING, "WARNING: no TLSA records published, DANE is not in effect"
+        return UNKNOWN, "UNKNOWN: no resolver answered"
+    if bogus:
+        code = WARNING
+        parts.append(f"TLSA fails DNSSEC validation at {', '.join(bogus)} only")
+
+    record_sets = {frozenset(s[1]) for s in secure.values()}
+    records = set().union(*record_sets)
+    leaf = [r for r in records if r[0] == 3 and matches(r, chain)]
+    anchor = [r for r in records if r[0] == 2 and matches(r, chain)]
+    if any(r[0] not in (2, 3) for r in records):
+        code = max(code, WARNING)
+        parts.append("records with usage 0 or 1 are ignored for SMTP")
+    for resolver, (_state, own, _expires) in secure.items():
+        if not any(matches(r, chain) for r in own):
+            return CRITICAL, (f"CRITICAL: none of the {len(own)} TLSA records at {resolver} matches the served "
+                              f"certificate chain, senders that check DANE stop delivering")
+    if legs == "both" and not (leaf and anchor):
+        missing = "the certificate's own key" if not leaf else "an issuing CA"
+        code = max(code, WARNING)
+        parts.append(f"no TLSA record matches {missing} any more, only one match is left")
+    if len(record_sets) > 1 or empty or insecure:
+        code = max(code, WARNING)
+        parts.append("resolvers disagree about the TLSA records")
+    expiries = [s[2] for s in secure.values() if s[2] is not None]
+    if expiries:
+        left = min(expiries)
+        if left < sig_crit:
+            code = CRITICAL
+            parts.append(f"TLSA signature expires in {left // 60} min")
+        elif left < sig_warn:
+            code = max(code, WARNING)
+            parts.append(f"TLSA signature expires in {left // 3600} h")
+    for domain, state in (mx_states or {}).items():
+        if state != "secure":
+            code = max(code, WARNING)
+            parts.append(f"MX of {domain} is {state}")
+    summary = (f"{len(records)} TLSA records, {len(leaf)} match the certificate, {len(anchor)} match an issuing CA, "
+               f"validated at {len(secure)} of {len(states)} resolvers")
+    if expiries:
+        summary += f", signature valid for {min(expiries) // 3600} h"
+    label = {OK: "OK", WARNING: "WARNING", CRITICAL: "CRITICAL"}[code]
+    return code, f"{label}: {'; '.join(parts + [summary])}"
+
+
+def addresses(host, port):
+    """One address per family, so a difference between IPv4 and IPv6 shows."""
+    found = {}
+    for family, _type, _proto, _name, sockaddr in socket.getaddrinfo(host, port, type=socket.SOCK_STREAM):
+        found.setdefault({socket.AF_INET: "IPv4", socket.AF_INET6: "IPv6"}.get(family, str(family)), sockaddr[0])
+    return found
+
+
+def gather(args, resolvers, name):
+    """Everything that touches the network, in parallel: returns (chains by family, errors by family, states, mx)."""
+    chains, errors = {}, {}
+    with ThreadPoolExecutor(max_workers=12) as pool:
+        if args.chain_file:
+            chain = chain_from_pem(args.chain_file)
+            if chain:
+                chains["file"] = chain
+            else:
+                errors["file"] = "no certificate in the file"
+            served = {}
+        else:
+            targets = {"given": args.address} if args.address else addresses(args.host, args.port)
+            served = {family: pool.submit(served_chain, args.host, args.port, args.smtp_timeout, address)
+                      for family, address in targets.items()}
+        tlsa = {r: pool.submit(tlsa_at, r, name, args.timeout) for r in resolvers}
+        mx = {d: pool.submit(mx_state, resolvers, d, args.host, args.timeout) for d in args.domain}
+        for family, job in served.items():
+            try:
+                chain = job.result()
+                if chain:
+                    chains[family] = chain
+                else:
+                    errors[family] = "empty chain"
+            except (OSError, ssl.SSLError, ValueError) as err:
+                errors[family] = err.__class__.__name__
+        return chains, errors, {r: job.result() for r, job in tlsa.items()}, {d: job.result() for d, job in mx.items()}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--host", required=True, help="MX host name, also the owner of the TLSA records")
+    parser.add_argument("--port", type=int, default=25)
+    parser.add_argument("--address", help="connect here instead of resolving --host")
+    parser.add_argument("--resolver", action="append", help="validating resolver, repeatable")
+    parser.add_argument("--domain", action="append", default=[], help="mail domain whose MX must be signed, repeatable")
+    parser.add_argument("--legs", choices=["any", "both"], default="any",
+                        help="both: WARNING when only the certificate pin or only the CA pin still matches")
+    parser.add_argument("--sig-warning", type=int, default=6 * 3600, help="seconds of signature validity left")
+    parser.add_argument("--sig-critical", type=int, default=3600)
+    parser.add_argument("--timeout", type=float, default=3, help="seconds per DNS query")
+    parser.add_argument("--smtp-timeout", type=float, default=10, help="seconds per step of the SMTP connection")
+    parser.add_argument("--deadline", type=int, default=50, help="seconds for the whole check, below Icinga's timeout")
+    parser.add_argument("--chain-file", help="PEM chain instead of a connection (tests)")
+    parser.add_argument("--tlsa", action="append", help="'usage selector matching hex' instead of DNS (tests)")
+    args = parser.parse_args()
+    resolvers = args.resolver or DEFAULT_RESOLVERS
+    name = f"_{args.port}._tcp.{args.host.strip('.')}"
+    signal.signal(signal.SIGALRM, deadline)
+    signal.alarm(args.deadline)
+
+    if args.tlsa:
+        given = set()
+        for text in args.tlsa:
+            usage, selector, matching, data = text.split()
+            given.add((int(usage), int(selector), int(matching), data.lower()))
+        args.domain, resolvers = [], []
+    try:
+        chains, errors, states, mx_states = gather(args, resolvers, name)
+    except (OSError, ValueError) as err:  # the host name does not resolve, the chain file is unreadable
+        print(f"UNKNOWN: no certificate from {args.host}:{args.port}: {err.__class__.__name__}")
+        return UNKNOWN
+    if not chains:
+        print(f"UNKNOWN: no certificate from {args.host}:{args.port}: "
+              + ", ".join(f"{family} {error}" for family, error in errors.items()))
+        return UNKNOWN
+    if args.tlsa:
+        states = {"given": ("secure", given, None)}
+
+    # every family is judged on its own, the worst one is reported first; UNKNOWN ranks below WARNING
+    rank = {OK: 0, UNKNOWN: 1, WARNING: 2, CRITICAL: 3}
+    verdicts = sorted(((judge(states, chain, args.legs, args.sig_warning, args.sig_critical, mx_states), family)
+                       for family, chain in chains.items()), key=lambda item: -rank[item[0][0]])
+    (code, text), _family = verdicts[0]
+    if len({chain[0] for chain in chains.values()}) > 1:
+        code = max(code, WARNING) if code != UNKNOWN else WARNING
+        text = "WARNING: the address families serve different certificates; " + "; ".join(
+            f"{family}: {verdict[1]}" for verdict, family in verdicts)
+        if any(verdict[0] == CRITICAL for verdict, _ in verdicts):
+            code, text = CRITICAL, "CRITICAL" + text[len("WARNING"):]
+    print(text)
+    for family, error in errors.items():  # one family unreachable from here says nothing about the records
+        print(f"no connection over {family}: {error}")
+    return code
+
+
+def deadline(_signum, _frame):
+    print("UNKNOWN: not finished in time")
+    sys.stdout.flush()
+    os._exit(UNKNOWN)
+
+
+def run():
+    """A traceback would leave with exit code 1, which Icinga reads as WARNING."""
+    try:
+        return main()
+    except SystemExit:
+        raise
+    except Exception as err:  # pylint: disable=broad-except
+        print(f"UNKNOWN: {err.__class__.__name__} in the check itself")
+        return UNKNOWN
+
+if __name__ == "__main__":
+    sys.exit(run())

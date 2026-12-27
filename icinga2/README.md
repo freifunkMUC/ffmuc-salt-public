@@ -116,6 +116,10 @@ Beyond `gateway-interfaces`/`gateway-daemons` (`services/gateway-extra.conf`, `c
 - `map-data` (`plugins/check_ffmuc_map`, master only): reads the public `meshviewer.json`. CRITICAL when it cannot be
   read, is older than 15 min (WARNING 5 min), has too few nodes online in total or in one data source (gw04 mesh,
   Parker, controller APs), or lost 25 % (WARNING 10 %) against the peak of the last 6 h.
+- `dane-smtp-25` (`plugins/check_dane_smtp`, master only): CRITICAL when no signed TLSA record of the MX host matches the
+  certificate chain on port 25, or the records fail validation at two resolvers; WARNING when only the key or only the CA
+  record still matches, when resolvers disagree (up to an hour after a change), when no records are published, or when the
+  signature has less than 6 h left.
 - `heartbeat` (`plugins/check_heartbeat`, master only): every 5 minutes a request to the URL in
   `/etc/icinga2/heartbeat.url`, written by Salt from the NetBox config context `icinga2.heartbeat_url` of the master
   (`icinga2_server`). The external service (Statuscake heartbeat or healthchecks.io) alerts when the pings stop, on a
