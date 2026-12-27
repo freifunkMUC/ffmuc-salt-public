@@ -1,3 +1,6 @@
 # Port 25 keeps Postfix's broader TLS 1.2 ciphers, so old peers do not fall back to plaintext;
 # submission keeps the strict list of DMS_TLS_LEVEL. docker-mailserver 18 narrowed port 25 too.
 smtpd_tls_ciphers = medium
+# Check DANE when sending; needs the validating resolver of the stack.
+smtp_dns_support_level = dnssec
+smtp_tls_security_level = dane
