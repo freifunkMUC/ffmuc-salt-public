@@ -121,8 +121,16 @@ web-fetch-dependencies:
     - pkgs:
       - cosign
       - curl
+      - openssl
       - rsync
       - zstd
+
+# The service can only start if its web root exists; those of the maps come from nginx.
+/srv/www/ffmuc.net/_site:
+  file.directory:
+    - user: deploy-ffmuc
+    - mode: "0755"
+    - makedirs: True
 
 {%- for name, build in web_builds.items() %}
 {%- for unit in ["service", "timer"] %}
