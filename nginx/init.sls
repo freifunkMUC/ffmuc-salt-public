@@ -33,6 +33,9 @@ nginx:
 nginx-configtest:
   cmd.run:
     - name: /usr/sbin/nginx -t
+    # a new package must be tested against the config too
+    - onchanges:
+      - pkg: nginx-pkg
 
 # A failed test would only block the reload and leave the refused files on disk, where the next restart or boot
 # finds them. Snapshot before anything is written, restore when the test fails.
