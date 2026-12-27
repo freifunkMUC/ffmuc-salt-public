@@ -50,7 +50,11 @@ jitsi-meet-web-overlay:
       - file: /usr/share/jitsi-meet/static/ffmuc
 {% endfor %}
 
-{% for domain in ["meet.ffmuc.net","klassenkonferenz.de"] %}
+# klassenkonferenz.de only redirects (jitsi/nginx), its config.js is never served
+/etc/jitsi/meet/klassenkonferenz.de-config.js:
+  file.absent
+
+{% for domain in ["meet.ffmuc.net"] %}
 /etc/jitsi/meet/{{ domain }}-config.js:
   file.managed:
     - source:
