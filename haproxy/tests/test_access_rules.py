@@ -339,9 +339,10 @@ class AccessRuleTest(unittest.TestCase):
         flux = '{"queries":[{"query":"%s"}]}'
         flow = '{"queries":[{"dimensions":["%s"],"expression":"SrcAddr = 192.0.2.1"}]}'
         for body in (
-            flux % 'import \\"date\\"\\nimport \\"experimental/aggregate\\"\\nfrom(bucket: \\"a\\")',
+            flux
+            % 'import \\"date\\"\\nimport \\"experimental/aggregate\\"\\nfrom(bucket: \\"a\\")',
             flux % 'SELECT \\"important\\" FROM x',
-            flow % 'DstAS\",\"InIfDescription',
+            flow % 'DstAS","InIfDescription',
         ):
             self.assert_forwarded(stats, (path,), body=body)
         for body in (
@@ -352,8 +353,8 @@ class AccessRuleTest(unittest.TestCase):
             flux % 'import\\"sql\\"',
             flux % '\\bimport \\"http\\"',
             flux % '\\fimport \\"http\\"',
-            flow % 'SrcAddr',
-            flow % 'DstAS\",\"DstNetName',
+            flow % "SrcAddr",
+            flow % 'DstAS","DstNetName',
         ):
             self.assert_denied(stats, (path,), body=body)
             self.assert_denied("map.ffmuc.net", ("/grafana" + path,), body=body)
