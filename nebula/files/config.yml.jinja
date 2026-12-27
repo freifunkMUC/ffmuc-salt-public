@@ -308,10 +308,10 @@ firewall:
   - port: 8001
     proto: tcp
     group: webfrontend
-  # RTMP Backend for tv.ffmuc.net
+  # RTMP Backend for tv.ffmuc.net (public ingest is RTMPS on port 1937 of the webfrontends)
   - port: 1935
     proto: tcp
-    host: any
+    group: webfrontend
   - port: 8443
     proto: tcp
     host: gw04.in.ffmuc.net
