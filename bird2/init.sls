@@ -1,5 +1,7 @@
 {#- bird.conf.jinja2 indexes the NetBox interfaces and uplink_vlan without defaults; render nothing on hosts without them. #}
-{%- if salt['pillar.get']('netbox:interfaces') and salt['pillar.get']('netbox:config_context:network:uplink_vlan') %}
+{#- freifunk-transit keeps its hand-written bird.conf until the partner sessions are templated. #}
+{%- if salt['pillar.get']('netbox:interfaces') and salt['pillar.get']('netbox:config_context:network:uplink_vlan')
+      and salt['pillar.get']('netbox:role:name') != 'freifunk-transit' %}
 include:
     - systemd-networkd
 
