@@ -213,6 +213,29 @@ class Inspect(unittest.TestCase):
             (GOOD | {"Makefile": MAKE.replace("ifneq", "ifeq")}, None, "make files"),
             (GOOD | {"Makefile": MAKE.replace("stable", "beta")}, None, "make files"),
             (GOOD | {"site.mk": "GLUON_AUTOUPDATER_BRANCH=beta"}, None, "make files"),
+            (
+                GOOD | {"site.mk": "P := GLUON_AUTO\n$(P)UPDATER_BRANCH := beta\n"},
+                None,
+                "make files",
+            ),
+            (
+                GOOD
+                | {"site.mk": "P := GLUON_AUTO\noverride $(P)UPDATER_BRANCH := beta\n"},
+                None,
+                "make files",
+            ),
+            (
+                GOOD | {"site.mk": "P=BRANCH\nGLUON_AUTO${Q}UPDATER_$P ?= beta\n"},
+                None,
+                "make files",
+            ),
+            (GOOD | {"Makefile": MAKE + "-include extra.mk\n"}, None, "make files"),
+            (GOOD | {"Makefile": MAKE + "X := $(eval $(Y))\n"}, None, "make files"),
+            (
+                GOOD | {f"domains/{i}.conf": " " * check.FILE for i in range(5)},
+                None,
+                "all files together",
+            ),
         ):
             with self.subTest(expected=expected, link=link):
                 found = self.run_with(**{"refs/heads/main": archive(files, link)})

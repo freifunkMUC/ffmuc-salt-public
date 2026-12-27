@@ -18,7 +18,7 @@ import urllib.request
 import zlib
 
 OK, WARNING, CRITICAL, UNKNOWN = 0, 1, 2, 3
-LIMIT, UNPACKED, FILE = 8 * 1024 * 1024, 64 * 1024 * 1024, 256 * 1024
+LIMIT, UNPACKED, FILE, ALL = 8 * 1024 * 1024, 64 * 1024 * 1024, 256 * 1024, 1024 * 1024
 NEWEST, DAYS, MANY = 3, 7, 20  # releases; their list is long, it names every image
 
 TOKEN = re.compile(
@@ -27,7 +27,12 @@ TOKEN = re.compile(
     re.ASCII,
 )
 BUILD = ("Makefile", "site.mk")
-RELEVANT = re.compile(r"AUTOUPDATER|^\s*(ifn?eq|ifn?def|else|endif)\b")
+# Also what could set the variable without naming it: other files, computed names, generated rules.
+RELEVANT = re.compile(
+    r"AUTOUPDATER|^\s*(-?include|sinclude|-?load|override|export|unexport|define|undefine)\b"
+    r"|\$[({](eval|call|file|guile|foreach)\b|^\s*[^\s=]*\$[^\s=]*\s*[:?+!]*=|MAKEFLAGS|MAKEFILES|SECONDEXPANSION"
+)
+CONDITION = re.compile(r"^\s*(ifn?eq|ifn?def|else|endif)\b")
 # Lua ends a comment at a lone carriage return, so what follows would be code for Gluon only.
 CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f]")
 
@@ -194,7 +199,7 @@ def files(archive):
         data = unpacker.decompress(archive, UNPACKED + 1)
         if len(data) > UNPACKED or not unpacker.eof:
             raise Unreadable("the archive is too large or cut off")
-        out = {}
+        out, total = {}, 0
         with tarfile.open(fileobj=io.BytesIO(data), mode="r:") as tar:
             for member in tar:
                 name = member.name.partition("/")[2]
@@ -204,8 +209,9 @@ def files(archive):
                     continue
                 if not member.isreg() or name in out:
                     raise Unreadable(f"{name} is not a plain file")
-                if member.size > FILE:
-                    raise Unreadable(f"{name} is too large")
+                total += member.size
+                if member.size > FILE or total > ALL:
+                    raise Unreadable(f"{name} is too large, or all files together")
                 out[name] = tar.extractfile(member).read().decode("utf-8")
     except (tarfile.TarError, zlib.error) as error:
         raise Unreadable(f"archive: {type(error).__name__}") from None
@@ -216,9 +222,9 @@ def build_digest(found):
     """Gluon prefers GLUON_AUTOUPDATER_BRANCH over the default branch in site.conf. The conditions around it count too."""
     lines = []
     for name in BUILD:
-        text = found.get(name, "")
-        if "AUTOUPDATER" in text:
-            lines += [" ".join(line.split()) for line in text.splitlines() if RELEVANT.search(line)]
+        text = found.get(name, "").split("\n")
+        if any(map(RELEVANT.search, text)):
+            lines += [" ".join(line.split()) for line in text if RELEVANT.search(line) or CONDITION.search(line)]
     return hashlib.sha256("\n".join(lines).encode()).hexdigest()[:16]
 
 
