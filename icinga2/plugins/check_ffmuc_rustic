@@ -3,6 +3,7 @@
 # The service touches /var/lib/ffmuc-rustic-last-success after "backup" and "forget" (rustic state).
 # WARNING when the last run logged "not found in index" (damaged repo; rustic still exits 0): count in /var/lib/ffmuc-rustic-index-errors.
 # armhf hosts (guardians) are outside the rustic state and keep ffmuc-backup.service: its last exit counts there.
+# Where the check/cleaner units exist: CRITICAL when one failed, WARNING when the enabled data check is older than 8 days.
 # Usage: check_ffmuc_rustic [warning hours] [critical hours]
 M=/var/lib/ffmuc-rustic-last-success
 W=${1:-30}
@@ -16,6 +17,12 @@ if [ "$(systemctl is-failed "$U" 2>/dev/null)" = "failed" ]; then
   echo "CRITICAL - $U failed"
   exit 2
 fi
+for u in ffmuc-rustic-check.service ffmuc-rustic-backup-cleaner.service; do
+  if [ "$(systemctl is-failed "$u" 2>/dev/null)" = "failed" ]; then
+    echo "CRITICAL - $u failed"
+    exit 2
+  fi
+done
 ts=
 if [ "$U" = "$L" ]; then
   t=$(systemctl show -p ExecMainExitTimestamp --value "$U")
@@ -39,5 +46,13 @@ E=$(cat /var/lib/ffmuc-rustic-index-errors 2>/dev/null)
 if [ "${E:-0}" -gt 0 ] 2>/dev/null; then
   echo "WARNING - last backup logged $E \"not found in index\" errors (repository damaged)"
   exit 1
+fi
+C_M=/var/lib/ffmuc-rustic-check-last-success
+if [ "$(systemctl is-enabled ffmuc-rustic-check.timer 2>/dev/null)" = "enabled" ] && [ -e "$C_M" ]; then
+  days=$(( ($(date +%s) - $(stat -c %Y "$C_M")) / 86400 ))
+  if [ "$days" -ge 8 ]; then
+    echo "WARNING - last successful data check ${days}d ago"
+    exit 1
+  fi
 fi
 echo "OK - last successful backup ${age}h ago"
