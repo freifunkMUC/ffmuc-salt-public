@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+import base64
+import datetime
 import hashlib
 import json
 import os
@@ -6,6 +8,10 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+
+from cryptography import x509
+from cryptography.hazmat.primitives import hashes, serialization
+from cryptography.hazmat.primitives.asymmetric import ec
 
 SCRIPT = Path(__file__).resolve().parents[1] / "web-fetch"
 BASE = "https://github.com/example/site/releases/download/web-build/"
@@ -30,16 +36,41 @@ shutil.copy(src, args[args.index("--output") + 1])
 
 # Accepts the archive if the bundle holds the identity that the script asks for.
 MOCK_COSIGN = r"""#!/usr/bin/env python3
+import json
 from pathlib import Path
 import sys
 
 args = sys.argv[1:]
-bundle = Path(args[args.index("--bundle") + 1]).read_text()
-wanted = args[args.index("--certificate-identity") + 1]
-issuer = args[args.index("--certificate-oidc-issuer") + 1]
-ok = args[0] == "verify-blob-attestation" and issuer == "https://token.actions.githubusercontent.com"
-sys.exit(0 if ok and bundle == wanted and Path(args[-1]).is_file() else 1)
+bundle = json.loads(Path(args[args.index("--bundle") + 1]).read_text())
+ok = (
+    args[0] == "verify-blob-attestation"
+    and "--new-bundle-format" in args
+    and args[args.index("--type") + 1] == "slsaprovenance1"
+    and args[args.index("--certificate-oidc-issuer") + 1] == "https://token.actions.githubusercontent.com"
+    and args[args.index("--certificate-identity") + 1] == bundle["identity"]
+    and Path(args[-1]).is_file()
+)
+sys.exit(0 if ok else 1)
 """
+
+
+def certificate(hour):
+    """Self-signed certificate that starts at the given hour of a day."""
+    start = datetime.datetime(2026, 1, 1, hour, tzinfo=datetime.timezone.utc)
+    key = ec.generate_private_key(ec.SECP256R1())
+    cert = (
+        x509.CertificateBuilder()
+        .subject_name(x509.Name([]))
+        .issuer_name(x509.Name([]))
+        .public_key(key.public_key())
+        .serial_number(1)
+        .not_valid_before(start)
+        .not_valid_after(start + datetime.timedelta(minutes=10))
+        .sign(key, hashes.SHA256())
+    )
+    return base64.b64encode(cert.public_bytes(serialization.Encoding.DER)).decode()
+
+
 IDENTITY = "https://github.com/example/site/.github/workflows/deploy.yml@refs/heads/"
 
 
@@ -56,11 +87,13 @@ class WebFetchTest(unittest.TestCase):
         self.name = "example/site"
         self.log = self.root / "log"
 
-    def publish(self, run, files, links=(), branch="main", **override):
+    def publish(self, run, files, links=(), branch="main", attested=None, **override):
         src = self.root / f"src-{run}"
         for name, content in files.items():
             (src / name).parent.mkdir(parents=True, exist_ok=True)
             (src / name).write_text(content)
+            (src / name).chmod(0o600)
+            (src / name).parent.chmod(0o700)
         for name, target in links:
             (src / name).symlink_to(target)
         asset = f"build-{run}-1.tar.zst"
@@ -69,7 +102,16 @@ class WebFetchTest(unittest.TestCase):
             ["tar", "--create", "--zstd", "--file", archive, "--directory", src, "."],
             check=True,
         )
-        (self.root / "release" / f"{asset}.sigstore.json").write_text(IDENTITY + branch)
+        (self.root / "release" / f"{asset}.sigstore.json").write_text(
+            json.dumps(
+                {
+                    "identity": IDENTITY + branch,
+                    "verificationMaterial": {
+                        "certificate": {"rawBytes": certificate(attested or run)}
+                    },
+                }
+            )
+        )
         manifest = {
             "asset": asset,
             "sha256": hashlib.sha256(archive.read_bytes()).hexdigest(),
@@ -111,6 +153,7 @@ class WebFetchTest(unittest.TestCase):
         (self.root / "a" / ".ssh").mkdir()
         (self.root / "a" / ".ssh" / "key").write_text("keep")
         (self.root / "a" / "old.js").write_text("old")
+        (self.root / "a" / ".cache").mkdir()
         self.publish(
             1,
             {
@@ -125,7 +168,10 @@ class WebFetchTest(unittest.TestCase):
         self.assertEqual((self.root / "a" / "x" / "y.js").read_text(), "y")
         self.assertEqual((self.root / "b" / "index.html").read_text(), "B")
         self.assertEqual((self.root / "a" / ".ssh" / "key").read_text(), "keep")
+        self.assertTrue((self.root / "a" / ".cache").is_dir())
         self.assertFalse((self.root / "a" / "old.js").exists())
+        self.assertEqual((self.root / "a" / "x" / "y.js").stat().st_mode & 0o777, 0o644)
+        self.assertEqual((self.root / "a" / "x").stat().st_mode & 0o777, 0o755)
         self.assertTrue((self.root / "state" / "last-success").exists())
 
     def test_same_build_is_not_downloaded_again(self):
@@ -142,9 +188,21 @@ class WebFetchTest(unittest.TestCase):
         self.publish(2, {"a.example/index.html": "2", "b.example/index.html": "2"})
         self.run_script()
         self.assertEqual((self.root / "a" / "index.html").read_text(), "2")
-        self.publish(1, first)
+        self.publish(1, first, attested=3)
         self.run_script()
         self.assertEqual((self.root / "a" / "index.html").read_text(), "1")
+
+    def test_old_attestation_is_refused(self):
+        first = {"a.example/index.html": "1", "b.example/index.html": "1"}
+        self.publish(1, first)
+        self.run_script()
+        self.publish(2, {"a.example/index.html": "2", "b.example/index.html": "2"})
+        self.run_script()
+        self.publish(1, first)
+        result = self.run_script()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("attested before the installed build", result.stderr)
+        self.assertEqual((self.root / "a" / "index.html").read_text(), "2")
 
     def test_wrong_checksum(self):
         self.publish(
@@ -204,6 +262,7 @@ class WebFetchTest(unittest.TestCase):
         rsync.write_text("#!/bin/sh\nexit 23\n")
         rsync.chmod(0o755)
         self.assertNotEqual(self.run_script().returncode, 0)
+        self.assertFalse((self.root / "state" / "installed").exists())
         rsync.unlink()
         self.assertEqual(self.run_script().returncode, 0)
         self.assertEqual((self.root / "b" / "index.html").read_text(), "B2")
