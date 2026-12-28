@@ -542,6 +542,12 @@ firewall:
   - port: 6343
     proto: udp
     host: any
+  # sFlow datagrams exceed the tun MTU. Without their later fragments the first ones fill the kernel's reassembly buffer.
+  {%- for forwarder in ["guardian-muc01.in.ffmuc.net", "guardian-vie01.in.ffmuc.net"] %}
+  - port: fragment
+    proto: udp
+    host: {{ forwarder }}
+  {%- endfor %}
   - port: 9995
     proto: udp
     host: any
