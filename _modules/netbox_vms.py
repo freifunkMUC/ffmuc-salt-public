@@ -59,7 +59,8 @@ def get_vm_install_data(netbox_api, netbox_token, name):
     ]
     if len(vms) != 1:
         raise CommandExecutionError(
-            "netbox_vms: expected one VM named {}, found {}".format(name, len(vms))
+            "netbox_vms: expected one VM named {} with status planned or staged, "
+            "found {}".format(name, len(vms))
         )
     vm = vms[0]
     addresses = {}
