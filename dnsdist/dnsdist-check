@@ -1,0 +1,17 @@
+#!/bin/sh
+# Managed by Salt. dnsdist-check <config>: may this configuration replace the running one?
+# `dnsdist --check-config` accepts certificates and keys it cannot read; dnsdist then fails at the start.
+set -eu
+RUN_AS=${DNSDIST_RUN_AS-runuser -u _dnsdist --}
+
+"${DNSDIST:-/usr/bin/dnsdist}" --check-config -C "$1"
+
+rc=0
+for file in $(grep -v '^[[:space:]]*--' "$1" | grep -oE '"/[^"[:space:]]+\.(pem|cert|key)"' | tr -d '"' | sort -u); do
+  # read a byte: the `test -r` of uutils (Ubuntu 26.04) ignores supplementary groups
+  if ! $RUN_AS head -c 1 "$file" >/dev/null 2>&1; then
+    echo "not readable for dnsdist: $file" >&2
+    rc=1
+  fi
+done
+exit $rc
