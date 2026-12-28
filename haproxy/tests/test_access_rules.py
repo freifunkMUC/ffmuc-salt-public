@@ -50,7 +50,10 @@ def render():
     values = {
         "netbox:site:name": "MUC01",
         "netbox:config_context:haproxy:admin_networks": [ADMIN + "/32"],
-        "netbox:config_context:haproxy:flow_addresses": ["198.51.100.9", "2001:db8:1225::/64"],
+        "netbox:config_context:haproxy:flow_addresses": [
+            "198.51.100.9",
+            "2001:db8:1225::/64",
+        ],
     }
     salt = {
         "config.get": lambda key, default="": values.get(key, default),
@@ -374,7 +377,9 @@ class AccessRuleTest(unittest.TestCase):
             "DstAddr << 2001:db8:1225::/64 AND SrcAS = AS64500",
         ):
             self.assert_forwarded(stats, (path,), body=flow % filters)
-        influx = """{"queries":[{"query":"SELECT x FROM y WHERE agent = '192.0.2.1'"}]}"""
+        influx = (
+            """{"queries":[{"query":"SELECT x FROM y WHERE agent = '192.0.2.1'"}]}"""
+        )
         self.assert_forwarded(stats, (path,), body=influx)
         for filters in (
             "SrcAddr = 192.0.2.1",
