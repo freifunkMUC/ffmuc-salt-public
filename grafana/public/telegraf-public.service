@@ -1,0 +1,20 @@
+# Managed by Salt (grafana/public)
+[Unit]
+Description=Telegraf relay for the public Grafana databases
+After=network-online.target influxdb.service
+Wants=network-online.target
+
+[Service]
+User=telegraf
+ExecStart=/usr/bin/telegraf --config /etc/telegraf-public/telegraf.conf
+Restart=on-failure
+RestartSec=10
+MemoryMax=1G
+CPUQuota=200%
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

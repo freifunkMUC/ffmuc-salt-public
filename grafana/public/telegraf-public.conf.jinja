@@ -1,0 +1,28 @@
+{%- set public = salt['pillar.get']('netbox:config_context:grafana_public', {}) -%}
+# Managed by Salt (grafana/public). Copies the released series into the public databases:
+# InfluxDB subscriptions -> listener on loopback -> release.star -> databases public_*.
+[agent]
+  interval = "60s"
+  flush_interval = "10s"
+  metric_batch_size = 5000
+  metric_buffer_limit = 200000
+  omit_hostname = true
+  quiet = true
+
+[[inputs.influxdb_listener]]
+  service_address = "127.0.0.1:8187"
+  database_tag = "source_db"
+
+[[processors.starlark]]
+  script = "/etc/telegraf-public/release.star"
+
+[[outputs.influxdb]]
+  urls = ["{{ public.get('influxdb_url', 'https://localhost:8086') }}"]
+  database = "public_other"
+  database_tag = "target_db"
+  exclude_database_tag = true
+  skip_database_creation = true
+  username = "telegraf_public"
+  password = "{{ public.writer_password }}"
+  # loopback, the certificate carries the host names only
+  insecure_skip_verify = true

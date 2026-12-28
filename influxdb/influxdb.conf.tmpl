@@ -254,7 +254,7 @@ reporting-disabled = true
   # bind-socket = "/var/run/influxdb.sock"
 
   # Test Flux query language
-  flux-enabled = true
+  flux-enabled = {{ salt['pillar.get']('netbox:config_context:influxdb_server:flux_enabled', true) | lower }}
 
 ###
 ### [subscriber]

@@ -1,0 +1,252 @@
+# Series released to the public Grafana organisation (grafana/dashboards/README.md). Anything not listed stays internal.
+# fields: released fields, always quoted; only: globs with at most one "*" for the public names of released tags, all must fit;
+# also: further sets like "only", one of them is enough.
+
+# tags: the only tags that are released, for every series; keep: further tags of one series; named: further tags whose values
+# are released under a name from names.yaml only. A new tag stays internal until listed.
+# Internal host names and private addresses never pass: names.yaml (private, next to the dashboard files) gives them a
+# public name, a point with any other one stays internal.
+tags: [
+  "age", "api", "autoupdater", "band", "channel", "code", "colour", "counter", "cpu", "device", "device_id",
+  "direction", "domain", "dscp", "dst", "ecn", "effect", "error", "firmware_base", "firmware_image_name",
+  "firmware_release", "firmware_subtarget", "firmware_target", "flow_label", "frequency11a", "frequency11g",
+  "frontend", "fstype", "group", "handler", "header", "hops", "host", "hostname", "id", "if-name", "ifAlias",
+  "ifIndex", "ifName", "interface", "ipversion", "irq", "is_gateway", "kind", "label", "le", "location",
+  "major", "memory-name", "method", "minor", "mode", "model", "name", "nodeid", "op", "order", "patch", "path",
+  "peer", "pool", "port_descr_type", "proto", "protocol", "proxy", "quantile", "rcode", "reason", "record_type",
+  "result", "role", "section", "server", "service", "site", "size", "sni", "source", "source.hostname", "source.id",
+  "space", "start", "status_code", "sv", "table", "target.hostname", "target.id", "thread", "tool", "type", "value",
+  "version", "wgkex_role", "worker",
+]
+
+# hosts: names visitors may see, and words of the same form (letters, then two digits). The relay does not use this list:
+# "scan" and the dashboard check report every other host name, so a new host shows up there. Globs with at most one "*".
+hosts: [
+  "anycast0*", "call0*.meet.ffmuc.net", "docker0*", "ft0*", "gw0*", "jicofo0*", "jicofo0*.meet.ffmuc.net", "jvb*.meet.ffmuc.net",
+  "mail01", "meet0*", "member0*", "member0*.vms.ffmuc.net", "metrics", "muc01", "pgw0*", "rw-vpn0*", "turn*.meet.ffmuc.net",
+  "unifi-os", "vie01", "vm-host0*", "web0*", "webfrontend0*",
+  "dns64", "do53", "ethernet*", "eui-64", "load15", "nat64", "redirect-dns64", "vlan*", "wlan60", "xe-*",
+]
+
+# uids of the released dashboards; their files are not in this repository (grafana/dashboards/README.md)
+dashboards:
+  - "LCEp2wC7z"
+  - "Os3hdxQZkasas"
+  - "U6sKqPuZz"
+  - "V1sioJN7k"
+  - "aab5f489-3e89-45f7-9db1-bc8f73f68936"
+  - "aegea5ohylkaoa"
+  - "awf6kfr"
+  - "awhpft6"
+  - "b45b445e-9564-407f-90cc-0d06173fb07c"
+  - "c61bcQZ7z"
+  - "ce5mejgl3j3lsc"
+  - "cee86neevzls0f"
+  - "cegp8rvevlds0f"
+  - "classic-batman-mgmt"
+  - "de14atg0qqdc0b"
+  - "ffmuc-uisp-links"
+  - "hRIn3dRWk"
+  - "kUoZ2DRWz"
+  - "meet-reserve"
+  - "parker"
+  - "pixelpings"
+  - "rVeGvExZz"
+  - "tlvoghcZk"
+  - "wgkex"
+
+databases:
+  ffmuc_other:
+    target: public_other
+    duration: 180d
+    series:
+      bird_bfd_session: {fields: ["up"]}
+      bird_channel: {fields: ["exported", "imported"]}
+      bird_daemon: {fields: ["up"]}
+      bird_protocol: {fields: ["established"]}
+      conntrack: {only: {host: ["member0*"]}, fields: ["ip_conntrack_count", "ip_conntrack_max"]}
+      coturn_sessions: {fields: ["value"]}
+      cpu: {only: {host: ["member0*", "pgw0*", "*.meet.ffmuc.net"]}, fields: ["usage_guest", "usage_guest_nice", "usage_idle", "usage_iowait", "usage_irq", "usage_nice", "usage_softirq", "usage_steal", "usage_system", "usage_user"]}
+      dhcpd_pools_shared_networks: {fields: ["defined", "used"]}
+      dhcpd_pools_summary: {fields: ["defined", "free", "used"]}
+      disk: {only: {host: ["member0*"]}, fields: ["inodes_free", "inodes_used", "total", "used", "used_percent"]}
+      diskio: {only: {host: ["member0*"]}, fields: ["read_bytes", "read_time", "reads", "write_bytes", "write_time", "writes"]}
+      dns_query: {fields: ["query_time_ms", "result_code"]}
+      dnsdist_cache_hits: {fields: ["counter"]}
+      dnsdist_cache_misses: {fields: ["counter"]}
+      dnsdist_ddr_queries: {fields: ["counter"]}
+      dnsdist_dyn_block_nmg_size: {fields: ["gauge"]}
+      dnsdist_dyn_blocked: {fields: ["counter"]}
+      dnsdist_encrypted_queries: {fields: ["counter"]}
+      dnsdist_frontend_noerror: {fields: ["counter"]}
+      dnsdist_frontend_nxdomain: {fields: ["counter"]}
+      dnsdist_frontend_queries: {fields: ["counter"]}
+      dnsdist_frontend_servfail: {fields: ["counter"]}
+      dnsdist_frontend_tcpclienttimeouts: {fields: ["counter"]}
+      dnsdist_frontend_tcpcurrentconnections: {fields: ["gauge"]}
+      dnsdist_frontend_tcpdiedreadingquery: {fields: ["counter"]}
+      dnsdist_frontend_tcpdiedsendingresponse: {fields: ["counter"]}
+      dnsdist_frontend_tcpdownstreamtimeouts: {fields: ["counter"]}
+      dnsdist_frontend_tcpgaveup: {fields: ["counter"]}
+      dnsdist_frontend_tlshandshakefailures: {fields: ["counter"]}
+      dnsdist_frontend_tlsnewsessions: {fields: ["counter"]}
+      dnsdist_frontend_tlsresumptions: {fields: ["counter"]}
+      dnsdist_latency0_1: {fields: ["counter"]}
+      dnsdist_latency100_1000: {fields: ["counter"]}
+      dnsdist_latency10_50: {fields: ["counter"]}
+      dnsdist_latency1_10: {fields: ["counter"]}
+      dnsdist_latency50_100: {fields: ["counter"]}
+      dnsdist_latency_avg1000: {fields: ["gauge"]}
+      dnsdist_latency_doh_avg1000: {fields: ["gauge"]}
+      dnsdist_latency_doq_avg1000: {fields: ["gauge"]}
+      dnsdist_latency_dot_avg1000: {fields: ["gauge"]}
+      dnsdist_latency_slow: {fields: ["counter"]}
+      dnsdist_latency_tcp_avg1000: {fields: ["gauge"]}
+      dnsdist_pool_active_servers: {fields: ["gauge"]}
+      dnsdist_pool_cache_entries: {fields: ["gauge"]}
+      dnsdist_pool_cache_hits: {fields: ["counter"]}
+      dnsdist_pool_cache_misses: {fields: ["counter"]}
+      dnsdist_queries: {fields: ["counter"]}
+      dnsdist_responses: {fields: ["counter"]}
+      dnsdist_rule_drop: {fields: ["counter"]}
+      dnsdist_rule_hits: {fields: ["counter"]}
+      dnsdist_rule_refused: {fields: ["counter"]}
+      dnsdist_server_drops: {fields: ["counter"]}
+      dnsdist_server_healthcheckfailures: {fields: ["counter"]}
+      dnsdist_server_latency: {fields: ["gauge"]}
+      dnsdist_server_outstanding: {fields: ["gauge"]}
+      dnsdist_server_queries: {fields: ["counter"]}
+      dnsdist_servfail_responses: {fields: ["counter"]}
+      dnsdist_tcp_listen_overflows: {fields: ["counter"]}
+      dnsdist_udp6_in_errors: {fields: ["counter"]}
+      dnsdist_udp6_recvbuf_errors: {fields: ["counter"]}
+      dnsdist_udp6_sndbuf_errors: {fields: ["counter"]}
+      dnsdist_udp_in_errors: {fields: ["counter"]}
+      dnsdist_udp_recvbuf_errors: {fields: ["counter"]}
+      dnsdist_udp_sndbuf_errors: {fields: ["counter"]}
+      exec_jicofo: {fields: ["bridge_failures_participants_moved", "bridge_selector_in_shutdown_bridge_count", "bridge_selector_lost_bridges", "bridge_selector_operational_bridge_count", "conference_sizes_buckets_100_to_200", "conference_sizes_buckets_10_to_20", "conference_sizes_buckets_1_to_2", "conference_sizes_buckets_20_to_50", "conference_sizes_buckets_2_to_3", "conference_sizes_buckets_3_to_5", "conference_sizes_buckets_50_to_100", "conference_sizes_buckets_5_to_10", "conferences", "largest_conference", "participant_notifications_ice_failed", "participant_notifications_request_restart", "participants", "queues_jingle-iq-queue_dropped_packets", "total_conferences_created"]}
+      exec_jigasi: {fields: ["conferences", "participants", "total_calls_with_dropped_media"]}
+      exec_meet: {fields: ["bit_rate_download", "bit_rate_upload", "conferences", "dtls_failed_endpoints", "endpoints_disconnected", "endpoints_reconnected", "endpoints_sending_audio", "endpoints_sending_video", "endpoints_with_high_outgoing_loss", "endpoints_with_suspended_sources", "inactive_endpoints", "incoming_loss", "largest_conference", "num_eps_oversending", "outgoing_loss", "overall_loss", "packet_rate_download", "packet_rate_upload", "participants", "receive_only_endpoints", "rtt_aggregate", "stress_level", "total_conference_seconds", "total_ice_failed", "total_ice_succeeded", "total_ice_succeeded_relayed"]}
+      haproxy: {fields: ["active_servers", "bin", "bout", "check_duration", "chkdown", "chkfail", "cli_abort", "conn_tot", "connect", "ctime", "dreq", "econ", "ereq", "eresp", "h1_open_connections", "h1_open_streams", "h1_total_streams", "h1req", "h2_detected_conn_protocol_errors", "h2_detected_strm_protocol_errors", "h2_goaway_rcvd", "h2_goaway_resp", "h2_headers_rcvd", "h2_open_connections", "h2_rst_stream_rcvd", "h2_rst_stream_resp", "h2req", "h3_headers", "h3req", "h3sess", "http_response.1xx", "http_response.2xx", "http_response.3xx", "http_response.4xx", "http_response.5xx", "http_response.other", "intercepted", "qtime", "quic_dropped_pkt", "quic_hdshk_fail", "quic_lost_pkt", "quic_retry_sent", "quic_sent_pkt", "quic_stless_rst_sent", "quic_too_short_dgram", "quic_transp_err_application_error", "quic_transp_err_crypto_error", "quic_transp_err_flow_control_error", "quic_transp_err_internal_error", "quic_transp_err_invalid_token", "quic_transp_err_no_error", "quic_transp_err_protocol_violation_error", "req_tot", "rtime", "scur", "srv_abort", "ssl_failed_handshake", "ssl_reused_sess", "ssl_sess", "status", "ttime", "wredis", "wretr"]}
+      haproxy_peer: {fields: ["coll", "connected", "last_hdshk_s", "last_status", "new_conn", "no_hbt", "proto_err"]}
+      haproxy_stick_table: {only: {table: ["meet_backend"]}, fields: ["size", "used"]}
+      http_response: {fields: ["http_response_code", "response_time", "result_code", "result_type"]}
+      interrupts: {only: {host: ["member0*"]}, fields: ["total"]}
+      jool_drop: {fields: ["packets"]}
+      jool_protocol: {fields: ["bib", "pool4_ports", "sessions"]}
+      jool_stats: {fields: ["received4", "received6"]}
+      kernel: {only: {host: ["member0*"]}, fields: ["context_switches", "processes_forked"]}
+      linux_sysctl_fs: {only: {host: ["member0*"]}, fields: ["file-max", "file-nr"]}
+      mem: {only: {host: ["member0*"]}, fields: ["buffered", "cached", "free", "total", "used", "used_percent"]}
+      net: {only: {host: ["member0*", "gw0*", "pgw0*", "*.meet.ffmuc.net"]}, fields: ["bytes_recv", "bytes_sent", "drop_in", "drop_out", "err_in", "err_out", "packets_recv", "packets_sent", "tcp_activeopens", "tcp_estabresets", "tcp_outrsts", "tcp_passiveopens", "udp_indatagrams", "udp_outdatagrams"]}
+      netstat: {only: {host: ["member0*"]}, fields: ["tcp_close", "tcp_close_wait", "tcp_closing", "tcp_established", "tcp_fin_wait1", "tcp_fin_wait2", "tcp_last_ack", "tcp_syn_recv", "tcp_syn_sent", "tcp_time_wait"]}
+      nodes_841_online_with_clients: {fields: ["value"]}
+      nodes_841_online_without_clients: {fields: ["value"]}
+      nodes_total_online_with_clients: {fields: ["value"]}
+      nodes_total_online_without_clients: {fields: ["value"]}
+      nstat: {only: {host: ["member0*", "gw0*", "webfrontend0*"]}, fields: ["IcmpInCsumErrors", "IcmpInEchoReps", "IcmpInEchos", "IcmpInErrors", "IcmpOutEchoReps", "IcmpOutEchos", "IcmpOutErrors", "Ip6InAddrErrors", "Ip6InDiscards", "Ip6InHdrErrors", "Ip6InUnknownProtos", "Ip6OutDiscards", "Ip6OutNoRoutes", "IpInAddrErrors", "IpInDiscards", "IpInHdrErrors", "IpInUnknownProtos", "IpOutDiscards", "IpOutNoRoutes", "TcpExtListenDrops", "TcpExtListenOverflows", "TcpExtSyncookiesFailed", "TcpExtSyncookiesRecv", "TcpExtSyncookiesSent", "TcpExtTCPAbortFailed", "TcpExtTCPAbortOnClose", "TcpExtTCPAbortOnData", "TcpExtTCPAbortOnLinger", "TcpExtTCPAbortOnMemory", "TcpExtTCPAbortOnTimeout", "Udp6InCsumErrors", "Udp6InDatagrams", "Udp6RcvbufErrors", "Udp6SndbufErrors", "UdpInCsumErrors", "UdpInDatagrams", "UdpInErrors", "UdpNoPorts", "UdpRcvbufErrors", "UdpSndbufErrors"]}
+      parker_nat64_source: {fields: ["packets"]}
+      parker_xpgw_traffic: {fields: ["bytes"]}
+      pdns_recursor_all_outqueries: {fields: ["counter"]}
+      pdns_recursor_almost_expired_exceptions: {fields: ["counter"]}
+      pdns_recursor_almost_expired_pushed: {fields: ["counter"]}
+      pdns_recursor_almost_expired_run: {fields: ["counter"]}
+      pdns_recursor_auth_rcode_answers: {fields: ["counter"]}
+      pdns_recursor_cache_entries: {fields: ["gauge"]}
+      pdns_recursor_cache_hits: {fields: ["counter"]}
+      pdns_recursor_cache_misses: {fields: ["counter"]}
+      pdns_recursor_client_parse_errors: {fields: ["counter"]}
+      pdns_recursor_concurrent_queries: {fields: ["gauge"]}
+      pdns_recursor_cpu_msec: {fields: ["counter"]}
+      pdns_recursor_cumul_authanswers_seconds: {fields: ["0.001", "0.01", "0.1", "1", "10", "count", "sum"]}
+      pdns_recursor_cumul_clientanswers_seconds: {fields: ["0.001", "0.01", "0.1", "1", "10", "count", "sum"]}
+      pdns_recursor_dns64_prefix_answers: {fields: ["counter"]}
+      pdns_recursor_dnssec_result_bogus: {fields: ["counter"]}
+      pdns_recursor_dnssec_result_bogus_invalid_denial: {fields: ["counter"]}
+      pdns_recursor_dnssec_result_bogus_invalid_dnskey_protocol: {fields: ["counter"]}
+      pdns_recursor_dnssec_result_bogus_missing_negative_indication: {fields: ["counter"]}
+      pdns_recursor_dnssec_result_bogus_no_rrsig: {fields: ["counter"]}
+      pdns_recursor_dnssec_result_bogus_no_valid_dnskey: {fields: ["counter"]}
+      pdns_recursor_dnssec_result_bogus_no_valid_rrsig: {fields: ["counter"]}
+      pdns_recursor_dnssec_result_bogus_no_zone_key_bit_set: {fields: ["counter"]}
+      pdns_recursor_dnssec_result_bogus_revoked_dnskey: {fields: ["counter"]}
+      pdns_recursor_dnssec_result_bogus_self_signed_ds: {fields: ["counter"]}
+      pdns_recursor_dnssec_result_bogus_signature_expired: {fields: ["counter"]}
+      pdns_recursor_dnssec_result_bogus_signature_not_yet_valid: {fields: ["counter"]}
+      pdns_recursor_dnssec_result_bogus_unable_to_get_dnskeys: {fields: ["counter"]}
+      pdns_recursor_dnssec_result_bogus_unable_to_get_dss: {fields: ["counter"]}
+      pdns_recursor_dnssec_result_bogus_unsupported_dnskey_algo: {fields: ["counter"]}
+      pdns_recursor_dnssec_result_bogus_unsupported_ds_digest_type: {fields: ["counter"]}
+      pdns_recursor_dnssec_result_indeterminate: {fields: ["counter"]}
+      pdns_recursor_dnssec_result_insecure: {fields: ["counter"]}
+      pdns_recursor_dnssec_result_secure: {fields: ["counter"]}
+      pdns_recursor_dot_outqueries: {fields: ["counter"]}
+      pdns_recursor_failed_host_entries: {fields: ["gauge"]}
+      pdns_recursor_fd_usage: {fields: ["gauge"]}
+      pdns_recursor_ipv6_outqueries: {fields: ["counter"]}
+      pdns_recursor_max_cache_entries: {fields: ["gauge"]}
+      pdns_recursor_negcache_entries: {fields: ["gauge"]}
+      pdns_recursor_noerror_answers: {fields: ["counter"]}
+      pdns_recursor_non_resolving_nameserver_entries: {fields: ["gauge"]}
+      pdns_recursor_nsspeeds_entries: {fields: ["gauge"]}
+      pdns_recursor_nxdomain_answers: {fields: ["counter"]}
+      pdns_recursor_outgoing4_timeouts: {fields: ["counter"]}
+      pdns_recursor_outgoing6_timeouts: {fields: ["counter"]}
+      pdns_recursor_outgoing_timeouts: {fields: ["counter"]}
+      pdns_recursor_over_capacity_drops: {fields: ["counter"]}
+      pdns_recursor_packetcache_entries: {fields: ["gauge"]}
+      pdns_recursor_packetcache_hits: {fields: ["counter"]}
+      pdns_recursor_packetcache_misses: {fields: ["counter"]}
+      pdns_recursor_qa_latency: {fields: ["gauge"]}
+      pdns_recursor_query_pipe_full_drops: {fields: ["counter"]}
+      pdns_recursor_questions: {fields: ["counter"]}
+      pdns_recursor_real_memory_usage: {fields: ["gauge"]}
+      pdns_recursor_server_parse_errors: {fields: ["counter"]}
+      pdns_recursor_servfail_answers: {fields: ["counter"]}
+      pdns_recursor_spoof_prevents: {fields: ["counter"]}
+      pdns_recursor_tcp_client_overflow: {fields: ["counter"]}
+      pdns_recursor_tcp_clients: {fields: ["gauge"]}
+      pdns_recursor_tcp_outqueries: {fields: ["counter"]}
+      pdns_recursor_throttle_entries: {fields: ["gauge"]}
+      pdns_recursor_throttled_outqueries: {fields: ["counter"]}
+      pdns_recursor_too_old_drops: {fields: ["counter"]}
+      pdns_recursor_udp_recvbuf_errors: {fields: ["counter"]}
+      pdns_recursor_unreachables: {fields: ["counter"]}
+      pdns_recursor_uptime: {fields: ["counter"]}
+      pdns_recursor_x_our_latency: {fields: ["gauge"]}
+      ping: {keep: ["url"], fields: ["average_response_ms", "percent_packet_loss", "standard_deviation_ms"]}
+      processes: {only: {host: ["member0*"]}, fields: ["blocked", "paging", "running", "sleeping", "stopped", "total", "total_threads", "unknown", "zombies"]}
+      prometheus: {fields: ["ffmuc_reserve_challenges_issued_total", "ffmuc_reserve_info", "ffmuc_reserve_link_redirects_total", "ffmuc_reserve_peer_failures_total", "ffmuc_reserve_peer_last_sync_seconds", "ffmuc_reserve_pow_difficulty_bits", "ffmuc_reserve_pow_rejected_total", "ffmuc_reserve_room_lookups_total", "ffmuc_reserve_rooms_active", "ffmuc_reserve_rooms_active_legacy", "ffmuc_reserve_rooms_deleted", "ffmuc_reserve_rooms_deleted_total", "ffmuc_reserve_rooms_extended_total", "ffmuc_reserve_rooms_migrated_total", "ffmuc_reserve_rooms_reserved_total", "ffmuc_reserve_rooms_rotated_total", "ffmuc_reserve_rooms_stored", "ffmuc_reserve_sync_merged_total", "ffmuc_reserve_sync_pushed_total", "wgkex_broker_assignments_total", "wgkex_broker_key_exchange_requests_total", "wgkex_broker_mqtt_message_errors_total", "wgkex_broker_pgw_selections_total", "wgkex_broker_rebalance_hint_excess_peers_total", "wgkex_broker_worker_connected_peers", "wgkex_broker_worker_domain_connected_peers", "wgkex_broker_worker_draining", "wgkex_broker_worker_effective_peers", "wgkex_broker_worker_online", "wgkex_broker_worker_pending_assignments", "wgkex_broker_worker_target_peers", "wgkex_worker_evictions_total", "wgkex_worker_netlink_operation_seconds_count", "wgkex_worker_netlink_operation_seconds_sum", "wgkex_worker_netlink_reconnects_total", "wgkex_worker_peer_operations_total", "wgkex_worker_queue_depth"]}
+      swap: {only: {host: ["member0*"]}, fields: ["in", "out", "total", "used", "used_percent"]}
+      system: {only: {host: ["member0*", "pgw0*"]}, fields: ["load1", "load5", "load15", "n_cpus", "uptime"]}
+      uisp_link: {fields: ["connected", "disconnected_seconds", "downlink_capacity", "last_seen_seconds", "link_score", "maintenance", "remote_signal", "signal", "uplink_capacity"]}
+      wireguard_device: {fields: ["peers"]}
+      wireguard_peers: {fields: ["handshake_15m", "peers"]}
+  yanic:
+    target: public_yanic
+    duration: 180d
+    series:
+      clat: {fields: ["bytes", "packets"]}
+      global: {fields: ["clients.total", "clients.wifi24", "clients.wifi5", "gateways", "nodes"]}
+      global_site_domain: {fields: ["clients.total", "nodes"]}
+      link: {keep: ["source.addr", "target.addr"], fields: ["throughput", "tq"]}
+      mesh_vpn_peer: {fields: ["established", "method"]}
+      model: {fields: ["count"]}
+      node: {fields: ["airtime11a.chan_util", "airtime11a.frequency", "airtime11a.noise", "airtime11g.chan_util", "airtime11g.frequency", "airtime11g.noise", "clients.total", "clients.wifi24", "clients.wifi5", "load", "neighbours.batadv", "time.up", "traffic.forward.bytes", "traffic.mgmt_rx.bytes", "traffic.mgmt_rx.packets", "traffic.mgmt_tx.bytes", "traffic.mgmt_tx.packets", "traffic.rx.bytes", "traffic.tx.bytes"]}
+  librenms:
+    target: public_librenms
+    duration: 728d
+    series:
+      ports: {only: {hostname: ["gw*", "rw-vpn*", "switch-*"]}, also: [{ifName: ["vlan101", "vlan102"]}, {hostname: ["vm-host*"], ifName: ["ft04_v10*", "nlnogring_v10*", "docker*_v1001", "docker*_v1002", "member*_v2000"]}], fields: ["INOCTETS", "OUTOCTETS", "ifInBits_rate", "ifInOctets_rate", "ifOutBits_rate", "ifOutOctets_rate"]}
+  external_monitoring:
+    target: public_external
+    duration: 728d
+    series:
+      af_radio: {named: ["agent_host"], fields: ["af60StaRSSI", "af60StaRemoteRSSI", "af60StaRxCapacity"]}
+      exec_airfiberhd_noris: {fields: ["host_cpuload", "wireless_sta_0_prs_sta_capacity", "wireless_sta_0_prs_sta_dl_linkscore", "wireless_sta_0_prs_sta_rssi_data", "wireless_sta_0_prs_sta_rx_mcs", "wireless_sta_0_prs_sta_snr", "wireless_sta_0_prs_sta_stats_rx_bytes", "wireless_sta_0_prs_sta_stats_tx_bytes", "wireless_sta_0_prs_sta_tx_mcs", "wireless_sta_0_prs_sta_ul_linkscore", "wireless_sta_0_remote_prs_remote_rssi_data", "wireless_sta_0_remote_prs_remote_snr"]}
+      exec_airfiberhd_silo: {fields: ["host_cpuload", "wireless_sta_0_prs_sta_capacity", "wireless_sta_0_prs_sta_dl_linkscore", "wireless_sta_0_prs_sta_rssi_data", "wireless_sta_0_prs_sta_snr", "wireless_sta_0_prs_sta_stats_rx_bytes", "wireless_sta_0_prs_sta_stats_tx_bytes", "wireless_sta_0_prs_sta_ul_linkscore", "wireless_sta_0_remote_prs_remote_rssi_data", "wireless_sta_0_remote_prs_remote_snr"]}
+      mtxrWl60GTable: {named: ["agent_host"], fields: ["mtxrWl60GConnected", "mtxrWl60GMcs", "mtxrWl60GRssi"]}
+      pixelpings: {fields: ["pixelpings_canvas_changed_today_pixels", "pixelpings_canvas_oldest_pixel_seconds", "pixelpings_canvas_pixels", "pixelpings_canvas_pixels_by_age", "pixelpings_distinct_colours_last_minute", "pixelpings_go_alloc_bytes_total", "pixelpings_go_gc_pause_total", "pixelpings_go_sched_latency_total", "pixelpings_host_cpu_seconds_total", "pixelpings_host_ipv6_total", "pixelpings_host_softirqs_total", "pixelpings_kernel_to_daemon_total", "pixelpings_networks_today", "pixelpings_paints_total", "pixelpings_ping_bytes_total", "pixelpings_ping_hops_count", "pixelpings_ping_hops_sum", "pixelpings_ping_size_bytes_count", "pixelpings_ping_size_bytes_sum", "pixelpings_ping_to_stream_total", "pixelpings_pings_by_dscp_total", "pixelpings_pings_by_ecn_total", "pixelpings_pings_by_extension_header_total", "pixelpings_pings_by_flow_label_total", "pixelpings_pings_by_hops_total", "pixelpings_pings_by_size_total", "pixelpings_pings_by_source_type_total", "pixelpings_pings_by_start_hop_limit_total", "pixelpings_pings_by_tool_total", "pixelpings_pings_limited_total", "pixelpings_pings_total", "pixelpings_pixels_today", "pixelpings_pixels_total", "pixelpings_process_cpu_seconds_total", "pixelpings_top_colour_pixels", "pixelpings_uptime_seconds", "pixelpings_viewer_bytes_total", "pixelpings_viewers", "pixelpings_xdp_pings_total"]}
+      snmp: {fields: ["cpu-load", "dhcp-leases", "fan-speed", "fan-speed2", "processor-temperature", "psu1-state", "psu2-state", "temperature", "uptime"]}
+      snmp-interfaces: {named: ["agent_host"], fields: ["bytes-in", "bytes-out", "discards-in", "discards-out", "errors-in", "errors-out", "oper-status"]}
+      snmp-memory-usage: {fields: ["used-memory"]}

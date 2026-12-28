@@ -1,0 +1,12 @@
+{%- set public = salt['pillar.get']('netbox:config_context:grafana_public', {}) -%}
+# Managed by Salt (grafana/public)
+apiVersion: 1
+providers:
+  - name: public
+    orgId: {{ public.org_id }}
+    type: file
+    disableDeletion: false
+    allowUiUpdates: false
+    updateIntervalSeconds: 60
+    options:
+      path: /var/lib/grafana-public/dashboards
