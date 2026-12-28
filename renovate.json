@@ -89,6 +89,11 @@
       "automerge": false
     },
     {
+      "description": "No automerge for the room signer of Meet (holds the signing key) and the conference mapper, build included. Must stay after the automerge rules above: later rules win",
+      "matchFileNames": ["stacks/*/meet-reserve/**", "stacks/docker04/conferencemapper/**"],
+      "automerge": false
+    },
+    {
       "description": "No automerge for databases, search and brokers with persistent data, wherever they run (a new build can migrate the data directory)",
       "matchPackageNames": [
         "/(^|/)(postgres|mariadb|mysql|mongo|redis|valkey|elasticsearch|opensearch|clickhouse-server|clickhouse-keeper)$/"
