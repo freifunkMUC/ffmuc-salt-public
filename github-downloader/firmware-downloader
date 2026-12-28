@@ -134,10 +134,12 @@ select_firmware() {
 }
 
 # Reports releases that nothing needs, "delete" as $1 removes them; $2 is kept as well. MAX_REMOVE limits how many
-# one run may remove, more is left to a person.
+# one run may remove, more is left to a person. With GRACE_DAYS a release is first marked (.unneeded) and removed
+# by a later run: nodes fetch packages by the name of their release, no link shows that.
 prune_firmware() {
-    local mode=$1 root keep=${KEEP:-2} max=${MAX_REMOVE:-} name link aside still
-    local -a problems=() remove=() wanted=() left=()
+    local mode=$1 root keep=${KEEP:-2} max=${MAX_REMOVE:-} grace=${GRACE_DAYS:-0} name link aside still mark now
+    local -a problems=() remove=() wanted=() left=() due=()
+    local -A since=()
 
     if [[ ! "$keep" =~ ^[1-9][0-9]*$ ]]; then
         echo "Not pruning: KEEP must be a positive number." >&2
@@ -145,6 +147,10 @@ prune_firmware() {
     fi
     if [[ -n "$max" && ! "$max" =~ ^[0-9]+$ ]]; then
         echo "Not pruning: MAX_REMOVE must be a number." >&2
+        return 1
+    fi
+    if [[ ! "$grace" =~ ^[0-9]+$ ]]; then
+        echo "Not pruning: GRACE_DAYS must be a number." >&2
         return 1
     fi
     root=$(realpath -e "${FIRMWARE_ROOT:-/srv/www/firmware.ffmuc.net}") || return 1
@@ -158,6 +164,12 @@ prune_firmware() {
     select_firmware notes "${2:-}" || return 1
     wanted=("${remove[@]}")
     left=("$root"/.pruning-*/)
+    for name in "${wanted[@]}"; do
+        since[$name]=""
+        if [[ -e "$root/$name/.unneeded" ]]; then
+            since[$name]=$(stat -c %Y -- "$root/$name/.unneeded") || return 1
+        fi
+    done
 
     if ((${#problems[@]})); then
         printf 'Check by hand: %s\n' "${problems[@]}" >&2
@@ -167,7 +179,7 @@ prune_firmware() {
             echo "Would finish the removal of ${name%/}"
         done
         for name in "${wanted[@]}"; do
-            echo "Would remove ${root}/${name}"
+            echo "Would remove ${root}/${name}${since[$name]:+ (not needed since $(date -d "@${since[$name]}" +%F))}"
         done
         echo "Report only, ${#wanted[@]} old release(s). 'firmware-downloader prune --delete' removes them."
         ((${#problems[@]} == 0)) || echo "It refuses until the links above are fixed."
@@ -177,6 +189,25 @@ prune_firmware() {
         echo "Not pruning: unexpected links, nothing removed." >&2
         return 1
     fi
+    # a release that is needed again starts anew
+    for mark in "$root"/v*/.unneeded; do
+        name=${mark%/.unneeded}
+        name=${name##*/}
+        [[ -n "${since[$name]+x}" ]] || rm -f -- "$mark"
+    done
+    now=$(date +%s)
+    for name in "${wanted[@]}"; do
+        if [[ -z "${since[$name]}" ]]; then
+            touch -- "$root/$name/.unneeded"
+            since[$name]=$now
+        fi
+        if (((now - since[$name]) / 86400 < grace)); then
+            echo "Keeping ${root}/${name} for now: not needed since $(date -d "@${since[$name]}" +%F), removed ${grace} days later."
+        else
+            due+=("$name")
+        fi
+    done
+    wanted=("${due[@]}")
     if [[ -n "$max" ]] && ((${#wanted[@]} > max)); then
         printf 'Would remove %s\n' "${wanted[@]/#/$root/}" >&2
         echo "Not pruning: ${#wanted[@]} releases are more than MAX_REMOVE=${max}, nothing removed. Check and run it by hand." >&2

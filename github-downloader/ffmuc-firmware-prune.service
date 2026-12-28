@@ -6,6 +6,8 @@ Type=oneshot
 ExecStart=/usr/local/bin/firmware-downloader prune --delete
 # more than this in one week is unusual: the run removes nothing and a person decides
 Environment=MAX_REMOVE=6
+# removed by the run after the one that found it: nodes on that release have a week to update
+Environment=GRACE_DAYS=6
 # only after a good run, for a check on the age of the file
 StateDirectory=ffmuc-firmware-prune
 ExecStartPost=/usr/bin/touch /var/lib/ffmuc-firmware-prune/last-success

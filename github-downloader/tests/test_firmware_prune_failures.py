@@ -323,5 +323,70 @@ class Failures(Mirror):
         self.assertTrue(partial.is_dir())
 
 
+class Grace(Mirror):
+    def age(self, name, days):
+        mark = self.root / name / ".unneeded"
+        then = mark.stat().st_mtime - days * 86400
+        os.utime(mark, (then, then))
+
+    def test_first_run_only_marks(self):
+        result = self.prune("--delete", GRACE_DAYS="6")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.left(), sorted(RELEASES))
+        for name in OLD:
+            self.assertTrue((self.root / name / ".unneeded").is_file())
+            self.assertIn(f"Keeping {self.root}/{name} for now", result.stdout)
+        marks = sorted(p.parent.name for p in self.root.glob("v*/.unneeded"))
+        self.assertEqual(marks, sorted(OLD))
+
+    def test_removed_once_the_time_is_over(self):
+        self.prune("--delete", GRACE_DAYS="6")
+        for name in OLD[:2]:
+            self.age(name, 7)
+        self.age(OLD[2], 5)
+        result = self.prune("--delete", GRACE_DAYS="6")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.left(), sorted(set(RELEASES) - set(OLD[:2])))
+
+    def test_needed_again_starts_anew(self):
+        self.prune("--delete", GRACE_DAYS="6")
+        self.age(OLD[0], 30)
+        self.link("back", OLD[0])
+        self.prune("--delete", GRACE_DAYS="6")
+        self.assertFalse((self.root / OLD[0] / ".unneeded").exists())
+        (self.root / "back").unlink()
+        self.prune("--delete", GRACE_DAYS="6")
+        self.assertIn(OLD[0], self.left())
+
+    def test_report_writes_no_mark_and_shows_the_date(self):
+        self.prune()
+        self.assertEqual(list(self.root.glob("v*/.unneeded")), [])
+        self.prune("--delete", GRACE_DAYS="6")
+        self.assertIn("(not needed since 2", self.prune().stdout)
+
+    def test_limit_counts_what_is_due(self):
+        self.prune("--delete", GRACE_DAYS="6")
+        for name in OLD[:2]:
+            self.age(name, 7)
+        result = self.prune("--delete", GRACE_DAYS="6", MAX_REMOVE="2")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.left(), sorted(set(RELEASES) - set(OLD[:2])))
+
+    def test_without_grace_removed_at_once(self):
+        result = self.prune("--delete", GRACE_DAYS="0")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.left(), sorted(set(RELEASES) - set(OLD)))
+
+    def test_grace_is_not_a_number(self):
+        self.assert_refused("GRACE_DAYS must be a number", GRACE_DAYS="week")
+
+    def test_mark_cannot_be_written(self):
+        # read-only tree: nothing is marked, nothing removed, the run fails
+        self.shim("touch", "exit 1")
+        result = self.prune("--delete", GRACE_DAYS="6")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(self.left(), sorted(RELEASES))
+
+
 if __name__ == "__main__":
     unittest.main()
