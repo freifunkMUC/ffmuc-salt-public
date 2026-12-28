@@ -17,7 +17,7 @@ kafka:
     replication-factor: 1
     config-entries:
       segment.bytes: 1073741824
-      retention.ms: 86400000
+      retention.ms: 21600000
       cleanup.policy: delete
       compression.type: producer
 
