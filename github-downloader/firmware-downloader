@@ -21,6 +21,8 @@ walk_link() {
             echo "$next"
             ((++hops <= 40)) || return 1
             target=$(readlink "$next") || return 1
+            # the paths are printed one per line
+            [[ "$target" != *$'\n'* ]] || return 1
             IFS=/ read -r -a parts <<<"$target"
             todo=("${parts[@]}" "${todo[@]}")
             [[ "$target" == /* ]] && cur=""
@@ -31,26 +33,17 @@ walk_link() {
     done
 }
 
-# Reports releases that nothing needs, "delete" as $1 removes them. Keeps what a link passes through, both halves
-# of a kept merge, the newest KEEP per kind, .keep, PINNED, $2 and directories without a manifest.
-prune_firmware() {
-    local mode=$1 root keep=${KEEP:-2} scan link target path dir name kind own walked
+# Fills remove[] with the releases that nothing needs and problems[] with links that need a look ($1 = "quiet":
+# no notes). Keeps what a link passes through, both halves of a kept merge, the newest KEEP per kind, .keep,
+# PINNED, $2 and directories without a manifest. Fails when links or releases could not be listed completely.
+select_firmware() {
+    local quiet=$1 keep=${KEEP:-2} scan link target path name kind own i
     local -A kept=() count=()
-    local -a problems=() remove=()
+    local -a links=() names=()
     # upgrade path of old nodes, also while no link points there
     local -a pinned=(v2022.5.8 v2024.11.1_v2022.5.8)
-
-    if [[ ! "$keep" =~ ^[1-9][0-9]*$ ]]; then
-        echo "Not pruning: KEEP must be a positive number." >&2
-        return 1
-    fi
-    root=$(realpath -e "${FIRMWARE_ROOT:-/srv/www/firmware.ffmuc.net}") || return 1
-    for link in "$root"/{stable,testing,experimental}; do
-        if [[ ! -e "$link" ]]; then
-            echo "Not pruning: ${link} is missing or dangling." >&2
-            return 1
-        fi
-    done
+    problems=()
+    remove=()
 
     for name in "${pinned[@]}" ${2:+"$2"}; do
         kept[$name]=1
@@ -58,10 +51,21 @@ prune_firmware() {
 
     # the other web roots next to this one may link into it
     scan=${root%/*}
-    # a failed search must not look like "nothing is linked"
-    walked=$(find "${scan:-/}" -name '.partial-*' -prune -o -type l -print) || return 1
-    while read -r link; do
-        [[ -n "$link" ]] || continue
+    # the last entry is the exit status: a failed or cut off search must not look like "nothing is linked"
+    mapfile -d '' -t links < <(
+        find "${scan:-/}" -name '.partial-*' -prune -o -name '.pruning-*' -prune -o -type l -print0
+        printf 'rc=%s\0' "$?"
+    )
+    if ((${#links[@]} == 0)) || [[ "${links[-1]}" != "rc=0" ]]; then
+        echo "Not pruning: the links below ${scan:-/} could not be listed." >&2
+        return 1
+    fi
+    unset 'links[-1]'
+    for link in "${links[@]}"; do
+        if [[ "$link" == *$'\n'* ]]; then
+            problems+=("link name with a line break ${link//$'\n'/?}")
+            continue
+        fi
         # uutils realpath fails on a link loop, walk_link below reports it
         target=$(realpath -m "$link" 2>/dev/null) || target=""
         if [[ "$link" == "$root"/* ]]; then
@@ -76,24 +80,35 @@ prune_firmware() {
         own=""
         [[ "$link" == "$root"/v*/* ]] && own=${link#"$root"/} && own=${own%%/*}
         # also for broken links: keep whatever they still reach
-        path=$(walk_link "$link") || problems+=("link loop ${link}")
-        while read -r path; do
+        path=$(walk_link "$link") || problems+=("link loop or unreadable link ${link}")
+        while IFS= read -r path; do
             [[ "$path" == "$root"/v* ]] || continue
             name=${path#"$root"/}
             name=${name%%/*}
             # links within one release do not protect it
             [[ "$name" == "$own" ]] || kept[$name]=1
         done <<<"$path"
-    done <<<"$walked"
+    done
 
-    while read -r name; do
+    # same safeguard as for the links: without the complete list nothing is ranked and nothing removed
+    mapfile -d '' -t names < <(
+        find "$root" -mindepth 1 -maxdepth 1 -type d -name 'v*' -printf '%f\0' | sort -zrV
+        printf 'rc=%s\0' "${PIPESTATUS[*]}"
+    )
+    if ((${#names[@]} == 0)) || [[ "${names[-1]}" != "rc=0 0" ]]; then
+        echo "Not pruning: the releases in ${root} could not be listed." >&2
+        return 1
+    fi
+    unset 'names[-1]'
+
+    for name in "${names[@]}"; do
         [[ "$name" =~ ^v[0-9]+\.[0-9]+\.[0-9]+ ]] || continue
         kind=${name#"${BASH_REMATCH[0]}"}
         kind=${kind%"${kind##*[!0-9]}"}
         [[ "$name" == *_* ]] && kind=merged
         kind=${kind:-classic}
         if ! compgen -G "$root/$name/sysupgrade/*.manifest" >/dev/null; then
-            echo "Keeping ${root}/${name}: no manifest, check it by hand."
+            [[ "$quiet" == "quiet" ]] || echo "Keeping ${root}/${name}: no manifest, check it by hand."
             kept[$name]=1
             continue
         fi
@@ -101,7 +116,7 @@ prune_firmware() {
         if ((count[$kind] <= keep)) || [[ -e "$root/$name/.keep" ]]; then
             kept[$name]=1
         fi
-    done < <(find "$root" -mindepth 1 -maxdepth 1 -type d -name 'v*' -printf '%f\n' | sort -rV)
+    done
 
     for name in "${!kept[@]}"; do
         if [[ "$name" == *_* ]]; then
@@ -110,21 +125,51 @@ prune_firmware() {
         fi
     done
 
-    for dir in "$root"/v*/; do
-        dir=${dir%/}
-        name=${dir##*/}
-        [[ ! -L "$dir" && "$name" =~ ^v[0-9]+\.[0-9]+\.[0-9]+ && -z "${kept[$name]:-}" ]] || continue
-        remove+=("$dir")
+    # oldest first
+    for ((i = ${#names[@]} - 1; i >= 0; i--)); do
+        name=${names[i]}
+        [[ "$name" =~ ^v[0-9]+\.[0-9]+\.[0-9]+ && "$name" != *$'\n'* && -z "${kept[$name]:-}" ]] || continue
+        remove+=("$name")
     done
+}
+
+# Reports releases that nothing needs, "delete" as $1 removes them; $2 is kept as well. MAX_REMOVE limits how many
+# one run may remove, more is left to a person.
+prune_firmware() {
+    local mode=$1 root keep=${KEEP:-2} max=${MAX_REMOVE:-} name link aside still
+    local -a problems=() remove=() wanted=() left=()
+
+    if [[ ! "$keep" =~ ^[1-9][0-9]*$ ]]; then
+        echo "Not pruning: KEEP must be a positive number." >&2
+        return 1
+    fi
+    if [[ -n "$max" && ! "$max" =~ ^[0-9]+$ ]]; then
+        echo "Not pruning: MAX_REMOVE must be a number." >&2
+        return 1
+    fi
+    root=$(realpath -e "${FIRMWARE_ROOT:-/srv/www/firmware.ffmuc.net}") || return 1
+    for link in "$root"/{stable,testing,experimental}; do
+        if [[ ! -e "$link" ]]; then
+            echo "Not pruning: ${link} is missing or dangling." >&2
+            return 1
+        fi
+    done
+
+    select_firmware notes "${2:-}" || return 1
+    wanted=("${remove[@]}")
+    left=("$root"/.pruning-*/)
 
     if ((${#problems[@]})); then
         printf 'Check by hand: %s\n' "${problems[@]}" >&2
     fi
     if [[ "$mode" != "delete" ]]; then
-        for dir in "${remove[@]}"; do
-            echo "Would remove ${dir}"
+        for name in "${left[@]}"; do
+            echo "Would finish the removal of ${name%/}"
         done
-        echo "Report only, ${#remove[@]} old release(s). 'firmware-downloader prune --delete' removes them."
+        for name in "${wanted[@]}"; do
+            echo "Would remove ${root}/${name}"
+        done
+        echo "Report only, ${#wanted[@]} old release(s). 'firmware-downloader prune --delete' removes them."
         ((${#problems[@]} == 0)) || echo "It refuses until the links above are fixed."
         return 0
     fi
@@ -132,9 +177,40 @@ prune_firmware() {
         echo "Not pruning: unexpected links, nothing removed." >&2
         return 1
     fi
-    for dir in "${remove[@]}"; do
-        echo "Removing old release ${dir}"
-        rm -rf --one-file-system -- "$dir"
+    if [[ -n "$max" ]] && ((${#wanted[@]} > max)); then
+        printf 'Would remove %s\n' "${wanted[@]/#/$root/}" >&2
+        echo "Not pruning: ${#wanted[@]} releases are more than MAX_REMOVE=${max}, nothing removed. Check and run it by hand." >&2
+        return 1
+    fi
+
+    # what an interrupted run moved aside was checked by that run
+    for aside in "${left[@]}"; do
+        echo "Finishing the removal of ${aside%/}"
+        rm -rf --one-file-system -- "${aside%/}"
+    done
+    for name in "${wanted[@]}"; do
+        # links may have changed since the first look or while the release before was removed
+        select_firmware quiet "${2:-}" || return 1
+        if ((${#problems[@]})); then
+            printf 'Check by hand: %s\n' "${problems[@]}" >&2
+            echo "Not pruning: links changed during the run, stopping before ${root}/${name}." >&2
+            return 1
+        fi
+        still=""
+        for link in "${remove[@]}"; do
+            if [[ "$link" == "$name" ]]; then
+                still=1
+            fi
+        done
+        if [[ -z "$still" ]]; then
+            echo "Keeping ${root}/${name}: needed by now."
+            continue
+        fi
+        echo "Removing old release ${root}/${name}"
+        # aside first: the release disappears at once and an interrupted run leaves no half release under its name
+        aside=$root/.pruning-$name
+        mv -T -- "$root/$name" "$aside"
+        rm -rf --one-file-system -- "$aside"
     done
 }
 
