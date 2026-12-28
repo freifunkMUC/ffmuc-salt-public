@@ -418,6 +418,10 @@ firewall:
     host: any
 {%- endif %}
 {%- if "docker06.in.ffmuc.net" == grains["id"] %}
+  # Allow connections for chat.ffmuc.net
+  - port: 8000
+    proto: tcp
+    group: webfrontend
   # Allow connections for byro
   - port: 8345
     proto: tcp
