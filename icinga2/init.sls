@@ -242,10 +242,10 @@ icinga2-ca:
     - watch_in:
       - service: icinga2-service
 
-# the host cert behind the symlink gets renewed
-icinga2-hostcert-fingerprint:
+# the host cert behind the symlink gets renewed: compare it with the one of the last restart
+icinga2-hostcert-changed:
   cmd.run:
-    - name: openssl x509 -noout -fingerprint -sha256 -in /etc/ssl/certs/{{ grains['id'] }}.cert.pem > /var/lib/icinga2/hostcert.fingerprint
+    - name: echo "host certificate changed"
     - unless: openssl x509 -noout -fingerprint -sha256 -in /etc/ssl/certs/{{ grains['id'] }}.cert.pem | cmp -s - /var/lib/icinga2/hostcert.fingerprint
     - require:
       - file: icinga2-hostcert
@@ -255,7 +255,7 @@ icinga2-restart-on-cert:
   service.running:
     - name: icinga2
     - watch:
-      - cmd: icinga2-hostcert-fingerprint
+      - cmd: icinga2-hostcert-changed
       - file: icinga2-ca
       {%- if node_name != grains['id'] %}
       - file: icinga2-hostcert-nodename
@@ -263,6 +263,15 @@ icinga2-restart-on-cert:
       {%- endif %}
     - require:
       - service: icinga2-service
+
+# written only after the restart: a failed or interrupted run is repeated by the next one
+icinga2-hostcert-fingerprint:
+  cmd.run:
+    - name: openssl x509 -noout -fingerprint -sha256 -in /etc/ssl/certs/{{ grains['id'] }}.cert.pem > /var/lib/icinga2/hostcert.fingerprint
+    - onchanges:
+      - cmd: icinga2-hostcert-changed
+    - require:
+      - service: icinga2-restart-on-cert
 
 # Install and activate Icinga2 features
 {% for feature in icinga2_features %}
