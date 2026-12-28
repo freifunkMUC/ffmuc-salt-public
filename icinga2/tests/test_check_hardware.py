@@ -71,6 +71,15 @@ class Ipmi(unittest.TestCase):
         fan = FAN.replace("Transition to OK", "Transition to Critical from less severe")
         self.assertEqual(ipmi.judge(PSU, fan)[0], 2)
 
+    def test_psu_sensors_gone(self):
+        psu = "".join(
+            line for line in PSU.splitlines(True) if not line.startswith("PSU2")
+        )
+        self.assertEqual(
+            ipmi.judge(psu, FAN),
+            (2, "CRITICAL - only 1 of 2 power supplies report"),
+        )
+
     def test_no_sensors(self):
         self.assertEqual(ipmi.judge("", FAN)[0], 3)
 

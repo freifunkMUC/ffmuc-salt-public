@@ -100,7 +100,8 @@ Beyond `gateway-interfaces`/`gateway-daemons` (`services/gateway-extra.conf`, `c
 ## Hardware and units
 
 - `ipmi` (`plugins/check_ffmuc_ipmi`, through sudo): power supplies and fans of the vm-hosts from the BMC. CRITICAL when a
-  supply has no mains, is missing or reports a failure, when a fan is out of its limits, or when fewer than seven fans report.
+  supply has no mains, is missing or reports a failure, when a fan is out of its limits, or when fewer than two supplies or
+  seven fans report.
 - `hardware` (`plugins/check_ffmuc_hardware`): CRITICAL when a software RAID misses a disk or an ext4 file system has
   recorded errors; on the guardians the CPU temperature (75/80 °C). Every host with an agent.
 - `failed-units` (`check_systemd_units --failed`): any failed systemd unit. `systemctl reset-failed <unit>` clears one that no
