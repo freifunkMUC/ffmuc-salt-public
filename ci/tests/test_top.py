@@ -19,7 +19,7 @@ class Grains(dict):
     __getattr__ = dict.__getitem__
 
 
-ON = {"highstate_nginx": True}
+ON = {"highstate_nginx": True, "highstate_dnsdist": True}
 
 
 def gated(host, day, probe=0, grains=ON):
@@ -83,8 +83,19 @@ class TopTest(unittest.TestCase):
     def test_nothing_without_the_switch(self):
         for host in HOSTS:
             for day in (1, 2):
-                for grains in ({}, {"highstate_nginx": False}):
+                for grains in (
+                    {},
+                    {"highstate_nginx": False, "highstate_dnsdist": False},
+                ):
                     self.assertEqual(gated(host, day, grains=grains), ([], []))
+
+    def test_each_switch_adds_only_its_state(self):
+        for name in ("nginx", "dnsdist"):
+            days = [
+                gated(HOSTS[0], day, grains={"highstate_" + name: True})[0]
+                for day in (1, 2)
+            ]
+            self.assertEqual(sorted(days), [[], [name]])
 
     def test_other_hosts_run_no_probe(self):
         self.assertEqual(gated("gw04.in.ffmuc.net", 1), ([], []))

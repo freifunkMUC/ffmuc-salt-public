@@ -142,6 +142,8 @@ dnsdist-dnscrypt-clean:
       - file: dnsdist-dnscrypt-{{ name }}-{{ ext }}-perms
 {%- endfor %}
 {%- endfor %}
+      # a refused config leaves the old one in place, which may still use the old files
+      - file: /etc/dnsdist/dnsdist.conf
     - require_in:
       - service: dnsdist
 {%- endif %}
