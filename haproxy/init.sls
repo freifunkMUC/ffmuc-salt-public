@@ -162,7 +162,7 @@ packetyeeter-spoe-conf:
   file.managed:
     - source: salt://haproxy/haproxy.cfg
     - template: jinja
-    # Not world-readable, and no diff in the job output: earlier versions hold the QUIC cluster-secret.
+    # Holds the QUIC cluster-secret: not world-readable, and no diff in the job output.
     - user: root
     - group: haproxy
     - mode: "0640"
