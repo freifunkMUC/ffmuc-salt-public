@@ -74,8 +74,10 @@ def test_config(directory, port, upstream_port):
     sections = re.split(r"(?m)^(?=\S)", rendered)
     # body rules depend on the buffer size
     bufsize = re.search(r"(?m)^\s*tune[.]bufsize .*$", rendered)[0]
+    counters = re.search(r"(?m)^\s*tune[.]stick-counters .*$", rendered)[0]
     config = [
-        f"global\n    localpeer web01.example\n{bufsize}\n",
+        f"global\n    localpeer web01.example\n{bufsize}\n{counters}\n"
+        f"    stats socket {directory}/admin.sock level admin\n",
         "defaults\n    mode http\n"
         "    timeout connect 1s\n    timeout client 3s\n    timeout server 3s\n",
     ]
@@ -119,6 +121,7 @@ class AccessRuleTest(unittest.TestCase):
         cls.addClassCleanup(upstream.shutdown)
         threading.Thread(target=upstream.serve_forever, daemon=True).start()
         cls.port = free_port()
+        cls.socket = str(path / "admin.sock")
         conf = path / "haproxy.cfg"
         conf.write_text(test_config(path, cls.port, upstream.server_port))
         check = subprocess.run(
@@ -164,6 +167,71 @@ class AccessRuleTest(unittest.TestCase):
             return response.status, response.headers.get("X-Path")
         finally:
             conn.close()
+
+    def table(self, name):
+        """Entries of a stick table: key -> counters."""
+        with socket.socket(socket.AF_UNIX) as sock:
+            sock.connect(self.socket)
+            sock.sendall(f"show table {name}\n".encode())
+            text = sock.makefile().read()
+        return {
+            key: {
+                field.split("(")[0]: int(value)
+                for field, value in re.findall(r" (\w+(?:\(\d+\))?)=(\d+)", rest)
+                if field not in ("use", "exp", "shard")
+            }
+            for key, rest in re.findall(r"key=(\S+)(.*)", text)
+        }
+
+    def clear(self, name):
+        with socket.socket(socket.AF_UNIX) as sock:
+            sock.connect(self.socket)
+            sock.sendall(f"clear table {name}\n".encode())
+            sock.recv(64)
+
+    def test_counting_refuses_nothing(self):
+        for name in ("st_web", "st_broker", "st_login", "st_token"):
+            self.clear(name)
+        source = "::ffff:127.0.0.3"
+        for host, target, body in (
+            ("broker.ffmuc.net", "/api/v2/wg/key/exchange", "{}"),
+            (
+                "keycloak.ffmuc.net",
+                "/realms/ffmuc/login-actions/authenticate?x=1",
+                "a=b",
+            ),
+            ("keycloak.ffmuc.net", "/realms/ffmuc/protocol/openid-connect/token", "a"),
+        ):
+            statuses = {
+                self.request(host, target, body, source="127.0.0.3")[0]
+                for _ in range(400)
+            }
+            self.assertEqual(statuses, {200})
+        self.assertEqual(self.table("st_broker")[source]["http_req_rate"], 400)
+        self.assertEqual(self.table("st_login")[source]["http_req_rate"], 400)
+        self.assertEqual(self.table("st_token")[source]["http_req_rate"], 400)
+        self.assertEqual(self.table("st_web")[source]["http_req_rate"], 1200)
+        self.assertIn("conn_rate", self.table("st_conn")[source])
+
+    def test_counting_paths(self):
+        for name in ("st_web", "st_login", "st_token"):
+            self.clear(name)
+        self.request("doh.ffmuc.net", "/dns-query", "x", source="127.0.0.4")
+        self.request("doh.ffmuc.net", "/?dns=AAABAAAB", source="127.0.0.4")
+        self.request("keycloak.ffmuc.net", "/realms/ffmuc/account/", source="127.0.0.4")
+        for path in ("//realms/ffmuc", "/realms/ffmuc/%70rotocol"):
+            suffix = (
+                "/openid-connect/token"
+                if "%70" in path
+                else "/login-actions/authenticate"
+            )
+            self.request("keycloak.ffmuc.net", path + suffix, "a", source="127.0.0.5")
+        self.assertEqual(self.table("st_token")["::ffff:127.0.0.5"]["http_req_rate"], 1)
+        self.assertEqual(self.table("st_login")["::ffff:127.0.0.5"]["http_req_rate"], 1)
+        self.assertNotIn("::ffff:127.0.0.4", self.table("st_login"))
+        self.assertNotIn("::ffff:127.0.0.4", self.table("st_token"))
+        # only the account page is not a DoH query
+        self.assertEqual(self.table("st_web")["::ffff:127.0.0.4"]["http_req_rate"], 1)
 
     def assert_denied(self, host, targets, **kwargs):
         for target in targets:
