@@ -400,7 +400,11 @@ class AccessRuleTest(unittest.TestCase):
         def location(target, headers=None):
             conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
             try:
-                conn.request("GET", target, headers={"Host": "stats.ffmuc.net", **(headers or {})})
+                conn.request(
+                    "GET",
+                    target,
+                    headers={"Host": "stats.ffmuc.net", **(headers or {})},
+                )
                 response = conn.getresponse()
                 response.read()
                 return response.status, response.headers.get("Location")
@@ -442,6 +446,7 @@ class AccessRuleTest(unittest.TestCase):
             % 'import \\"date\\"\\nimport \\"experimental/aggregate\\"\\nfrom(bucket: \\"a\\")',
             flux % 'SELECT \\"important\\" FROM x',
             flow % 'DstAS","InIfDescription',
+            flow % "ExporterSite",
         ):
             self.assert_forwarded(stats, (path,), body=body)
         for body in (
@@ -454,6 +459,8 @@ class AccessRuleTest(unittest.TestCase):
             flux % '\\fimport \\"http\\"',
             flow % "SrcAddr",
             flow % 'DstAS","DstNetName',
+            flow % "ExporterName",
+            flow % "exporterAddress",
         ):
             self.assert_denied(stats, (path,), body=body)
             self.assert_denied("map.ffmuc.net", ("/grafana" + path,), body=body)
@@ -487,6 +494,7 @@ class AccessRuleTest(unittest.TestCase):
             'Proto = \\"UDP\\" AND SrcAddr = 192.0.2.1',
             "A" * 50000 + " OR SrcAddr = 192.0.2.1",
             'SrcNetName = \\"x\\"',
+            'ExporterName = \\"x\\"',
         ):
             body = flow % filters
             self.assert_denied(stats, (path,), body=body)
