@@ -144,11 +144,12 @@ haproxy-configtest:
     - require:
       - pkg: haproxy
 
-{# Tighten upstream timeouts (avg ~14us/message; on-timeout ignore keeps requests safe).
-   Patched at render time so one file.managed stays idempotent. #}
+{# Tighten upstream timeouts (avg ~14us/message; on-timeout ignore keeps requests safe) and log only
+   failed SPOE messages, not one line per response. Patched at render time, so file.managed stays idempotent. #}
 {%- set spoe_conf = salt['http.query']('https://raw.githubusercontent.com/awlx/packetyeeter/' ~ packetyeeter_ref ~ '/examples/packetyeeter.spoe.conf')['body']
       | regex_replace('^(\\s*timeout hello\\s+).*$', '\\g<1>100ms', multiline=True)
-      | regex_replace('^(\\s*timeout processing\\s+).*$', '\\g<1>50ms', multiline=True) %}
+      | regex_replace('^(\\s*timeout processing\\s+).*$', '\\g<1>50ms', multiline=True)
+      | regex_replace('^([ \\t]*)(log global)[ \\t]*$', '\\1\\2\\n\\1option dontlog-normal', multiline=True) %}
 packetyeeter-spoe-conf:
   file.managed:
     - name: /etc/haproxy/spoe/packetyeeter.conf
