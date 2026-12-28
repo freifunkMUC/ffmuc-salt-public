@@ -8,8 +8,17 @@ IOSchedulingClass=idle
 # exit 3: snapshot saved, but files vanished during the scan (caches, ClickHouse parts); still forget and mark success
 SuccessExitStatus=3
 ExecStart=/usr/local/bin/rustic backup
+{%- if salt['config.get']('netbox:config_context:backup:own:enabled', False) %}
+ExecStart=/usr/local/bin/rustic forget
+{%- else %}
 # forget of another host can delete a snapshot file while this one lists them (404): retry once
 ExecStart=/bin/sh -c '/usr/local/bin/rustic forget || { sleep 300; /usr/local/bin/rustic forget; }'
+{%- endif %}
 # rustic only warns on a damaged repo: count "not found in index" lines of this run for Icinga
 ExecStartPost=/bin/sh -c 'journalctl --sync; journalctl -q -o cat _SYSTEMD_INVOCATION_ID=$$INVOCATION_ID | grep -c "not found in index" > /var/lib/ffmuc-rustic-index-errors; chmod 644 /var/lib/ffmuc-rustic-index-errors; exit 0'
 ExecStartPost=/usr/bin/touch /var/lib/ffmuc-rustic-last-success
+{%- if salt['config.get']('netbox:config_context:backup:own:enabled', False) %}
+# own repository: prune and check after the backup, on Sundays and on any day once the last good one is a week old.
+# The check reads 1/13 of the packs, a new part after each good run and the same one again after a failure (stays failed)
+ExecStartPost=/bin/sh -c 'm=/var/lib/ffmuc-rustic-last-maintenance; [ "$$(date +%%u)" = 7 ] || [ -n "$$(find $$m -mtime +6 2>/dev/null)" ] || exit 0; /usr/local/bin/rustic prune --max-repack 50GiB --max-unused 10%% && /usr/local/bin/rustic check --read-data --read-data-subset $$(($$(stat -c %%Y $$m) / 604800))/13 && touch $$m'
+{%- endif %}

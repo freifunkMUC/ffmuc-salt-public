@@ -80,6 +80,7 @@ backup-script:
 /etc/systemd/system/ffmuc-rustic-backup.service:
   file.managed:
     - source: salt://rustic/files/ffmuc-rustic-backup.service
+    - template: jinja
     - require:
       - file: backup-config
       - file: /usr/local/sbin/ffmuc-rustic-dumps.sh
@@ -89,6 +90,18 @@ ffmuc-rustic-last-success-seed:
   cmd.run:
     - name: touch /var/lib/ffmuc-rustic-last-success
     - creates: /var/lib/ffmuc-rustic-last-success
+
+{% if salt['config.get']('netbox:config_context:backup:own:enabled', False) %}
+# Icinga check_ffmuc_rustic reads the age of the weekly prune and check; seeded a week old: the first run prunes and checks too
+ffmuc-rustic-last-maintenance-seed:
+  cmd.run:
+    - name: touch -d '7 days ago' /var/lib/ffmuc-rustic-last-maintenance
+    - creates: /var/lib/ffmuc-rustic-last-maintenance
+{% else %}
+# back on the shared repository nobody refreshes the marker: without this Icinga would alert on its age
+/var/lib/ffmuc-rustic-last-maintenance:
+  file.absent
+{% endif %}
 
 /etc/systemd/system/ffmuc-rustic-backup.timer:
   file.managed:
@@ -119,6 +132,7 @@ ffmuc-backup-timer-enable:
 /etc/systemd/system/ffmuc-rustic-backup-cleaner.service:
   file.managed:
     - source: salt://rustic/files/ffmuc-rustic-backup-cleaner.service
+    - template: jinja
     - require:
       - file: backup-config
     - require_in:
@@ -159,6 +173,7 @@ ffmuc-backup-cleaner-timer-enable:
 /etc/systemd/system/ffmuc-rustic-check.service:
   file.managed:
     - source: salt://rustic/files/ffmuc-rustic-check.service
+    - template: jinja
     - require:
       - file: backup-config
     - require_in:

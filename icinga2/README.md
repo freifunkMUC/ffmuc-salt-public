@@ -101,7 +101,8 @@ Beyond `gateway-interfaces`/`gateway-daemons` (`services/gateway-extra.conf`, `c
 
 - `ffmuc_rustic` (`plugins/check_ffmuc_rustic`): CRITICAL when `ffmuc-rustic-backup.service` is failed or the last
   successful run (`/var/lib/ffmuc-rustic-last-success`, touched by the unit after `backup` and `forget`) is older than
-  54 h, WARNING after 30 h; WARNING when the last run logged "not found in index" (`/var/lib/ffmuc-rustic-index-errors`, written by the unit). Hosts with the NetBox tag `backup`. `ffmuc_dumps` stays as it is.
+  54 h, WARNING after 30 h; WARNING when the last run logged "not found in index" (`/var/lib/ffmuc-rustic-index-errors`, written by the unit); on hosts with their own repository also WARNING/CRITICAL when the weekly prune and check
+  (`/var/lib/ffmuc-rustic-last-maintenance`) last succeeded 9/16 days ago. Hosts with the NetBox tag `backup`. `ffmuc_dumps` stays as it is.
   Also CRITICAL when `ffmuc-rustic-check.service` or `ffmuc-rustic-backup-cleaner.service` is failed, and WARNING when the
   enabled data check last succeeded 8 days ago or more (`/var/lib/ffmuc-rustic-check-last-success`).
 - `tuwunel_backup` (`plugins/check_tuwunel_backup`): age of the newest backup in `/srv/docker/tuwunel/backups`

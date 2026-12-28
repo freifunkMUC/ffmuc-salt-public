@@ -6,6 +6,10 @@ Type=oneshot
 Nice=19
 IOSchedulingClass=idle
 TimeoutStartSec=12h
-ExecStart=/usr/local/bin/rustic check --read-data --read-data-subset 1%
+{%- if salt['config.get']('netbox:config_context:backup:own:enabled', False) %}
+# host with its own repository: keep serving the shared one through the profile "old" while that file exists
+ExecCondition=/usr/bin/test -f /root/.config/rustic/old.toml
+{%- endif %}
+ExecStart=/usr/local/bin/rustic{{ ' -P old' if salt['config.get']('netbox:config_context:backup:own:enabled', False) else '' }} check --read-data --read-data-subset 1%
 # Icinga check_ffmuc_rustic reads the mtime
 ExecStartPost=/usr/bin/touch /var/lib/ffmuc-rustic-check-last-success
