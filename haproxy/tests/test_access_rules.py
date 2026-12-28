@@ -50,6 +50,7 @@ def render():
     values = {
         "netbox:site:name": "MUC01",
         "netbox:config_context:haproxy:admin_networks": [ADMIN + "/32"],
+        "netbox:config_context:haproxy:flow_addresses": ["198.51.100.9", "2001:db8:1225::/64"],
     }
     salt = {
         "config.get": lambda key, default="": values.get(key, default),
@@ -141,6 +142,7 @@ class AccessRuleTest(unittest.TestCase):
 
     def request(self, host, target, body=None, headers=None, source="127.0.0.1"):
         """Send the request target exactly as written."""
+        body = body.encode() if isinstance(body, str) else body
         conn = http.client.HTTPConnection(
             "127.0.0.1", self.port, timeout=5, source_address=(source, 0)
         )
@@ -153,7 +155,7 @@ class AccessRuleTest(unittest.TestCase):
                 conn.putheader(name, value)
             if body is not None:
                 conn.putheader("Content-Length", str(len(body)))
-            conn.endheaders(body.encode() if body is not None else None)
+            conn.endheaders(body)
             response = conn.getresponse()
             response.read()
             return response.status, response.headers.get("X-Path")
@@ -338,7 +340,7 @@ class AccessRuleTest(unittest.TestCase):
     def test_grafana_query_contents(self):
         stats, path = "stats.ffmuc.net", "/api/ds/query"
         flux = '{"queries":[{"query":"%s"}]}'
-        flow = '{"queries":[{"dimensions":["%s"],"expression":"SrcAddr = 192.0.2.1"}]}'
+        flow = '{"queries":[{"dimensions":["%s"],"expression":"SrcAddr = 5.1.66.255"}]}'
         for body in (
             flux
             % 'import \\"date\\"\\nimport \\"experimental/aggregate\\"\\nfrom(bucket: \\"a\\")',
@@ -360,6 +362,40 @@ class AccessRuleTest(unittest.TestCase):
             self.assert_denied(stats, (path,), body=body)
             self.assert_denied("map.ffmuc.net", ("/grafana" + path,), body=body)
             self.assert_forwarded(stats, (path,), body=body, source=ADMIN)
+
+    def test_grafana_flow_filters(self):
+        stats, path = "stats.ffmuc.net", "/api/ds/query"
+        flow = '{"queries":[{"dimensions":["DstAS"],"expression":"%s"}]}'
+        for filters in (
+            "InIfBoundary = external",
+            "OutIfBoundary = external\\nAND (SrcAddr = 5.1.66.255 OR SrcAddr = 2001:678:ed0:f000::)",
+            "DstAddr IN (5.1.66.255, 185.150.99.255, 2001:678:e68:f000::) AND DstPort = 443",
+            'SrcAddr = 198.51.100.9 AND Proto = \\"UDP\\"',
+            "DstAddr << 2001:db8:1225::/64 AND SrcAS = AS64500",
+        ):
+            self.assert_forwarded(stats, (path,), body=flow % filters)
+        influx = """{"queries":[{"query":"SELECT x FROM y WHERE agent = '192.0.2.1'"}]}"""
+        self.assert_forwarded(stats, (path,), body=influx)
+        for filters in (
+            "SrcAddr = 192.0.2.1",
+            "srcaddr=\\n192.0.2.1",
+            "DstAddr IN (5.1.66.255, 192.0.2.1)",
+            "DstAddr IN (5.1.66.255,\\t2001:db8::1)",
+            "DstAddr << 5.1.66.255/8",
+            "DstAddr << 2001:db8:1225::/48",
+            "DstAddr = 2001:678:ed0:f000::1",
+            "SrcAddr = ::ffff:192.0.2.1",
+            "DstAddr << ::/1",
+            'Proto = \\"UDP\\" AND SrcAddr = 192.0.2.1',
+            "A" * 50000 + " OR SrcAddr = 192.0.2.1",
+            'SrcNetName = \\"x\\"',
+        ):
+            body = flow % filters
+            self.assert_denied(stats, (path,), body=body)
+            self.assert_denied("map.ffmuc.net", ("/grafana" + path,), body=body)
+            self.assert_forwarded(stats, (path,), body=body, source=ADMIN)
+        folded = flow.replace("expression", "expre\u017f\u017fion") % "DstPort = 1"
+        self.assert_denied(stats, (path,), body=folded)
 
     def test_meet_and_matrix_unaffected(self):
         self.assert_forwarded(
