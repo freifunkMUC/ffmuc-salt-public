@@ -267,6 +267,12 @@ class AccessRuleTest(unittest.TestCase):
             "/api/datasources/proxy/1/query?q=x",
             "/api/datasources/proxy/uid/abc/query",
             "/api/datasources/uid/abc",
+            "/api/datasources/uid/abc/health",
+            "/api/datasources/uid/abc/resources/x",
+            "/api/datasources/uid/abc/resources/x/y?z=1",
+            "/api/datasources/uid/abc//%72esources/x",
+            "/api/datasources/uid%2Fabc%2Fresources/x",
+            "/API/Datasources/uid/abc/resources/x",
         )
         for headers in (
             {},
@@ -276,11 +282,6 @@ class AccessRuleTest(unittest.TestCase):
             self.assert_denied("stats.ffmuc.net", targets, headers=headers)
         self.assert_denied("stats.ffmuc.net.", targets[:1])
         self.assert_forwarded("stats.ffmuc.net", targets, source=ADMIN)
-        resource = ("/api/datasources/uid/abc/resources/x",)
-        self.assert_denied("stats.ffmuc.net", resource)
-        self.assert_forwarded(
-            "stats.ffmuc.net", resource, headers={"Cookie": "grafana_session=x"}
-        )
 
     def test_grafana_queries(self):
         chart = (
