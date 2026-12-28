@@ -112,6 +112,9 @@ protocol kernel {
                 export filter {
                         {%- if role == 'parker-gateway' %}
                         if proto = "parker_nat64_v6" then reject;
+                        # Unreachable route for the whole Parker range. All node routes are
+                        # more specific, so it only matches addresses without a node.
+                        if proto = "parker_range" then accept;
                         # Node /63s of the other pgw of this site (iBGP). Without them,
                         # the kernel sends this traffic back to the upstream (loop).
                         # Metric 2048 is higher than the wg-nodes route of wgkex (1024),
