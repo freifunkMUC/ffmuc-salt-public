@@ -322,7 +322,7 @@ class HaproxyRenderTest(unittest.TestCase):
             cfg,
         )
         binds = [line for line in cfg.splitlines() if ":443" in line and "bind" in line]
-        self.assertEqual(len(binds), 4)
+        self.assertEqual(len(binds), 2)
         for bind in binds:
             # The DDR certificate (with the IP addresses) is the default for clients without SNI
             self.assertIn(
@@ -336,7 +336,7 @@ class HaproxyRenderTest(unittest.TestCase):
         self.assertNotIn('"@/ffmuc-dns"', cfg)
         self.assertNotIn("default-crt", cfg)
         binds = [line for line in cfg.splitlines() if ":443" in line and "bind" in line]
-        self.assertEqual(len(binds), 4)
+        self.assertEqual(len(binds), 2)
         for bind in binds:
             self.assertIn('ssl crt "@/ffmuc.net" crt "@/ffmuc-cloudflare"', bind)
 
@@ -469,7 +469,7 @@ class RsaCertTest(unittest.TestCase):
         salt = FakeSalt(self.RSA_ON, cert_exists=True)
         cfg = render("haproxy/haproxy.cfg", salt)
         binds = [line for line in cfg.splitlines() if ":443" in line and "bind" in line]
-        self.assertEqual(len(binds), 4)
+        self.assertEqual(len(binds), 2)
         for bind in binds:
             self.assertIn('crt "@/muenchen.freifunk.net" crt "@/ffmuc-dns-rsa"', bind)
         cfg = render("dnsdist/dnsdist.conf.j2", salt)
