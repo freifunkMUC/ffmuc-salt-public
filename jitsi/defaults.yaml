@@ -98,6 +98,11 @@ jitsi:
 
   jitsi_meet_prosody:
     version: 1.0.9008-1
+    # Per version, from https://download.jitsi.org/stable/Packages; add the new one before raising the version
+    sha256:
+      1.0.9008-1: 7c814c70ceb6bcb4c296db79593a08ab20f56c5c4dc99d0fd41ba32f9377a9f1
+      1.0.9644-1: 7306cb96de0679aeb6ca3d7eecca2949a79a98bee13049536c94716b07d4c221
+      1.0.9754-1: 747d1f02deec3a600d183840487b5a729ac8fdf08bf3e1accd20040a5d4123ed
 
   turn:
     secret: "THIS_IS_SUPER_SECRET_TURN"
