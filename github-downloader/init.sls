@@ -88,11 +88,17 @@ ffmuc-xrx500-downloader-timer:
 {% endif %}
 
 # Keeps the newest releases per kind and everything a link passes through; removes nothing while a link is broken.
-{%- for unit in ["service", "timer"] %}
-/etc/systemd/system/ffmuc-firmware-prune.{{ unit }}:
+/etc/systemd/system/ffmuc-firmware-prune.service:
   file.managed:
-    - source: salt://github-downloader/ffmuc-firmware-prune.{{ unit }}
-{%- endfor %}
+    - source: salt://github-downloader/ffmuc-firmware-prune.service
+
+{#- One mirror a day, by the number in the host name: the others still hold what a run should not have removed. #}
+/etc/systemd/system/ffmuc-firmware-prune.timer:
+  file.managed:
+    - source: salt://github-downloader/ffmuc-firmware-prune.timer.jinja
+    - template: jinja
+    - context:
+        day: {{ ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][(grains.id[12:13] | int + 4) % 7] }}
 
 systemd-reload-ffmuc-firmware-prune:
   cmd.run:
