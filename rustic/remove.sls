@@ -6,6 +6,10 @@
 /root/.config/rustic/rustic.toml:
   file.absent
 
+# profile of the shared repository, kept by hosts that moved to their own one
+/root/.config/rustic/old.toml:
+  file.absent
+
 /usr/local/sbin/rustic-backup.sh:
   file.absent
 
