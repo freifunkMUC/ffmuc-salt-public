@@ -87,6 +87,8 @@ object Host "{{ node_id }}" {
 	vars.disk_cfree = "10%"
 	{%- endif %}
 
+	vars.disk_inode_wfree = "15%"
+	vars.disk_inode_cfree = "5%"
 	vars.disk_units = "GB"
 	# All local filesystems, one service
 	vars.disks["disk"] = {

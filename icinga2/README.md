@@ -97,6 +97,17 @@ Beyond `gateway-interfaces`/`gateway-daemons` (`services/gateway-extra.conf`, `c
 - `gateway-batman` (`check_gateway_batman`, through sudo): every `bat-<domain>` in gw_mode `server` and with neighbours; CRITICAL on none (with two gateways a domain without nodes only sees the other one; header line of `batctl n` not counted).
 - `gateway-wg-peers` (`check_gateway_wg_peers`): share of `wg-*` peers with a handshake in 300 s; WARNING below 80 %, CRITICAL below 50 % (judged from 50 peers up).
 
+## Hardware and units
+
+- `ipmi` (`plugins/check_ffmuc_ipmi`, through sudo): power supplies and fans of the vm-hosts from the BMC. CRITICAL when a
+  supply has no mains, is missing or reports a failure, when a fan is out of its limits, or when fewer than two supplies or
+  seven fans report.
+- `hardware` (`plugins/check_ffmuc_hardware`): CRITICAL when a software RAID misses a disk or an ext4 file system has
+  recorded errors; on the guardians the CPU temperature (75/80 °C). Every host with an agent.
+- `failed-units` (`check_systemd_units --failed`): any failed systemd unit. `systemctl reset-failed <unit>` clears one that no
+  longer matters.
+- `disk` also looks at free inodes (WARNING below 15 %, CRITICAL below 5 %).
+
 ## Backups and heartbeat
 
 - `ffmuc_rustic` (`plugins/check_ffmuc_rustic`): CRITICAL when `ffmuc-rustic-backup.service` is failed or the last

@@ -37,3 +37,6 @@ nagios	ALL=NOPASSWD:	/usr/sbin/asterisk -rx pjsip show registrations
 
 # UniFi OS Server: container health of the rootless user (no arguments allowed)
 nagios	ALL=NOPASSWD:	/usr/local/share/monitoring-plugins/check_uosserver ""
+
+# Power supplies and fans from the BMC (no arguments allowed)
+nagios	ALL=NOPASSWD:	/usr/local/share/monitoring-plugins/check_ffmuc_ipmi ""

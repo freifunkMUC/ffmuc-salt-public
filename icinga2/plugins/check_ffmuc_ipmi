@@ -1,0 +1,74 @@
+#!/usr/bin/python3
+#
+# Icinga plugin: power supplies and fans of a server from its BMC (ipmitool, needs root).
+# CRITICAL when a power supply has no mains or reports a failure, when a fan is
+# out of its limits, or when fewer than SUPPLIES or FANS of them report.
+#
+
+import re
+import subprocess
+import sys
+
+OK, CRITICAL, UNKNOWN = 0, 2, 3
+SUPPLIES, FANS = 2, 7  # every vm-host has two supplies and seven front fans
+PSU_BAD = re.compile(r"AC lost|failure|out-of-range|config error|inactive", re.I)
+
+
+def rows(text):
+    """Name, status and reading of each line of `ipmitool sdr type`."""
+    for line in text.splitlines():
+        cols = [c.strip() for c in line.split("|")]
+        if len(cols) == 5:
+            yield cols[0], cols[2], cols[4]
+
+
+def judge(psu, fan):
+    bad = []
+    detect = 0
+    for name, status, reading in rows(psu):
+        if PSU_BAD.search(reading):
+            bad.append(f"{name}: {reading}")
+        elif name.endswith("PWR Detect"):
+            detect += 1
+            if "Presence detected" not in reading:
+                bad.append(f"{name}: not present")
+        elif status not in ("ok", "ns"):
+            bad.append(f"{name}: {status} {reading}")
+    turning = 0
+    for name, status, reading in rows(fan):
+        rpm = re.fullmatch(r"(\d+) RPM", reading)
+        if status not in ("ok", "ns"):
+            bad.append(f"{name}: {status} {reading}")
+        elif rpm and int(rpm.group(1)) > 0:
+            turning += 1
+        elif rpm or reading not in ("", "Transition to OK", "No Reading"):
+            bad.append(f"{name}: {reading}")
+    if not detect:
+        return UNKNOWN, "UNKNOWN - no power supply sensors"
+    if detect < SUPPLIES:
+        bad.append(f"only {detect} of {SUPPLIES} power supplies report")
+    if turning < FANS and not any("RPM" in b for b in bad):
+        bad.append(f"only {turning} of {FANS} fans report")
+    if bad:
+        return CRITICAL, "CRITICAL - " + ", ".join(bad[:6])
+    return OK, f"OK - {detect} power supplies, {turning} fans"
+
+
+def sdr(kind):
+    return subprocess.run(
+        ["/usr/bin/ipmitool", "sdr", "type", kind],
+        capture_output=True, text=True, timeout=25, check=True,
+    ).stdout
+
+
+def main():
+    try:
+        state, message = judge(sdr("Power Supply"), sdr("Fan"))
+    except (OSError, subprocess.SubprocessError) as err:
+        state, message = UNKNOWN, f"UNKNOWN - ipmitool failed: {err}"
+    print(message)
+    return state
+
+
+if __name__ == "__main__":
+    sys.exit(main())
