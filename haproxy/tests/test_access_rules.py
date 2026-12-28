@@ -321,7 +321,7 @@ class AccessRuleTest(unittest.TestCase):
             ("broker.ffmuc.net", ("/metrics", "/%6Detrics", "//METRICS"), "/api/v2/x"),
             ("hedgedoc.ffmuc.net", ("/%6Detrics", "//status", "/Status"), "/AbC-d"),
             ("pixelpings.ffmuc.net", ("//admin", "/%61dmin", "/%6Detrics"), "/a.js"),
-            ("stats.ffmuc.net", ("/metrics", "/%6Detrics"), "/d/abc/x?orgId=1"),
+            ("stats.ffmuc.net", ("/metrics", "/%6Detrics"), "/d/abc/x?orgId=2"),
         ):
             self.assert_denied(host, targets)
             self.assert_forwarded(host, (public,))
@@ -395,6 +395,30 @@ class AccessRuleTest(unittest.TestCase):
         self.assert_forwarded(
             "stats.ffmuc.net", ("/api/ds/query",), body=statements[0], source=ADMIN
         )
+
+    def test_grafana_old_organisation_links(self):
+        def location(target, headers=None):
+            conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
+            try:
+                conn.request("GET", target, headers={"Host": "stats.ffmuc.net", **(headers or {})})
+                response = conn.getresponse()
+                response.read()
+                return response.status, response.headers.get("Location")
+            finally:
+                conn.close()
+
+        base = "https://stats.ffmuc.net"
+        for target, clean in (
+            ("/d/a/b?orgId=1", "/d/a/b?"),
+            ("/d/a/b?orgId=1&refresh=1m", "/d/a/b?refresh=1m"),
+            ("/d/a/b?var-x=1&orgId=1&from=now-1h", "/d/a/b?var-x=1&from=now-1h"),
+            ("//example.org/?orgId=1", "//example.org/?"),
+        ):
+            self.assertEqual(location(target), (302, base + clean))
+        for target in ("/d/a/b?orgId=10", "/d/a/b?x=orgId", "/d/a/b"):
+            self.assertEqual(location(target)[0], 200)
+        for headers in ({"Cookie": "grafana_session=x"}, {"Authorization": "Bearer x"}):
+            self.assertEqual(location("/d/a/b?orgId=1", headers)[0], 200)
 
     def test_grafana_query_endpoints(self):
         stats = "stats.ffmuc.net"
