@@ -259,6 +259,27 @@ class AccessRuleTest(unittest.TestCase):
             self.assert_forwarded(host, (public,))
         self.assert_forwarded("hedgedoc.ffmuc.net", ("/Status2026", "/metrics-notes"))
 
+    def test_grafana_alerting_admin_only(self):
+        targets = (
+            "/api/alertmanager/grafana/api/v2/silences",
+            "/api/ruler/grafana/api/v1/rules",
+            "/api/v1/provisioning/contact-points",
+            "//api/v1/%70rovisioning/alert-rules",
+            "/API/Ruler/grafana/api/v1/rules",
+            "/apis/rules.alerting.grafana.app/v0alpha1/namespaces/default/alertrules",
+            "/apis/notifications.alerting.grafana.app/v1beta1/namespaces/default/receivers",
+        )
+        self.assert_denied("stats.ffmuc.net", targets)
+        self.assert_forwarded("stats.ffmuc.net", targets[:1], source=ADMIN)
+        self.assert_forwarded(
+            "stats.ffmuc.net",
+            (
+                "/api/prometheus/grafana/api/v1/rules",
+                "/api/annotations?limit=1",
+                "/apis/dashboard.grafana.app/v2/namespaces/default/dashboards/a/dto",
+            ),
+        )
+
     def test_grafana_datasources(self):
         targets = (
             "/api/datasources",
