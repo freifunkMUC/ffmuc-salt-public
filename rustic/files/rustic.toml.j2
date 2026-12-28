@@ -2,6 +2,15 @@
 {#- backup.own with enabled (per host): repository, bucket and key of this host alone; else the shared repository #}
 {%- set own = salt['config.get']('netbox:config_context:backup:own', {}) %}
 {%- set own_repo = own.get('enabled', False) %}
+{#- an incomplete or wrong backup.own fails the state here, so the file, the unit and the backups stay as they were #}
+{%- if own_repo %}
+{%- set own_bucket = own.get('bucket') or {} %}
+{%- if not (own.get('password') and own.get('keyid') and own.get('application_key') and own_bucket.get('name') and own_bucket.get('id')) %}
+{{ raise('backup.own is enabled but a value is missing or empty') }}
+{%- elif own_bucket['name'] == salt['config.get']('netbox:config_context:backup:bucket:name', '') or own_bucket['id'] == salt['config.get']('netbox:config_context:backup:bucket:id', '') %}
+{{ raise('backup.own must not use the bucket of the shared repository') }}
+{%- endif %}
+{%- endif %}
 [repository]
 repository = "opendal:b2" # just specify the opendal service here
 {%- if own_repo %}

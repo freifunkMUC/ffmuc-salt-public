@@ -92,10 +92,10 @@ ffmuc-rustic-last-success-seed:
     - creates: /var/lib/ffmuc-rustic-last-success
 
 {% if salt['config.get']('netbox:config_context:backup:own:enabled', False) %}
-# Icinga check_ffmuc_rustic reads the age of the weekly prune and check; seeded once like the marker above
+# Icinga check_ffmuc_rustic reads the age of the weekly prune and check; seeded a week old: the first run prunes and checks too
 ffmuc-rustic-last-maintenance-seed:
   cmd.run:
-    - name: touch /var/lib/ffmuc-rustic-last-maintenance
+    - name: touch -d '7 days ago' /var/lib/ffmuc-rustic-last-maintenance
     - creates: /var/lib/ffmuc-rustic-last-maintenance
 {% else %}
 # back on the shared repository nobody refreshes the marker: without this Icinga would alert on its age

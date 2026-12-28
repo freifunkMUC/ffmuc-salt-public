@@ -56,7 +56,7 @@ if [ "$(systemctl is-enabled ffmuc-rustic-check.timer 2>/dev/null)" = "enabled" 
     exit 1
   fi
 fi
-# hosts with their own repository prune and check it on Sundays; the unit touches this file afterwards
+# hosts with their own repository prune and check it weekly; the unit touches this file afterwards
 P=/var/lib/ffmuc-rustic-last-maintenance
 if [ -e "$P" ]; then
   page=$(( ($(date +%s) - $(stat -c %Y "$P")) / 86400 ))

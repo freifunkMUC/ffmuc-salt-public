@@ -18,7 +18,7 @@ ExecStart=/bin/sh -c '/usr/local/bin/rustic forget || { sleep 300; /usr/local/bi
 ExecStartPost=/bin/sh -c 'journalctl --sync; journalctl -q -o cat _SYSTEMD_INVOCATION_ID=$$INVOCATION_ID | grep -c "not found in index" > /var/lib/ffmuc-rustic-index-errors; chmod 644 /var/lib/ffmuc-rustic-index-errors; exit 0'
 ExecStartPost=/usr/bin/touch /var/lib/ffmuc-rustic-last-success
 {%- if salt['config.get']('netbox:config_context:backup:own:enabled', False) %}
-# own repository: prune and check (1 % of the data) after the backup, on Sundays and on any day once the last good one
-# is a week old (a failed or missed Sunday is repeated the next night); Icinga reads the unit state and the marker age
-ExecStartPost=/bin/sh -c '[ "$$(date +%%u)" = 7 ] || [ -n "$$(find /var/lib/ffmuc-rustic-last-maintenance -mtime +6 2>/dev/null)" ] || exit 0; /usr/local/bin/rustic prune --max-repack 50GiB --max-unused 10%% && /usr/local/bin/rustic check --read-data --read-data-subset 1%% && touch /var/lib/ffmuc-rustic-last-maintenance'
+# own repository: prune and check after the backup, on Sundays and on any day once the last good one is a week old.
+# The check reads 1/13 of the packs, a new part after each good run and the same one again after a failure (stays failed)
+ExecStartPost=/bin/sh -c 'm=/var/lib/ffmuc-rustic-last-maintenance; [ "$$(date +%%u)" = 7 ] || [ -n "$$(find $$m -mtime +6 2>/dev/null)" ] || exit 0; /usr/local/bin/rustic prune --max-repack 50GiB --max-unused 10%% && /usr/local/bin/rustic check --read-data --read-data-subset $$(($$(stat -c %%Y $$m) / 604800))/13 && touch $$m'
 {%- endif %}
