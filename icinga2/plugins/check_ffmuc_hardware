@@ -1,0 +1,61 @@
+#!/usr/bin/python3
+#
+# Icinga plugin: what the kernel knows about the hardware, read from /sys without root.
+# CRITICAL when a software RAID misses a disk or an ext4 file system has recorded
+# errors (`tune2fs -l`, cleared by e2fsck). On a Raspberry Pi also the CPU
+# temperature: WARNING from 75 °C, CRITICAL from 80 °C, where it throttles.
+# A host without any of these is OK.
+#
+
+import pathlib
+import sys
+
+OK, WARNING, CRITICAL = 0, 1, 2
+LABEL = ("OK", "WARNING", "CRITICAL")
+
+
+def read(path):
+    try:
+        return path.read_text().strip()
+    except OSError:
+        return ""
+
+
+def judge(sys_dir):
+    state, bad, good, perf = OK, [], [], []
+    raids = sorted(sys_dir.glob("block/md*/md/degraded"))
+    for path in raids:
+        missing = read(path)
+        if missing not in ("", "0"):
+            state = CRITICAL
+            bad.append(f"RAID {path.parts[-3]} misses {missing} disk(s)")
+    systems = sorted(sys_dir.glob("fs/ext4/*/errors_count"))
+    for path in systems:
+        errors = read(path)
+        if errors not in ("", "0"):
+            state = CRITICAL
+            bad.append(f"{errors} file system errors on {path.parts[-2]}")
+    for zone in sorted(sys_dir.glob("class/thermal/thermal_zone*")):
+        value = read(zone / "temp")
+        if read(zone / "type") != "cpu-thermal" or not value.isdigit():
+            continue
+        degrees = int(value) // 1000
+        perf.append(f"temperature={degrees};75;80")
+        if degrees >= 75:
+            state = max(state, CRITICAL if degrees >= 80 else WARNING)
+            bad.append(f"CPU at {degrees} °C")
+        else:
+            good.append(f"CPU at {degrees} °C")
+    good = [f"{len(raids)} RAIDs", f"{len(systems)} ext4 file systems", *good]
+    message = f"{LABEL[state]} - " + ", ".join(bad or good)
+    return state, message + (" | " + " ".join(perf) if perf else "")
+
+
+def main():
+    state, message = judge(pathlib.Path("/sys"))
+    print(message)
+    return state
+
+
+if __name__ == "__main__":
+    sys.exit(main())
