@@ -720,6 +720,22 @@ TELEGRAM_TOKEN = [[NODE_ALERT_TELEGRAM_TOKEN]]
 """
 
 [[stack]]
+name = "docker07-parsedmarc"
+tags = ["ffmuc"]
+deploy = false
+[stack.config]
+poll_for_updates = true
+server = "docker07"
+project_name = "parsedmarc"
+repo = "freifunkMUC/ffmuc-salt-public"
+branch = "main"
+run_directory = "stacks/docker07/parsedmarc"
+file_paths = ["compose.yaml"]
+environment = """
+IMAP_PASSWORD = [[PARSEDMARC_IMAP_PASSWORD]]
+"""
+
+[[stack]]
 name = "docker07-uisp"
 tags = ["ffmuc"]
 deploy = false

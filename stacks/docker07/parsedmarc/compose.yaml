@@ -1,0 +1,60 @@
+---
+# DMARC and SMTP TLS reports from the mailbox dmarc-reports@fnmuc.net to Graylog.
+# Anyone can mail an attachment there: parsedmarc has no internet, only the two relays.
+services:
+  parsedmarc:
+    # renovate: datasource=docker depName=ghcr.io/domainaware/parsedmarc
+    image: ghcr.io/domainaware/parsedmarc:11.3.0@sha256:77578ac05e6bbeaf1ecd62ab5dd06fdd4c9aa32231037dadf184f8d076196cbe
+    restart: unless-stopped
+    depends_on: [relay-imap, relay-gelf]
+    read_only: true
+    tmpfs: ["/tmp:size=64m,noexec,nosuid"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    memswap_limit: 512m
+    cpus: 1
+    pids_limit: 64
+    networks: [isolated]
+    environment:
+      PARSEDMARC_GENERAL_SAVE_AGGREGATE: "true"
+      PARSEDMARC_GENERAL_SAVE_SMTP_TLS: "true"
+      PARSEDMARC_GENERAL_SAVE_FAILURE: "false"  # may contain parts of real mails
+      PARSEDMARC_GENERAL_OFFLINE: "true"  # no lookups for names in a report
+      PARSEDMARC_GENERAL_SILENT: "true"
+      PARSEDMARC_IMAP_HOST: mail01.fnmuc.net
+      PARSEDMARC_IMAP_PORT: "993"
+      PARSEDMARC_IMAP_USER: dmarc-reports@fnmuc.net
+      PARSEDMARC_IMAP_PASSWORD: ${IMAP_PASSWORD:?}
+      PARSEDMARC_MAILBOX_WATCH: "true"
+      PARSEDMARC_MAILBOX_ARCHIVE_FOLDER: Archive
+      PARSEDMARC_GELF_HOST: relay-gelf
+      PARSEDMARC_GELF_PORT: "12201"
+      PARSEDMARC_GELF_MODE: tcp
+
+  relay-imap: &relay
+    image: alpine/socat:1.8.1.3@sha256:c20bdf9720e300a0bf4995b28f795e45ff76ad1ad154a659e8e5f4e8e91e9ef6
+    restart: unless-stopped
+    user: "65534:65534"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 32m
+    cpus: 0.2
+    pids_limit: 32
+    command: ["TCP-LISTEN:993,fork,reuseaddr,max-children=8", "TCP:mail01-v4.fnmuc.net:993,connect-timeout=5"]
+    networks:
+      isolated:
+        aliases: [mail01.fnmuc.net]  # so that the certificate matches
+      default: {}
+
+  relay-gelf:
+    <<: *relay
+    command: ["TCP-LISTEN:12201,fork,reuseaddr,max-children=8", "TCP:10.8.0.15:12201,connect-timeout=5"]
+    networks:
+      isolated: {}
+      default: {}
+
+networks:
+  isolated:
+    internal: true
