@@ -2,7 +2,7 @@
 {%- if 'backup' in salt['pillar.get']('netbox:tag_list', []) and grains.osarch in ['amd64', 'arm64'] -%}
 
 {#- renovate: datasource=github-releases depName=rustic-rs/rustic #}
-{%- set rustic_release = "v0.12.0" %}
+{%- set rustic_release = "v0.12.1" %}
 {%- if grains.osarch == 'arm64' %}
 {%- set rustic_asset = "aarch64-unknown-linux-musl" %}
 {%- set rustic_hash = "192d0701216edecba4d523b5ce0e1183b3904140791789ee4974bf70b41b483b" %}
