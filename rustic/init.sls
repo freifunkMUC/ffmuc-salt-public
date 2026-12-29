@@ -2,13 +2,13 @@
 {%- if 'backup' in salt['pillar.get']('netbox:tag_list', []) and grains.osarch in ['amd64', 'arm64'] -%}
 
 {#- renovate: datasource=github-releases depName=rustic-rs/rustic #}
-{%- set rustic_release = "v0.12.0" %}
+{%- set rustic_release = "v0.12.1" %}
 {%- if grains.osarch == 'arm64' %}
 {%- set rustic_asset = "aarch64-unknown-linux-musl" %}
-{%- set rustic_hash = "192d0701216edecba4d523b5ce0e1183b3904140791789ee4974bf70b41b483b" %}
+{%- set rustic_hash = "4bf9b5286ca9c43b8659e29fac864f63890ef04326b0e0ae4b0674e4fa466784" %}
 {%- else %}
 {%- set rustic_asset = "x86_64-unknown-linux-musl" %}
-{%- set rustic_hash = "c7dc0772bb6e81f9acdcd7c2642c076c99455b20e3a57b2dfc1b7caee0035184" %}
+{%- set rustic_hash = "b1b9adaa4f41b4ebf52d4e1309e1715495bf5759afe6740d203dadbd400ee346" %}
 {%- endif %}
 rustic-release:
   archive.extracted:
