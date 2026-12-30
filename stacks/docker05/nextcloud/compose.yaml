@@ -71,7 +71,6 @@ services:
       # Redis; redis.config.php (image version) and the session handler read REDIS_HOST_PASSWORD
       - REDIS_HOST=redis
       - REDIS_HOST_PASSWORD=${REDIS_PASSWORD}
-      - NC_default_phone_region=DE
       # Read by the image's smtp.config.php; the mail server only accepts the login itself as sender
       - SMTP_HOST=mail01-v4.fnmuc.net
       - SMTP_PORT=465
@@ -83,8 +82,11 @@ services:
     volumes:
       - /srv/docker/nextcloud/data:/var/www/html
       - ./config/zz-docker.conf:/usr/local/etc/php-fpm.d/zz-docker.conf
+      - ./config/php-opcache.ini:/usr/local/etc/php/conf.d/zzz-opcache.ini:ro
       - ./config/ldap.conf:/etc/ldap/ldap.conf
       - ./config/proxy.config.php:/var/www/html/config/proxy.config.php:ro
+      - ./config/defaults.config.php:/var/www/html/config/defaults.config.php:ro
+      - ./config/audit.config.php:/var/www/html/config/audit.config.php:ro
     networks:
       - default
     healthcheck:
@@ -120,7 +122,6 @@ services:
       - MYSQL_HOST=db
       - REDIS_HOST=redis
       - REDIS_HOST_PASSWORD=${REDIS_PASSWORD}
-      - NC_default_phone_region=DE
       # Read by the image's smtp.config.php; the mail server only accepts the login itself as sender
       - SMTP_HOST=mail01-v4.fnmuc.net
       - SMTP_PORT=465
@@ -133,6 +134,8 @@ services:
       - /srv/docker/nextcloud/data:/var/www/html
       - ./config/ldap.conf:/etc/ldap/ldap.conf
       - ./config/proxy.config.php:/var/www/html/config/proxy.config.php:ro
+      - ./config/defaults.config.php:/var/www/html/config/defaults.config.php:ro
+      - ./config/audit.config.php:/var/www/html/config/audit.config.php:ro
       # run by the Komodo procedure docker05-nextcloud-app-update
       - ./app-update.sh:/app-update.sh:ro
     networks:
@@ -164,7 +167,7 @@ services:
       - ./nginx.conf:/etc/nginx/nginx.conf:ro
       - /tmp
     volumes_from:
-      - app
+      - app:ro
     restart: unless-stopped
     networks:
       - default
