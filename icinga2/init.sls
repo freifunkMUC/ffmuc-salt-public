@@ -502,7 +502,30 @@ Cleanup /etc/icinga2/zones.d/master/ffmuc-conf.d/hosts/generated/:
       - service: icinga2-service
 {%- endif %}
 
+{%- if salt['pillar.get']('netbox:config_context:icinga2:site_parents', false) %}
+# Parent hosts per site and their dependencies (NetBox config context icinga2.site_parents)
+/etc/icinga2/zones.d/master/ffmuc-conf.d/hosts/generated/sites.conf:
+  file.managed:
+    - source: salt://icinga2/site.conf.jinja
+    - template: jinja
+    - require:
+      - file: Create /etc/icinga2/zones.d/master/ffmuc-conf.d/hosts/generated/
+    - require_in:
+      - file: Cleanup /etc/icinga2/zones.d/master/ffmuc-conf.d/hosts/generated/
+    - watch_in:
+      - service: icinga2-service
+{%- endif %}
+
 {%- endif %}{# config master only #}
+
+{%- if ha or salt['pillar.get']('netbox:config_context:icinga2:site_parents', false) %}
+# Plugin of the site parents; both masters run it
+/usr/local/share/monitoring-plugins/check_any_ping:
+  file.managed:
+    - source: salt://icinga2/files/check_any_ping
+    - mode: "0755"
+    - makedirs: True
+{%- endif %}
 
 {%- set heartbeat_url = salt['config.get']('netbox:config_context:icinga2:heartbeat_url', '') %}
 # URL for check_heartbeat (NetBox config context icinga2.heartbeat_url)

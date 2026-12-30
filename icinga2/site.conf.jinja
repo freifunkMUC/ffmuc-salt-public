@@ -1,0 +1,40 @@
+#
+# Parent hosts per site (Salt managed): one notification instead of one per host when a site is gone.
+#
+{%- import_yaml 'icinga2/sites.yaml' as sites %}
+
+object CheckCommand "ffmuc_any_ping" {
+	import "plugin-check-command"
+
+	command = [ FFHOPluginDir + "/check_any_ping", "$any_ping_addresses$" ]
+}
+{%- for site, addresses in sites.items() %}
+
+object Host "site-{{ site }}" {
+	import "generic-host"
+
+	display_name = "Site {{ site }}"
+	check_command = "ffmuc_any_ping"
+	vars.any_ping_addresses = "{{ addresses | join(' ') }}"
+	// hard before the hosts of the site are (1 min interval, 3 attempts)
+	check_interval = 20s
+	retry_interval = 10s
+	max_check_attempts = 2
+}
+{%- endfor %}
+
+apply Dependency "site" to Host {
+	parent_host_name = "site-" + host.vars.location
+	disable_notifications = true
+	states = [ Up ]
+
+	assign where host.vars.location in [ {% for site in sites %}"{{ site }}"{% if not loop.last %}, {% endif %}{% endfor %} ]
+}
+
+apply Dependency "site" to Service {
+	parent_host_name = "site-" + host.vars.location
+	disable_notifications = true
+	states = [ Up ]
+
+	assign where host.vars.location in [ {% for site in sites %}"{{ site }}"{% if not loop.last %}, {% endif %}{% endfor %} ]
+}
