@@ -195,10 +195,15 @@ After the first boot, sign the Nebula cert and accept the minion:
    the VM (before the first highstate).
 2. Read the public key over SSH on mgmt:
    `ssh root@<mgmt ip> cat /etc/nebula/host.pub > <id>.pub`.
-3. On the master, sign it with the Nebula IP from NetBox (`nebula0`):
-   `nebula-cert sign -ca-crt ca.crt -ca-key ca.key -in-pub <id>.pub -name <id> -ip <nebula ip>/23 -out-crt nebula/cert/new/<id>.crt`.
-4. Copy the cert to the host and move it in place in one step:
-   `scp <id>.crt root@<mgmt ip>:/etc/nebula/host.crt.tmp && ssh root@<mgmt ip> mv /etc/nebula/host.crt.tmp /etc/nebula/host.crt`.
+3. On the master, sign it with the Nebula IP from NetBox (`nebula0`), once as a
+   version 1 and once as a version 2 certificate. The CA key is encrypted and
+   not part of the file roots:
+   `nebula-cert sign -version <1|2> -ca-crt <ca dir>/ca-v2.crt -ca-key <ca dir>/ca-v2.key -in-pub <id>.pub -name <id> -networks <nebula ip>/23`,
+   with `-out-crt nebula/cert/new/<id>.crt` (version 1) and
+   `-out-crt nebula/cert/new/v2/<id>.crt` (version 2).
+4. Put both certificates, concatenated, on the host and move the file in place
+   in one step:
+   `cat nebula/cert/new/<id>.crt nebula/cert/new/v2/<id>.crt | ssh root@<mgmt ip> 'cat > /etc/nebula/host.crt.tmp && mv /etc/nebula/host.crt.tmp /etc/nebula/host.crt'`.
 5. Nebula and the minion start. Compare
    `ssh root@<mgmt ip> salt-call --local key.finger` with
    `salt-key -f <id>`, then `salt-key -a <id>`. Do not use autosign.
