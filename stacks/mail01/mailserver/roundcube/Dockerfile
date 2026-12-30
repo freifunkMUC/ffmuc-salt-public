@@ -1,6 +1,6 @@
 # Roundcube with the club's colours and logos: Elastic compiled again with _variables.less, the skin's own hook
 # for palette changes (skins/elastic/README.md); rebuilt on every Roundcube update, so the CSS always matches.
-FROM roundcube/roundcubemail:1.7.7-apache-nonroot@sha256:08d62844402bcfe6f35346ce673e87d269302760d6a2c33cf16686f9e86b9bc6 AS roundcube
+FROM roundcube/roundcubemail:1.7.7-apache-nonroot@sha256:5e9012161b16d30aca2bd426bfbceb618e4ee20743f655f21ef1a0ab0a037204 AS roundcube
 
 FROM node:26.15.1-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS skin
 # renovate: datasource=npm depName=less
