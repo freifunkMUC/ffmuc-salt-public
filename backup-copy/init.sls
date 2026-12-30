@@ -4,11 +4,13 @@
 # Context: backup_copy.source.{keyid,application_key} (B2 key with listBuckets, listFiles, readFiles only) and either
 # backup_copy.dest.path (local directory) or backup_copy.dest.sftp.{host,port,user,host_key,path}. For SFTP the key pair
 # is made on the host (/root/.config/ffmuc-backup-copy/id_ed25519.pub goes to the target account).
+# backup_copy.skip: list of buckets to leave alone, e.g. one whose repository was retired on purpose.
 # Rollback: backup_copy.enabled false and state.apply backup-copy (timer off, key file removed; the copy stays).
 #
 {%- set copy = salt['config.get']('netbox:config_context:backup_copy', {}) %}
 {%- set dir = '/root/.config/ffmuc-backup-copy' %}
 {%- if copy.get('enabled', False) and grains.osarch == 'amd64' %}
+{#- Renovate raises only the version: set the hash from the release's SHA256SUMS in the same PR. #}
 {#- renovate: datasource=github-releases depName=rclone/rclone #}
 {%- set rclone_release = "v1.76.1" %}
 {%- set rclone_hash = "76e009a1d5d9325eeec3f9e0f6140c48f7b06a8cc66cec4d8ce8f1024ffa6c31" %}
@@ -85,6 +87,7 @@ ffmuc-backup-copy-ssh-key:
     - template: jinja
     - context:
         dest: "{{ 'dest:' ~ sftp['path'] if sftp else dest['path'] }}"
+        skip: "{{ copy.get('skip', []) | join(' ') }}"
 
 /etc/systemd/system/ffmuc-backup-copy.timer:
   file.managed:

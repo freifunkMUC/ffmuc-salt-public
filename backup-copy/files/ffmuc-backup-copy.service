@@ -12,4 +12,5 @@ Environment=PATH=/usr/local/lib/ffmuc-backup-copy:/usr/sbin:/usr/bin:/sbin:/bin
 Environment=RCLONE_CONFIG=/root/.config/ffmuc-backup-copy/rclone.conf
 Environment=SRC=src:
 Environment=DEST={{ dest }}
+Environment="SKIP={{ skip }}"
 ExecStart=/usr/local/sbin/ffmuc-backup-copy.sh
