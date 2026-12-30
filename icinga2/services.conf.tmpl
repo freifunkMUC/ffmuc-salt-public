@@ -1,3 +1,4 @@
+{%- from 'icinga2/map.jinja' import ha, self_assign with context -%}
 /*
  * Service apply rules.
  *
@@ -79,7 +80,7 @@ apply Service "icinga" {
 
   check_command = "icinga"
 
-  assign where host.name == NodeName
+  {{ self_assign }}
 }
 
 apply Service "load" {
@@ -107,7 +108,7 @@ apply Service "procs" {
 
   check_command = "procs"
 
-  assign where host.name == NodeName
+  {{ self_assign }}
 }
 
 apply Service "swap" {
@@ -115,7 +116,7 @@ apply Service "swap" {
 
   check_command = "swap"
 
-  assign where host.name == NodeName
+  {{ self_assign }}
 }
 
 apply Service "users" {
@@ -123,7 +124,7 @@ apply Service "users" {
 
   check_command = "users"
 
-  assign where host.name == NodeName
+  {{ self_assign }}
 }
 
 

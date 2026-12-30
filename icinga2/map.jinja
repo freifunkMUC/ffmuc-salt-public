@@ -11,3 +11,7 @@
 {%- do masters.append({'name': second_master, 'host': 'icinga-muc01.ov.ffmuc.net', 'meet_address': 'second_master_address', 'overlay4': '10.8.0.49'}) %}
 {%- endif %}
 {%- set master_names = masters | map(attribute='name') | list %}
+{#- Checks of the master itself. With one master they sit on its NodeName host; with two, checks that only one
+    master has to run go to the host "icinga-vie01" (keeps their history), self checks to each master's own host. #}
+{%- set central = '"icinga-vie01"' if ha else 'NodeName' %}
+{%- set self_assign = 'command_endpoint = host.name\n  assign where host.vars.icinga_master' if ha else 'assign where host.name == NodeName' %}
