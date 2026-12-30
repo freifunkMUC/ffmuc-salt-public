@@ -132,6 +132,7 @@ services:
       - "traefik.docker.network=proxy"
     networks:
       - proxy
+    read_only: true
     cap_drop:
       - ALL
     security_opt:
