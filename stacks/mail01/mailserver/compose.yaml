@@ -112,6 +112,8 @@ services:
       - IMAP_HOST=IMAP.fnmuc.net
       - IMAP_PORT=143
       - IMAP_SOCKET=STARTTLS
+      # Without an empty host the service announces pop.<domain>, which has no DNS record.
+      - POP_HOST=
       # SMTP configuration (host mandatory to enable)
       - SMTP_HOST=SMTP.fnmuc.net
       - SMTP_PORT=587
@@ -119,7 +121,6 @@ services:
       # Apple mobile config identifiers (identifier mandatory to enable)
       - PROFILE_IDENTIFIER=net.fnmuc.autodiscover
       - PROFILE_UUID=64263270-c3c3-43f7-9a81-65b75184c831
-      - MAIL_UUID=1ec26cc6-7dc4-48bd-a2ef-d2a92e135201
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.autodiscover.entrypoints=https"
