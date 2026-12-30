@@ -71,12 +71,12 @@ services:
       # Redis; redis.config.php (image version) and the session handler read REDIS_HOST_PASSWORD
       - REDIS_HOST=redis
       - REDIS_HOST_PASSWORD=${REDIS_PASSWORD}
-      - NC_default_phone_region=DE
     volumes:
       - /srv/docker/nextcloud/data:/var/www/html
       - ./config/zz-docker.conf:/usr/local/etc/php-fpm.d/zz-docker.conf
       - ./config/ldap.conf:/etc/ldap/ldap.conf
       - ./config/proxy.config.php:/var/www/html/config/proxy.config.php:ro
+      - ./config/defaults.config.php:/var/www/html/config/defaults.config.php:ro
     networks:
       - default
     healthcheck:
@@ -112,11 +112,11 @@ services:
       - MYSQL_HOST=db
       - REDIS_HOST=redis
       - REDIS_HOST_PASSWORD=${REDIS_PASSWORD}
-      - NC_default_phone_region=DE
     volumes:
       - /srv/docker/nextcloud/data:/var/www/html
       - ./config/ldap.conf:/etc/ldap/ldap.conf
       - ./config/proxy.config.php:/var/www/html/config/proxy.config.php:ro
+      - ./config/defaults.config.php:/var/www/html/config/defaults.config.php:ro
       # run by the Komodo procedure docker05-nextcloud-app-update
       - ./app-update.sh:/app-update.sh:ro
     networks:
