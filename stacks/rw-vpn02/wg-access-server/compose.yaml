@@ -6,7 +6,7 @@ name: wg-access-server
 services:
   wg-access-server:
     container_name: wg-access-server
-    image: ghcr.io/freifunkmuc/wg-access-server:v1.8.0@sha256:ec71bd19a05fc25bc6ead57e924a1a71b58c7542f7434a73a8435c1a6ad131cd
+    image: ghcr.io/freifunkmuc/wg-access-server:v1.8.0@sha256:eddfab73ac523a773f61af855a86ff17c79f9947309c6b33a8ed29b2dd0ee554
     restart: always
     network_mode: host
     cap_add:
