@@ -17,7 +17,9 @@ def servers(active):
             def patched(salt, grains):
                 get = salt["config.get"]
                 key = "netbox:config_context:login_standby:active"
-                salt["config.get"] = lambda k, d="": active if k == key and active else get(k, d)
+                salt["config.get"] = lambda k, d="": (
+                    active if k == key and active else get(k, d)
+                )
                 return render(salt=salt, grains=grains)
 
             template.render = patched
@@ -34,10 +36,15 @@ def servers(active):
 @unittest.skipUnless(rules.jinja2, "jinja2 missing")
 class LoginStandby(unittest.TestCase):
     def test_default(self):
-        self.assertEqual(servers(None), ["docker07.ov.ffmuc.net:8081", "docker07.ov.ffmuc.net:11001"])
+        self.assertEqual(
+            servers(None), ["docker07.ov.ffmuc.net:8081", "docker07.ov.ffmuc.net:11001"]
+        )
 
     def test_standby(self):
-        self.assertEqual(servers("docker04"), ["docker04.ov.ffmuc.net:18081", "docker04.ov.ffmuc.net:11001"])
+        self.assertEqual(
+            servers("docker04"),
+            ["docker04.ov.ffmuc.net:18081", "docker04.ov.ffmuc.net:11001"],
+        )
 
 
 if __name__ == "__main__":

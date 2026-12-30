@@ -31,8 +31,13 @@ class Fence(unittest.TestCase):
             (self.dir / f"run-{container}").touch()
 
     def run_fence(self, answer):
-        env = dict(os.environ, PATH=f"{self.dir}:{os.environ['PATH']}", D=str(self.dir),
-                   STATE=str(self.dir / "state"), ANSWER=answer)
+        env = dict(
+            os.environ,
+            PATH=f"{self.dir}:{os.environ['PATH']}",
+            D=str(self.dir),
+            STATE=str(self.dir / "state"),
+            ANSWER=answer,
+        )
         subprocess.run(["bash", str(SCRIPT)], env=env, check=True, capture_output=True)
 
     def fenced(self):
