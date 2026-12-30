@@ -83,11 +83,13 @@ if [ -z "${BUCKETS:-}" ]; then
   BUCKETS=$("${RC[@]}" lsf --dirs-only "$SRC" | tr -d / | grep -E "$BUCKET_RE") || { echo "no bucket found in the source"; exit 1; }
 fi
 "${RC[@]}" mkdir "$DEST" || { echo "cannot reach the target"; exit 1; }
-rc=0
+rc=0 copied=0
 for b in $BUCKETS; do
   case " ${SKIP:-} " in *" $b "*) echo "$b: skipped (SKIP)"; continue ;; esac
   copy_bucket "$b"
-  case $? in 0) expire_trash "$b" ;; 3) ;; *) rc=1 ;; esac
+  case $? in 0) copied=$((copied + 1)); expire_trash "$b" ;; 3) ;; *) rc=1 ;; esac
 done
+# nothing copied is never a success (wrong prefix or key, everything skipped)
+[ "$copied" != 0 ] || { echo "no bucket was copied"; rc=1; }
 [ "$rc" != 0 ] || touch "$STATE"
 exit $rc
