@@ -5,8 +5,9 @@
 {%- set is_server = 'icinga2_server' in salt['pillar.get']('netbox:tag_list', []) %}
 {%- set is_secondary = is_server and grains['id'] != config_master %}
 {%- set ha = is_secondary or salt['pillar.get']('netbox:config_context:icinga2:second_master', false) %}
-{#- meet_address: context key with the nebula-meet address, for the Jitsi hosts #}
-{%- set masters = [{'name': config_master, 'host': 'icinga-vie01.ov.ffmuc.net', 'meet_address': 'master_address'}] %}
+{#- meet_address: context key with the nebula-meet address (Jitsi hosts); overlay4: for host firewalls without the mine #}
+{%- set masters = [{'name': config_master, 'host': 'icinga-vie01.ov.ffmuc.net', 'meet_address': 'master_address', 'overlay4': '10.8.0.43'}] %}
 {%- if ha %}
-{%- do masters.append({'name': second_master, 'host': 'icinga-muc01.ov.ffmuc.net', 'meet_address': 'second_master_address'}) %}
+{%- do masters.append({'name': second_master, 'host': 'icinga-muc01.ov.ffmuc.net', 'meet_address': 'second_master_address', 'overlay4': '10.8.0.49'}) %}
 {%- endif %}
+{%- set master_names = masters | map(attribute='name') | list %}

@@ -1,6 +1,7 @@
 {%- from "nebula/map.jinja" import nebula with context %}
 {%- set role = salt['pillar.get']('netbox:role:name', salt['pillar.get']('netbox:role:name')) %}
 {%- set tags = salt['pillar.get']('netbox:tag_list', []) %}
+{%- from 'icinga2/map.jinja' import masters, master_names with context %}
 {%- set pki_name = 'host' if nebula.pki.get('mode', 'legacy') == 'local' else grains.id %}
 
 pki:
@@ -281,9 +282,11 @@ firewall:
   - port: 636
     proto: tcp
     host: metrics.in.ffmuc.net
+{%- for master in masters %}
   - port: 636
     proto: tcp
-    host: icinga-vie01.in.ffmuc.net
+    host: {{ master.name }}
+{%- endfor %}
   - port: 636
     proto: tcp
     host: gw04.in.ffmuc.net
@@ -534,6 +537,12 @@ firewall:
   - port: 6380
     proto: tcp
     host: icinga-vie01.in.ffmuc.net
+{%- for master in masters[1:] %}
+  # the second master feeds its own Redis (one per master)
+  - port: 6381
+    proto: tcp
+    host: {{ master.name }}
+{%- endfor %}
   # Allow connections for mqtt backend of broker.ffmuc.net
   - port: 1883
     proto: tcp
@@ -624,15 +633,17 @@ firewall:
     proto: tcp
     host: any
 {%- endif %}
-{%- if "icinga-vie01.in.ffmuc.net" == grains["id"] %}
+{%- if grains["id"] in master_names %}
   # Allow icinga2
   - port: 5665
     proto: tcp
     host: any
 {%- endif %}
+{%- for master in masters %}
   - port: 5665
     proto: tcp
-    host: icinga-vie01.in.ffmuc.net
+    host: {{ master.name }}
+{%- endfor %}
 {%- if "nms.in.ffmuc.net" == grains["id"] %}
   - port: 80
     proto: tcp
