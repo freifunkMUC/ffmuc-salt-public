@@ -72,6 +72,14 @@ services:
       - REDIS_HOST=redis
       - REDIS_HOST_PASSWORD=${REDIS_PASSWORD}
       - NC_default_phone_region=DE
+      # Read by the image's smtp.config.php; the mail server only accepts the login itself as sender
+      - SMTP_HOST=mail01-v4.fnmuc.net
+      - SMTP_PORT=465
+      - SMTP_SECURE=ssl
+      - SMTP_NAME=no-reply-nextcloud@ffmuc.net
+      - SMTP_PASSWORD=${SMTP_PASSWORD:?}
+      - MAIL_FROM_ADDRESS=no-reply-nextcloud
+      - MAIL_DOMAIN=ffmuc.net
     volumes:
       - /srv/docker/nextcloud/data:/var/www/html
       - ./config/zz-docker.conf:/usr/local/etc/php-fpm.d/zz-docker.conf
@@ -113,6 +121,14 @@ services:
       - REDIS_HOST=redis
       - REDIS_HOST_PASSWORD=${REDIS_PASSWORD}
       - NC_default_phone_region=DE
+      # Read by the image's smtp.config.php; the mail server only accepts the login itself as sender
+      - SMTP_HOST=mail01-v4.fnmuc.net
+      - SMTP_PORT=465
+      - SMTP_SECURE=ssl
+      - SMTP_NAME=no-reply-nextcloud@ffmuc.net
+      - SMTP_PASSWORD=${SMTP_PASSWORD:?}
+      - MAIL_FROM_ADDRESS=no-reply-nextcloud
+      - MAIL_DOMAIN=ffmuc.net
     volumes:
       - /srv/docker/nextcloud/data:/var/www/html
       - ./config/ldap.conf:/etc/ldap/ldap.conf
