@@ -489,10 +489,10 @@ Cleanup /etc/icinga2/zones.d/master/ffmuc-conf.d/hosts/generated/:
   file.managed:
     - contents: |
         object Host "icinga-vie01" {
-        	import "generic-host"
-        	display_name = "Icinga central checks"
-        	check_command = "dummy"
-        	vars.dummy_state = 0
+          import "generic-host"
+          display_name = "Icinga central checks"
+          check_command = "dummy"
+          vars.dummy_state = 0
         }
     - require:
       - file: Create /etc/icinga2/zones.d/master/ffmuc-conf.d/hosts/generated/
