@@ -1,16 +1,19 @@
+{%- from 'icinga2/map.jinja' import masters with context -%}
 #
 # zones.conf (Salt managed)
 #
 
 object Zone "master" {
-	endpoints = [ "icinga-vie01.in.ffmuc.net" ]
+	endpoints = [ {% for master in masters %}"{{ master.name }}"{% if not loop.last %}, {% endif %}{% endfor %} ]
 }
 
 object Zone "global-templates" {
 	global = true
 }
+{%- for master in masters %}
 
-object Endpoint "icinga-vie01.in.ffmuc.net" {
-	host = "icinga-vie01.ov.ffmuc.net"
+object Endpoint "{{ master.name }}" {
+	host = "{{ master.host }}"
 	port = "5665"
 }
+{%- endfor %}

@@ -1,0 +1,12 @@
+{#- Icinga masters as seen by this host. NetBox config context icinga2.second_master adds the second one;
+    a server host other than the config master is always the second master, so it lists both. #}
+{%- set config_master = 'icinga-vie01.in.ffmuc.net' %}
+{%- set second_master = 'icinga-muc01.in.ffmuc.net' %}
+{%- set is_server = 'icinga2_server' in salt['pillar.get']('netbox:tag_list', []) %}
+{%- set is_secondary = is_server and grains['id'] != config_master %}
+{%- set ha = is_secondary or salt['pillar.get']('netbox:config_context:icinga2:second_master', false) %}
+{#- meet_address: context key with the nebula-meet address, for the Jitsi hosts #}
+{%- set masters = [{'name': config_master, 'host': 'icinga-vie01.ov.ffmuc.net', 'meet_address': 'master_address'}] %}
+{%- if ha %}
+{%- do masters.append({'name': second_master, 'host': 'icinga-muc01.ov.ffmuc.net', 'meet_address': 'second_master_address'}) %}
+{%- endif %}
