@@ -147,6 +147,8 @@ class PxeTemplateTest(unittest.TestCase):
             "dhcp-server/pxe/host.ipxe.jinja", CTX, pxe=pxe, host="vm1.example.test"
         )
         self.assertIn("url=${base}/" + pxe["iso"] + " autoinstall", host)
+        # without it cloud-init reads url= as its own config and loads the ISO a second time into memory
+        self.assertIn(" cloud-config-url=/dev/null ", host)
         self.assertIn(
             "ds=nocloud-net;s=http://192.0.2.33/autoinstall/vm1.example.test/", host
         )
