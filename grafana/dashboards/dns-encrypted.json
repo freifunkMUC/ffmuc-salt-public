@@ -8976,3172 +8976,20 @@
       "type": "stat"
     },
     {
-      "datasource": {
-        "type": "influxdb",
-        "uid": "000000001"
-      },
-      "description": "Live queries per second from each dnsdist instance to each pdns-recursor backend.",
+      "id": 56,
+      "title": "Topology: dnsdist → recursors",
+      "type": "canvas",
+      "pluginVersion": "13.4.1",
       "gridPos": {
         "h": 25,
         "w": 8,
         "x": 0,
         "y": 175
       },
-      "id": 56,
-      "interval": "5m",
-      "options": {
-        "weathermap": {
-          "id": "fafa57d7-a136-47b5-b7ce-02c7695fdd0b",
-          "links": [
-            {
-              "arrows": {
-                "height": 10,
-                "offset": 2,
-                "width": 8
-              },
-              "id": "49dd5fbf-11dc-42d7-9d56-5b04cf373fb6",
-              "nodes": [
-                {
-                  "anchors": {
-                    "0": {
-                      "numFilledLinks": 0,
-                      "numLinks": 4
-                    },
-                    "1": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "2": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "3": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "4": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    }
-                  },
-                  "colors": {
-                    "background": "rgba(204, 204, 220, 0.10)",
-                    "border": "rgba(204, 204, 220, 0.08)",
-                    "font": "rgb(204, 204, 220)",
-                    "statusDown": "#ff0000"
-                  },
-                  "compactVerticalLinks": false,
-                  "id": "b5881628-9955-4fcf-bce5-7dd424221e64",
-                  "isConnection": false,
-                  "label": "web03",
-                  "nodeIcon": {
-                    "drawInside": false,
-                    "name": "",
-                    "padding": {
-                      "horizontal": 0,
-                      "vertical": 0
-                    },
-                    "size": {
-                      "height": 0,
-                      "width": 0
-                    },
-                    "src": ""
-                  },
-                  "padding": {
-                    "horizontal": 10,
-                    "vertical": 4
-                  },
-                  "position": [
-                    180,
-                    180
-                  ],
-                  "useConstantSpacing": false
-                },
-                {
-                  "anchors": {
-                    "0": {
-                      "numFilledLinks": 0,
-                      "numLinks": 2
-                    },
-                    "1": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "2": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "3": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "4": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    }
-                  },
-                  "colors": {
-                    "background": "rgba(204, 204, 220, 0.10)",
-                    "border": "rgba(204, 204, 220, 0.08)",
-                    "font": "rgb(204, 204, 220)",
-                    "statusDown": "#ff0000"
-                  },
-                  "compactVerticalLinks": false,
-                  "id": "683aa429-3bec-49ab-ac65-ae2169edbc7d",
-                  "isConnection": false,
-                  "label": "web03 (rec)",
-                  "nodeIcon": {
-                    "drawInside": false,
-                    "name": "",
-                    "padding": {
-                      "horizontal": 0,
-                      "vertical": 0
-                    },
-                    "size": {
-                      "height": 0,
-                      "width": 0
-                    },
-                    "src": ""
-                  },
-                  "padding": {
-                    "horizontal": 10,
-                    "vertical": 4
-                  },
-                  "position": [
-                    400,
-                    280
-                  ],
-                  "useConstantSpacing": false
-                }
-              ],
-              "showThroughputPercentage": false,
-              "sides": {
-                "A": {
-                  "anchor": 0,
-                  "bandwidth": 120,
-                  "currentBandwidthText": "120  req/s",
-                  "currentPercentageText": "n/a%",
-                  "currentText": "n/a",
-                  "currentValue": 0,
-                  "currentValueText": "n/a",
-                  "dashboardLink": "",
-                  "labelOffset": 70,
-                  "query": "web03-webfrontend03"
-                },
-                "Z": {
-                  "anchor": 0,
-                  "bandwidth": 0,
-                  "currentBandwidthText": "0  req/s",
-                  "currentPercentageText": "n/a%",
-                  "currentText": "n/a",
-                  "currentValue": 0,
-                  "currentValueText": "n/a",
-                  "dashboardLink": "",
-                  "labelOffset": 0
-                }
-              },
-              "stroke": 8,
-              "units": "reqps"
-            },
-            {
-              "arrows": {
-                "height": 10,
-                "offset": 2,
-                "width": 8
-              },
-              "id": "79c66c95-057c-491f-8ca7-e5b7439f2df7",
-              "nodes": [
-                {
-                  "anchors": {
-                    "0": {
-                      "numFilledLinks": 0,
-                      "numLinks": 4
-                    },
-                    "1": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "2": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "3": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "4": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    }
-                  },
-                  "colors": {
-                    "background": "rgba(204, 204, 220, 0.10)",
-                    "border": "rgba(204, 204, 220, 0.08)",
-                    "font": "rgb(204, 204, 220)",
-                    "statusDown": "#ff0000"
-                  },
-                  "compactVerticalLinks": false,
-                  "id": "4161db1e-2401-421e-8a88-50526e22f43c",
-                  "isConnection": false,
-                  "label": "web04",
-                  "nodeIcon": {
-                    "drawInside": false,
-                    "name": "",
-                    "padding": {
-                      "horizontal": 0,
-                      "vertical": 0
-                    },
-                    "size": {
-                      "height": 0,
-                      "width": 0
-                    },
-                    "src": ""
-                  },
-                  "padding": {
-                    "horizontal": 10,
-                    "vertical": 4
-                  },
-                  "position": [
-                    180,
-                    320
-                  ],
-                  "useConstantSpacing": false
-                },
-                {
-                  "anchors": {
-                    "0": {
-                      "numFilledLinks": 0,
-                      "numLinks": 2
-                    },
-                    "1": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "2": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "3": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "4": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    }
-                  },
-                  "colors": {
-                    "background": "rgba(204, 204, 220, 0.10)",
-                    "border": "rgba(204, 204, 220, 0.08)",
-                    "font": "rgb(204, 204, 220)",
-                    "statusDown": "#ff0000"
-                  },
-                  "compactVerticalLinks": false,
-                  "id": "683aa429-3bec-49ab-ac65-ae2169edbc7d",
-                  "isConnection": false,
-                  "label": "web03 (rec)",
-                  "nodeIcon": {
-                    "drawInside": false,
-                    "name": "",
-                    "padding": {
-                      "horizontal": 0,
-                      "vertical": 0
-                    },
-                    "size": {
-                      "height": 0,
-                      "width": 0
-                    },
-                    "src": ""
-                  },
-                  "padding": {
-                    "horizontal": 10,
-                    "vertical": 4
-                  },
-                  "position": [
-                    400,
-                    280
-                  ],
-                  "useConstantSpacing": false
-                }
-              ],
-              "showThroughputPercentage": false,
-              "sides": {
-                "A": {
-                  "anchor": 0,
-                  "bandwidth": 120,
-                  "currentBandwidthText": "120  req/s",
-                  "currentPercentageText": "n/a%",
-                  "currentText": "n/a",
-                  "currentValue": 0,
-                  "currentValueText": "n/a",
-                  "dashboardLink": "",
-                  "labelOffset": 70,
-                  "query": "web04-webfrontend04"
-                },
-                "Z": {
-                  "anchor": 0,
-                  "bandwidth": 0,
-                  "currentBandwidthText": "0  req/s",
-                  "currentPercentageText": "n/a%",
-                  "currentText": "n/a",
-                  "currentValue": 0,
-                  "currentValueText": "n/a",
-                  "dashboardLink": "",
-                  "labelOffset": 0
-                }
-              },
-              "stroke": 8
-            },
-            {
-              "arrows": {
-                "height": 10,
-                "offset": 2,
-                "width": 8
-              },
-              "id": "24092fc3-c32e-4303-9179-87144f820cac",
-              "nodes": [
-                {
-                  "anchors": {
-                    "0": {
-                      "numFilledLinks": 0,
-                      "numLinks": 4
-                    },
-                    "1": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "2": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "3": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "4": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    }
-                  },
-                  "colors": {
-                    "background": "rgba(204, 204, 220, 0.10)",
-                    "border": "rgba(204, 204, 220, 0.08)",
-                    "font": "rgb(204, 204, 220)",
-                    "statusDown": "#ff0000"
-                  },
-                  "compactVerticalLinks": false,
-                  "id": "4161db1e-2401-421e-8a88-50526e22f43c",
-                  "isConnection": false,
-                  "label": "web04",
-                  "nodeIcon": {
-                    "drawInside": false,
-                    "name": "",
-                    "padding": {
-                      "horizontal": 0,
-                      "vertical": 0
-                    },
-                    "size": {
-                      "height": 0,
-                      "width": 0
-                    },
-                    "src": ""
-                  },
-                  "padding": {
-                    "horizontal": 10,
-                    "vertical": 4
-                  },
-                  "position": [
-                    180,
-                    320
-                  ],
-                  "useConstantSpacing": false
-                },
-                {
-                  "anchors": {
-                    "0": {
-                      "numFilledLinks": 0,
-                      "numLinks": 2
-                    },
-                    "1": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "2": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "3": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "4": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    }
-                  },
-                  "colors": {
-                    "background": "rgba(204, 204, 220, 0.10)",
-                    "border": "rgba(204, 204, 220, 0.08)",
-                    "font": "rgb(204, 204, 220)",
-                    "statusDown": "#ff0000"
-                  },
-                  "compactVerticalLinks": false,
-                  "id": "788a7038-01fb-4470-967b-23f0ba385e0f",
-                  "isConnection": false,
-                  "label": "web04 (rec)",
-                  "nodeIcon": {
-                    "drawInside": false,
-                    "name": "",
-                    "padding": {
-                      "horizontal": 0,
-                      "vertical": 0
-                    },
-                    "size": {
-                      "height": 0,
-                      "width": 0
-                    },
-                    "src": ""
-                  },
-                  "padding": {
-                    "horizontal": 10,
-                    "vertical": 4
-                  },
-                  "position": [
-                    400,
-                    340
-                  ],
-                  "useConstantSpacing": false
-                }
-              ],
-              "showThroughputPercentage": false,
-              "sides": {
-                "A": {
-                  "anchor": 0,
-                  "bandwidth": 120,
-                  "currentBandwidthText": "120  req/s",
-                  "currentPercentageText": "n/a%",
-                  "currentText": "n/a",
-                  "currentValue": 0,
-                  "currentValueText": "n/a",
-                  "dashboardLink": "",
-                  "labelOffset": 70,
-                  "query": "web04-webfrontend04"
-                },
-                "Z": {
-                  "anchor": 0,
-                  "bandwidth": 0,
-                  "currentBandwidthText": "0  req/s",
-                  "currentPercentageText": "n/a%",
-                  "currentText": "n/a",
-                  "currentValue": 0,
-                  "currentValueText": "n/a",
-                  "dashboardLink": "",
-                  "labelOffset": 0
-                }
-              },
-              "stroke": 8
-            },
-            {
-              "arrows": {
-                "height": 10,
-                "offset": 2,
-                "width": 8
-              },
-              "id": "50de2b02-b2da-4e52-beb2-c918fce520dd",
-              "nodes": [
-                {
-                  "anchors": {
-                    "0": {
-                      "numFilledLinks": 0,
-                      "numLinks": 4
-                    },
-                    "1": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "2": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "3": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "4": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    }
-                  },
-                  "colors": {
-                    "background": "rgba(204, 204, 220, 0.10)",
-                    "border": "rgba(204, 204, 220, 0.08)",
-                    "font": "rgb(204, 204, 220)",
-                    "statusDown": "#ff0000"
-                  },
-                  "compactVerticalLinks": false,
-                  "id": "f456abcd-125e-49cf-80f6-e3bb7dacec7e",
-                  "isConnection": false,
-                  "label": "web05",
-                  "nodeIcon": {
-                    "drawInside": false,
-                    "name": "",
-                    "padding": {
-                      "horizontal": 0,
-                      "vertical": 0
-                    },
-                    "size": {
-                      "height": 0,
-                      "width": 0
-                    },
-                    "src": ""
-                  },
-                  "padding": {
-                    "horizontal": 10,
-                    "vertical": 4
-                  },
-                  "position": [
-                    180,
-                    400
-                  ],
-                  "useConstantSpacing": false
-                },
-                {
-                  "anchors": {
-                    "0": {
-                      "numFilledLinks": 0,
-                      "numLinks": 2
-                    },
-                    "1": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "2": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "3": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "4": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    }
-                  },
-                  "colors": {
-                    "background": "rgba(204, 204, 220, 0.10)",
-                    "border": "rgba(204, 204, 220, 0.08)",
-                    "font": "rgb(204, 204, 220)",
-                    "statusDown": "#ff0000"
-                  },
-                  "compactVerticalLinks": false,
-                  "id": "9933add3-52bd-4992-a5d8-2f017de2a3f5",
-                  "isConnection": false,
-                  "label": "web05 (rec)",
-                  "nodeIcon": {
-                    "drawInside": false,
-                    "name": "",
-                    "padding": {
-                      "horizontal": 0,
-                      "vertical": 0
-                    },
-                    "size": {
-                      "height": 0,
-                      "width": 0
-                    },
-                    "src": ""
-                  },
-                  "padding": {
-                    "horizontal": 10,
-                    "vertical": 4
-                  },
-                  "position": [
-                    400,
-                    380
-                  ],
-                  "useConstantSpacing": false
-                }
-              ],
-              "showThroughputPercentage": false,
-              "sides": {
-                "A": {
-                  "anchor": 0,
-                  "bandwidth": 120,
-                  "currentBandwidthText": "120  req/s",
-                  "currentPercentageText": "n/a%",
-                  "currentText": "n/a",
-                  "currentValue": 0,
-                  "currentValueText": "n/a",
-                  "dashboardLink": "",
-                  "labelOffset": 70,
-                  "query": "web05-webfrontend05"
-                },
-                "Z": {
-                  "anchor": 0,
-                  "bandwidth": 0,
-                  "currentBandwidthText": "0  req/s",
-                  "currentPercentageText": "n/a%",
-                  "currentText": "n/a",
-                  "currentValue": 0,
-                  "currentValueText": "n/a",
-                  "dashboardLink": "",
-                  "labelOffset": 0
-                }
-              },
-              "stroke": 8
-            },
-            {
-              "arrows": {
-                "height": 10,
-                "offset": 2,
-                "width": 8
-              },
-              "id": "7f333006-7006-44c7-8809-d85682850825",
-              "nodes": [
-                {
-                  "anchors": {
-                    "0": {
-                      "numFilledLinks": 0,
-                      "numLinks": 4
-                    },
-                    "1": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "2": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "3": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "4": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    }
-                  },
-                  "colors": {
-                    "background": "rgba(204, 204, 220, 0.10)",
-                    "border": "rgba(204, 204, 220, 0.08)",
-                    "font": "rgb(204, 204, 220)",
-                    "statusDown": "#ff0000"
-                  },
-                  "compactVerticalLinks": false,
-                  "id": "253d7bcf-2eae-43bf-8941-c49a93a9aa44",
-                  "isConnection": false,
-                  "label": "web06",
-                  "nodeIcon": {
-                    "drawInside": false,
-                    "name": "",
-                    "padding": {
-                      "horizontal": 0,
-                      "vertical": 0
-                    },
-                    "size": {
-                      "height": 0,
-                      "width": 0
-                    },
-                    "src": ""
-                  },
-                  "padding": {
-                    "horizontal": 10,
-                    "vertical": 4
-                  },
-                  "position": [
-                    180,
-                    540
-                  ],
-                  "useConstantSpacing": false
-                },
-                {
-                  "anchors": {
-                    "0": {
-                      "numFilledLinks": 0,
-                      "numLinks": 2
-                    },
-                    "1": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "2": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "3": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "4": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    }
-                  },
-                  "colors": {
-                    "background": "rgba(204, 204, 220, 0.10)",
-                    "border": "rgba(204, 204, 220, 0.08)",
-                    "font": "rgb(204, 204, 220)",
-                    "statusDown": "#ff0000"
-                  },
-                  "compactVerticalLinks": false,
-                  "id": "845fe3f9-fd13-4911-b01d-ca5c10d45207",
-                  "isConnection": false,
-                  "label": "web06 (rec)",
-                  "nodeIcon": {
-                    "drawInside": false,
-                    "name": "",
-                    "padding": {
-                      "horizontal": 0,
-                      "vertical": 0
-                    },
-                    "size": {
-                      "height": 0,
-                      "width": 0
-                    },
-                    "src": ""
-                  },
-                  "padding": {
-                    "horizontal": 10,
-                    "vertical": 4
-                  },
-                  "position": [
-                    400,
-                    440
-                  ],
-                  "useConstantSpacing": false
-                }
-              ],
-              "showThroughputPercentage": false,
-              "sides": {
-                "A": {
-                  "anchor": 0,
-                  "bandwidth": 120,
-                  "currentBandwidthText": "120  req/s",
-                  "currentPercentageText": "n/a%",
-                  "currentText": "n/a",
-                  "currentValue": 0,
-                  "currentValueText": "n/a",
-                  "dashboardLink": "",
-                  "labelOffset": 70,
-                  "query": "web06-webfrontend06"
-                },
-                "Z": {
-                  "anchor": 0,
-                  "bandwidth": 0,
-                  "currentBandwidthText": "0  req/s",
-                  "currentPercentageText": "n/a%",
-                  "currentText": "n/a",
-                  "currentValue": 0,
-                  "currentValueText": "n/a",
-                  "dashboardLink": "",
-                  "labelOffset": 0
-                }
-              },
-              "stroke": 8
-            },
-            {
-              "arrows": {
-                "height": 10,
-                "offset": 2,
-                "width": 8
-              },
-              "id": "f053e6cc-c79d-47e8-a41e-f6f3a2532e1b",
-              "nodes": [
-                {
-                  "anchors": {
-                    "0": {
-                      "numFilledLinks": 0,
-                      "numLinks": 4
-                    },
-                    "1": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "2": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "3": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "4": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    }
-                  },
-                  "colors": {
-                    "background": "rgba(204, 204, 220, 0.10)",
-                    "border": "rgba(204, 204, 220, 0.08)",
-                    "font": "rgb(204, 204, 220)",
-                    "statusDown": "#ff0000"
-                  },
-                  "compactVerticalLinks": false,
-                  "id": "f456abcd-125e-49cf-80f6-e3bb7dacec7e",
-                  "isConnection": false,
-                  "label": "web05",
-                  "nodeIcon": {
-                    "drawInside": false,
-                    "name": "",
-                    "padding": {
-                      "horizontal": 0,
-                      "vertical": 0
-                    },
-                    "size": {
-                      "height": 0,
-                      "width": 0
-                    },
-                    "src": ""
-                  },
-                  "padding": {
-                    "horizontal": 10,
-                    "vertical": 4
-                  },
-                  "position": [
-                    180,
-                    400
-                  ],
-                  "useConstantSpacing": false
-                },
-                {
-                  "anchors": {
-                    "0": {
-                      "numFilledLinks": 0,
-                      "numLinks": 2
-                    },
-                    "1": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "2": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "3": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "4": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    }
-                  },
-                  "colors": {
-                    "background": "rgba(204, 204, 220, 0.10)",
-                    "border": "rgba(204, 204, 220, 0.08)",
-                    "font": "rgb(204, 204, 220)",
-                    "statusDown": "#ff0000"
-                  },
-                  "compactVerticalLinks": false,
-                  "id": "845fe3f9-fd13-4911-b01d-ca5c10d45207",
-                  "isConnection": false,
-                  "label": "web06 (rec)",
-                  "nodeIcon": {
-                    "drawInside": false,
-                    "name": "",
-                    "padding": {
-                      "horizontal": 0,
-                      "vertical": 0
-                    },
-                    "size": {
-                      "height": 0,
-                      "width": 0
-                    },
-                    "src": ""
-                  },
-                  "padding": {
-                    "horizontal": 10,
-                    "vertical": 4
-                  },
-                  "position": [
-                    400,
-                    440
-                  ],
-                  "useConstantSpacing": false
-                }
-              ],
-              "showThroughputPercentage": false,
-              "sides": {
-                "A": {
-                  "anchor": 0,
-                  "bandwidth": 120,
-                  "currentBandwidthText": "120  req/s",
-                  "currentPercentageText": "n/a%",
-                  "currentText": "n/a",
-                  "currentValue": 0,
-                  "currentValueText": "n/a",
-                  "dashboardLink": "",
-                  "labelOffset": 70,
-                  "query": "web05-webfrontend06"
-                },
-                "Z": {
-                  "anchor": 0,
-                  "bandwidth": 0,
-                  "currentBandwidthText": "0  req/s",
-                  "currentPercentageText": "n/a%",
-                  "currentText": "n/a",
-                  "currentValue": 0,
-                  "currentValueText": "n/a",
-                  "dashboardLink": "",
-                  "labelOffset": 0
-                }
-              },
-              "stroke": 8
-            },
-            {
-              "arrows": {
-                "height": 10,
-                "offset": 2,
-                "width": 8
-              },
-              "id": "8ea89032-a900-4df9-a594-73d740464e7e",
-              "nodes": [
-                {
-                  "anchors": {
-                    "0": {
-                      "numFilledLinks": 0,
-                      "numLinks": 4
-                    },
-                    "1": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "2": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "3": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "4": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    }
-                  },
-                  "colors": {
-                    "background": "rgba(204, 204, 220, 0.10)",
-                    "border": "rgba(204, 204, 220, 0.08)",
-                    "font": "rgb(204, 204, 220)",
-                    "statusDown": "#ff0000"
-                  },
-                  "compactVerticalLinks": false,
-                  "id": "253d7bcf-2eae-43bf-8941-c49a93a9aa44",
-                  "isConnection": false,
-                  "label": "web06",
-                  "nodeIcon": {
-                    "drawInside": false,
-                    "name": "",
-                    "padding": {
-                      "horizontal": 0,
-                      "vertical": 0
-                    },
-                    "size": {
-                      "height": 0,
-                      "width": 0
-                    },
-                    "src": ""
-                  },
-                  "padding": {
-                    "horizontal": 10,
-                    "vertical": 4
-                  },
-                  "position": [
-                    180,
-                    540
-                  ],
-                  "useConstantSpacing": false
-                },
-                {
-                  "anchors": {
-                    "0": {
-                      "numFilledLinks": 0,
-                      "numLinks": 2
-                    },
-                    "1": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "2": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "3": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "4": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    }
-                  },
-                  "colors": {
-                    "background": "rgba(204, 204, 220, 0.10)",
-                    "border": "rgba(204, 204, 220, 0.08)",
-                    "font": "rgb(204, 204, 220)",
-                    "statusDown": "#ff0000"
-                  },
-                  "compactVerticalLinks": false,
-                  "id": "9933add3-52bd-4992-a5d8-2f017de2a3f5",
-                  "isConnection": false,
-                  "label": "web05 (rec)",
-                  "nodeIcon": {
-                    "drawInside": false,
-                    "name": "",
-                    "padding": {
-                      "horizontal": 0,
-                      "vertical": 0
-                    },
-                    "size": {
-                      "height": 0,
-                      "width": 0
-                    },
-                    "src": ""
-                  },
-                  "padding": {
-                    "horizontal": 10,
-                    "vertical": 4
-                  },
-                  "position": [
-                    400,
-                    380
-                  ],
-                  "useConstantSpacing": false
-                }
-              ],
-              "showThroughputPercentage": false,
-              "sides": {
-                "A": {
-                  "anchor": 0,
-                  "bandwidth": 120,
-                  "currentBandwidthText": "120  req/s",
-                  "currentPercentageText": "n/a%",
-                  "currentText": "n/a",
-                  "currentValue": 0,
-                  "currentValueText": "n/a",
-                  "dashboardLink": "",
-                  "labelOffset": 70,
-                  "query": "web06-webfrontend05"
-                },
-                "Z": {
-                  "anchor": 0,
-                  "bandwidth": 0,
-                  "currentBandwidthText": "0  req/s",
-                  "currentPercentageText": "n/a%",
-                  "currentText": "n/a",
-                  "currentValue": 0,
-                  "currentValueText": "n/a",
-                  "dashboardLink": "",
-                  "labelOffset": 0
-                }
-              },
-              "stroke": 8
-            },
-            {
-              "arrows": {
-                "height": 10,
-                "offset": 2,
-                "width": 8
-              },
-              "id": "b9aa6bee-67e5-46e3-a095-853f0e00265a",
-              "nodes": [
-                {
-                  "anchors": {
-                    "0": {
-                      "numFilledLinks": 0,
-                      "numLinks": 4
-                    },
-                    "1": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "2": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "3": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "4": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    }
-                  },
-                  "colors": {
-                    "background": "rgba(204, 204, 220, 0.10)",
-                    "border": "rgba(204, 204, 220, 0.08)",
-                    "font": "rgb(204, 204, 220)",
-                    "statusDown": "#ff0000"
-                  },
-                  "compactVerticalLinks": false,
-                  "id": "b5881628-9955-4fcf-bce5-7dd424221e64",
-                  "isConnection": false,
-                  "label": "web03",
-                  "nodeIcon": {
-                    "drawInside": false,
-                    "name": "",
-                    "padding": {
-                      "horizontal": 0,
-                      "vertical": 0
-                    },
-                    "size": {
-                      "height": 0,
-                      "width": 0
-                    },
-                    "src": ""
-                  },
-                  "padding": {
-                    "horizontal": 10,
-                    "vertical": 4
-                  },
-                  "position": [
-                    180,
-                    180
-                  ],
-                  "useConstantSpacing": false
-                },
-                {
-                  "anchors": {
-                    "0": {
-                      "numFilledLinks": 0,
-                      "numLinks": 2
-                    },
-                    "1": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "2": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "3": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "4": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    }
-                  },
-                  "colors": {
-                    "background": "rgba(204, 204, 220, 0.10)",
-                    "border": "rgba(204, 204, 220, 0.08)",
-                    "font": "rgb(204, 204, 220)",
-                    "statusDown": "#ff0000"
-                  },
-                  "compactVerticalLinks": false,
-                  "id": "788a7038-01fb-4470-967b-23f0ba385e0f",
-                  "isConnection": false,
-                  "label": "web04 (rec)",
-                  "nodeIcon": {
-                    "drawInside": false,
-                    "name": "",
-                    "padding": {
-                      "horizontal": 0,
-                      "vertical": 0
-                    },
-                    "size": {
-                      "height": 0,
-                      "width": 0
-                    },
-                    "src": ""
-                  },
-                  "padding": {
-                    "horizontal": 10,
-                    "vertical": 4
-                  },
-                  "position": [
-                    400,
-                    340
-                  ],
-                  "useConstantSpacing": false
-                }
-              ],
-              "showThroughputPercentage": false,
-              "sides": {
-                "A": {
-                  "anchor": 0,
-                  "bandwidth": 120,
-                  "currentBandwidthText": "120  req/s",
-                  "currentPercentageText": "n/a%",
-                  "currentText": "n/a",
-                  "currentValue": 0,
-                  "currentValueText": "n/a",
-                  "dashboardLink": "",
-                  "labelOffset": 70,
-                  "query": "web03-webfrontend04"
-                },
-                "Z": {
-                  "anchor": 0,
-                  "bandwidth": 0,
-                  "currentBandwidthText": "0  req/s",
-                  "currentPercentageText": "n/a%",
-                  "currentText": "n/a",
-                  "currentValue": 0,
-                  "currentValueText": "n/a",
-                  "dashboardLink": "",
-                  "labelOffset": 0
-                }
-              },
-              "stroke": 8
-            },
-            {
-              "arrows": {
-                "height": 10,
-                "offset": 2,
-                "width": 8
-              },
-              "id": "b56129e1-a8d5-4bd4-8fa0-6fac230a2346",
-              "nodes": [
-                {
-                  "anchors": {
-                    "0": {
-                      "numFilledLinks": 0,
-                      "numLinks": 4
-                    },
-                    "1": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "2": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "3": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "4": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    }
-                  },
-                  "colors": {
-                    "background": "rgba(204, 204, 220, 0.10)",
-                    "border": "rgba(204, 204, 220, 0.08)",
-                    "font": "rgb(204, 204, 220)",
-                    "statusDown": "#ff0000"
-                  },
-                  "compactVerticalLinks": false,
-                  "id": "b5881628-9955-4fcf-bce5-7dd424221e64",
-                  "isConnection": false,
-                  "label": "web03",
-                  "nodeIcon": {
-                    "drawInside": false,
-                    "name": "",
-                    "padding": {
-                      "horizontal": 0,
-                      "vertical": 0
-                    },
-                    "size": {
-                      "height": 0,
-                      "width": 0
-                    },
-                    "src": ""
-                  },
-                  "padding": {
-                    "horizontal": 10,
-                    "vertical": 4
-                  },
-                  "position": [
-                    180,
-                    180
-                  ],
-                  "useConstantSpacing": false
-                },
-                {
-                  "anchors": {
-                    "0": {
-                      "numFilledLinks": 0,
-                      "numLinks": 2
-                    },
-                    "1": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "2": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "3": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "4": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    }
-                  },
-                  "colors": {
-                    "background": "rgba(204, 204, 220, 0.10)",
-                    "border": "rgba(204, 204, 220, 0.08)",
-                    "font": "rgb(204, 204, 220)",
-                    "statusDown": "#ff0000"
-                  },
-                  "compactVerticalLinks": false,
-                  "id": "cabe299a-2ebb-4b97-a778-7619699dade7",
-                  "isConnection": false,
-                  "label": "gw04 (rec)",
-                  "nodeIcon": {
-                    "drawInside": false,
-                    "name": "",
-                    "padding": {
-                      "horizontal": 0,
-                      "vertical": 0
-                    },
-                    "size": {
-                      "height": 0,
-                      "width": 0
-                    },
-                    "src": ""
-                  },
-                  "padding": {
-                    "horizontal": 10,
-                    "vertical": 4
-                  },
-                  "position": [
-                    400,
-                    160
-                  ],
-                  "useConstantSpacing": false
-                }
-              ],
-              "showThroughputPercentage": false,
-              "sides": {
-                "A": {
-                  "anchor": 0,
-                  "bandwidth": 120,
-                  "currentBandwidthText": "120  req/s",
-                  "currentPercentageText": "n/a%",
-                  "currentText": "n/a",
-                  "currentValue": 0,
-                  "currentValueText": "n/a",
-                  "dashboardLink": "",
-                  "labelOffset": 70,
-                  "query": "web03-gw04"
-                },
-                "Z": {
-                  "anchor": 0,
-                  "bandwidth": 0,
-                  "currentBandwidthText": "0  req/s",
-                  "currentPercentageText": "n/a%",
-                  "currentText": "n/a",
-                  "currentValue": 0,
-                  "currentValueText": "n/a",
-                  "dashboardLink": "",
-                  "labelOffset": 0
-                }
-              },
-              "stroke": 8
-            },
-            {
-              "arrows": {
-                "height": 10,
-                "offset": 2,
-                "width": 8
-              },
-              "id": "afffb864-98b4-42e0-af5e-6def07fe47fe",
-              "nodes": [
-                {
-                  "anchors": {
-                    "0": {
-                      "numFilledLinks": 0,
-                      "numLinks": 4
-                    },
-                    "1": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "2": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "3": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "4": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    }
-                  },
-                  "colors": {
-                    "background": "rgba(204, 204, 220, 0.10)",
-                    "border": "rgba(204, 204, 220, 0.08)",
-                    "font": "rgb(204, 204, 220)",
-                    "statusDown": "#ff0000"
-                  },
-                  "compactVerticalLinks": false,
-                  "id": "b5881628-9955-4fcf-bce5-7dd424221e64",
-                  "isConnection": false,
-                  "label": "web03",
-                  "nodeIcon": {
-                    "drawInside": false,
-                    "name": "",
-                    "padding": {
-                      "horizontal": 0,
-                      "vertical": 0
-                    },
-                    "size": {
-                      "height": 0,
-                      "width": 0
-                    },
-                    "src": ""
-                  },
-                  "padding": {
-                    "horizontal": 10,
-                    "vertical": 4
-                  },
-                  "position": [
-                    180,
-                    180
-                  ],
-                  "useConstantSpacing": false
-                },
-                {
-                  "anchors": {
-                    "0": {
-                      "numFilledLinks": 0,
-                      "numLinks": 2
-                    },
-                    "1": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "2": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "3": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "4": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    }
-                  },
-                  "colors": {
-                    "background": "rgba(204, 204, 220, 0.10)",
-                    "border": "rgba(204, 204, 220, 0.08)",
-                    "font": "rgb(204, 204, 220)",
-                    "statusDown": "#ff0000"
-                  },
-                  "compactVerticalLinks": false,
-                  "id": "3cbb3c79-683e-4ace-98e2-1dfe73f0cde8",
-                  "isConnection": false,
-                  "label": "gw05 (rec)",
-                  "nodeIcon": {
-                    "drawInside": false,
-                    "name": "",
-                    "padding": {
-                      "horizontal": 0,
-                      "vertical": 0
-                    },
-                    "size": {
-                      "height": 0,
-                      "width": 0
-                    },
-                    "src": ""
-                  },
-                  "padding": {
-                    "horizontal": 10,
-                    "vertical": 4
-                  },
-                  "position": [
-                    400,
-                    220
-                  ],
-                  "useConstantSpacing": false
-                }
-              ],
-              "showThroughputPercentage": false,
-              "sides": {
-                "A": {
-                  "anchor": 0,
-                  "bandwidth": 120,
-                  "currentBandwidthText": "120  req/s",
-                  "currentPercentageText": "n/a%",
-                  "currentText": "n/a",
-                  "currentValue": 0,
-                  "currentValueText": "n/a",
-                  "dashboardLink": "",
-                  "labelOffset": 70,
-                  "query": "web03-gw05"
-                },
-                "Z": {
-                  "anchor": 0,
-                  "bandwidth": 0,
-                  "currentBandwidthText": "0  req/s",
-                  "currentPercentageText": "n/a%",
-                  "currentText": "n/a",
-                  "currentValue": 0,
-                  "currentValueText": "n/a",
-                  "dashboardLink": "",
-                  "labelOffset": 0
-                }
-              },
-              "stroke": 8
-            },
-            {
-              "arrows": {
-                "height": 10,
-                "offset": 2,
-                "width": 8
-              },
-              "id": "190ebb13-9c01-41c4-9e39-95e72cdaf51a",
-              "nodes": [
-                {
-                  "anchors": {
-                    "0": {
-                      "numFilledLinks": 0,
-                      "numLinks": 4
-                    },
-                    "1": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "2": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "3": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "4": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    }
-                  },
-                  "colors": {
-                    "background": "rgba(204, 204, 220, 0.10)",
-                    "border": "rgba(204, 204, 220, 0.08)",
-                    "font": "rgb(204, 204, 220)",
-                    "statusDown": "#ff0000"
-                  },
-                  "compactVerticalLinks": false,
-                  "id": "4161db1e-2401-421e-8a88-50526e22f43c",
-                  "isConnection": false,
-                  "label": "web04",
-                  "nodeIcon": {
-                    "drawInside": false,
-                    "name": "",
-                    "padding": {
-                      "horizontal": 0,
-                      "vertical": 0
-                    },
-                    "size": {
-                      "height": 0,
-                      "width": 0
-                    },
-                    "src": ""
-                  },
-                  "padding": {
-                    "horizontal": 10,
-                    "vertical": 4
-                  },
-                  "position": [
-                    180,
-                    320
-                  ],
-                  "useConstantSpacing": false
-                },
-                {
-                  "anchors": {
-                    "0": {
-                      "numFilledLinks": 0,
-                      "numLinks": 2
-                    },
-                    "1": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "2": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "3": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "4": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    }
-                  },
-                  "colors": {
-                    "background": "rgba(204, 204, 220, 0.10)",
-                    "border": "rgba(204, 204, 220, 0.08)",
-                    "font": "rgb(204, 204, 220)",
-                    "statusDown": "#ff0000"
-                  },
-                  "compactVerticalLinks": false,
-                  "id": "cabe299a-2ebb-4b97-a778-7619699dade7",
-                  "isConnection": false,
-                  "label": "gw04 (rec)",
-                  "nodeIcon": {
-                    "drawInside": false,
-                    "name": "",
-                    "padding": {
-                      "horizontal": 0,
-                      "vertical": 0
-                    },
-                    "size": {
-                      "height": 0,
-                      "width": 0
-                    },
-                    "src": ""
-                  },
-                  "padding": {
-                    "horizontal": 10,
-                    "vertical": 4
-                  },
-                  "position": [
-                    400,
-                    160
-                  ],
-                  "useConstantSpacing": false
-                }
-              ],
-              "showThroughputPercentage": false,
-              "sides": {
-                "A": {
-                  "anchor": 0,
-                  "bandwidth": 120,
-                  "currentBandwidthText": "120  req/s",
-                  "currentPercentageText": "n/a%",
-                  "currentText": "n/a",
-                  "currentValue": 0,
-                  "currentValueText": "n/a",
-                  "dashboardLink": "",
-                  "labelOffset": 70,
-                  "query": "web04-gw04"
-                },
-                "Z": {
-                  "anchor": 0,
-                  "bandwidth": 0,
-                  "currentBandwidthText": "0  req/s",
-                  "currentPercentageText": "n/a%",
-                  "currentText": "n/a",
-                  "currentValue": 0,
-                  "currentValueText": "n/a",
-                  "dashboardLink": "",
-                  "labelOffset": 0
-                }
-              },
-              "stroke": 8
-            },
-            {
-              "arrows": {
-                "height": 10,
-                "offset": 2,
-                "width": 8
-              },
-              "id": "659c2089-dc8a-4b94-9fc1-17f53e97635b",
-              "nodes": [
-                {
-                  "anchors": {
-                    "0": {
-                      "numFilledLinks": 0,
-                      "numLinks": 4
-                    },
-                    "1": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "2": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "3": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "4": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    }
-                  },
-                  "colors": {
-                    "background": "rgba(204, 204, 220, 0.10)",
-                    "border": "rgba(204, 204, 220, 0.08)",
-                    "font": "rgb(204, 204, 220)",
-                    "statusDown": "#ff0000"
-                  },
-                  "compactVerticalLinks": false,
-                  "id": "4161db1e-2401-421e-8a88-50526e22f43c",
-                  "isConnection": false,
-                  "label": "web04",
-                  "nodeIcon": {
-                    "drawInside": false,
-                    "name": "",
-                    "padding": {
-                      "horizontal": 0,
-                      "vertical": 0
-                    },
-                    "size": {
-                      "height": 0,
-                      "width": 0
-                    },
-                    "src": ""
-                  },
-                  "padding": {
-                    "horizontal": 10,
-                    "vertical": 4
-                  },
-                  "position": [
-                    180,
-                    320
-                  ],
-                  "useConstantSpacing": false
-                },
-                {
-                  "anchors": {
-                    "0": {
-                      "numFilledLinks": 0,
-                      "numLinks": 2
-                    },
-                    "1": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "2": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "3": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "4": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    }
-                  },
-                  "colors": {
-                    "background": "rgba(204, 204, 220, 0.10)",
-                    "border": "rgba(204, 204, 220, 0.08)",
-                    "font": "rgb(204, 204, 220)",
-                    "statusDown": "#ff0000"
-                  },
-                  "compactVerticalLinks": false,
-                  "id": "3cbb3c79-683e-4ace-98e2-1dfe73f0cde8",
-                  "isConnection": false,
-                  "label": "gw05 (rec)",
-                  "nodeIcon": {
-                    "drawInside": false,
-                    "name": "",
-                    "padding": {
-                      "horizontal": 0,
-                      "vertical": 0
-                    },
-                    "size": {
-                      "height": 0,
-                      "width": 0
-                    },
-                    "src": ""
-                  },
-                  "padding": {
-                    "horizontal": 10,
-                    "vertical": 4
-                  },
-                  "position": [
-                    400,
-                    220
-                  ],
-                  "useConstantSpacing": false
-                }
-              ],
-              "showThroughputPercentage": false,
-              "sides": {
-                "A": {
-                  "anchor": 0,
-                  "bandwidth": 120,
-                  "currentBandwidthText": "120  req/s",
-                  "currentPercentageText": "n/a%",
-                  "currentText": "n/a",
-                  "currentValue": 0,
-                  "currentValueText": "n/a",
-                  "dashboardLink": "",
-                  "labelOffset": 70,
-                  "query": "web04-gw05"
-                },
-                "Z": {
-                  "anchor": 0,
-                  "bandwidth": 0,
-                  "currentBandwidthText": "0  req/s",
-                  "currentPercentageText": "n/a%",
-                  "currentText": "n/a",
-                  "currentValue": 0,
-                  "currentValueText": "n/a",
-                  "dashboardLink": "",
-                  "labelOffset": 0
-                }
-              },
-              "stroke": 8
-            },
-            {
-              "arrows": {
-                "height": 10,
-                "offset": 2,
-                "width": 8
-              },
-              "id": "77110d1c-31ae-4f54-90d9-fdc22020b12a",
-              "nodes": [
-                {
-                  "anchors": {
-                    "0": {
-                      "numFilledLinks": 0,
-                      "numLinks": 4
-                    },
-                    "1": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "2": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "3": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "4": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    }
-                  },
-                  "colors": {
-                    "background": "rgba(204, 204, 220, 0.10)",
-                    "border": "rgba(204, 204, 220, 0.08)",
-                    "font": "rgb(204, 204, 220)",
-                    "statusDown": "#ff0000"
-                  },
-                  "compactVerticalLinks": false,
-                  "id": "f456abcd-125e-49cf-80f6-e3bb7dacec7e",
-                  "isConnection": false,
-                  "label": "web05",
-                  "nodeIcon": {
-                    "drawInside": false,
-                    "name": "",
-                    "padding": {
-                      "horizontal": 0,
-                      "vertical": 0
-                    },
-                    "size": {
-                      "height": 0,
-                      "width": 0
-                    },
-                    "src": ""
-                  },
-                  "padding": {
-                    "horizontal": 10,
-                    "vertical": 4
-                  },
-                  "position": [
-                    180,
-                    400
-                  ],
-                  "useConstantSpacing": false
-                },
-                {
-                  "anchors": {
-                    "0": {
-                      "numFilledLinks": 0,
-                      "numLinks": 2
-                    },
-                    "1": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "2": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "3": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "4": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    }
-                  },
-                  "colors": {
-                    "background": "rgba(204, 204, 220, 0.10)",
-                    "border": "rgba(204, 204, 220, 0.08)",
-                    "font": "rgb(204, 204, 220)",
-                    "statusDown": "#ff0000"
-                  },
-                  "compactVerticalLinks": false,
-                  "id": "4319e483-8dd5-41ba-bcd4-d1d6adc9f4c8",
-                  "isConnection": false,
-                  "label": "gw06 (rec)",
-                  "nodeIcon": {
-                    "drawInside": false,
-                    "name": "",
-                    "padding": {
-                      "horizontal": 0,
-                      "vertical": 0
-                    },
-                    "size": {
-                      "height": 0,
-                      "width": 0
-                    },
-                    "src": ""
-                  },
-                  "padding": {
-                    "horizontal": 10,
-                    "vertical": 4
-                  },
-                  "position": [
-                    400,
-                    500
-                  ],
-                  "useConstantSpacing": false
-                }
-              ],
-              "showThroughputPercentage": false,
-              "sides": {
-                "A": {
-                  "anchor": 0,
-                  "bandwidth": 120,
-                  "currentBandwidthText": "120  req/s",
-                  "currentPercentageText": "n/a%",
-                  "currentText": "n/a",
-                  "currentValue": 0,
-                  "currentValueText": "n/a",
-                  "dashboardLink": "",
-                  "labelOffset": 70,
-                  "query": "web05-gw06"
-                },
-                "Z": {
-                  "anchor": 0,
-                  "bandwidth": 0,
-                  "currentBandwidthText": "0  req/s",
-                  "currentPercentageText": "n/a%",
-                  "currentText": "n/a",
-                  "currentValue": 0,
-                  "currentValueText": "n/a",
-                  "dashboardLink": "",
-                  "labelOffset": 0
-                }
-              },
-              "stroke": 8
-            },
-            {
-              "arrows": {
-                "height": 10,
-                "offset": 2,
-                "width": 8
-              },
-              "id": "6aa2f9a5-bca8-457f-a23a-e0ac4dbbba8f",
-              "nodes": [
-                {
-                  "anchors": {
-                    "0": {
-                      "numFilledLinks": 0,
-                      "numLinks": 4
-                    },
-                    "1": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "2": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "3": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "4": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    }
-                  },
-                  "colors": {
-                    "background": "rgba(204, 204, 220, 0.10)",
-                    "border": "rgba(204, 204, 220, 0.08)",
-                    "font": "rgb(204, 204, 220)",
-                    "statusDown": "#ff0000"
-                  },
-                  "compactVerticalLinks": false,
-                  "id": "f456abcd-125e-49cf-80f6-e3bb7dacec7e",
-                  "isConnection": false,
-                  "label": "web05",
-                  "nodeIcon": {
-                    "drawInside": false,
-                    "name": "",
-                    "padding": {
-                      "horizontal": 0,
-                      "vertical": 0
-                    },
-                    "size": {
-                      "height": 0,
-                      "width": 0
-                    },
-                    "src": ""
-                  },
-                  "padding": {
-                    "horizontal": 10,
-                    "vertical": 4
-                  },
-                  "position": [
-                    180,
-                    400
-                  ],
-                  "useConstantSpacing": false
-                },
-                {
-                  "anchors": {
-                    "0": {
-                      "numFilledLinks": 0,
-                      "numLinks": 2
-                    },
-                    "1": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "2": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "3": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "4": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    }
-                  },
-                  "colors": {
-                    "background": "rgba(204, 204, 220, 0.10)",
-                    "border": "rgba(204, 204, 220, 0.08)",
-                    "font": "rgb(204, 204, 220)",
-                    "statusDown": "#ff0000"
-                  },
-                  "compactVerticalLinks": false,
-                  "id": "7d3e3913-bfa9-45e0-a022-e22d73f9bf9c",
-                  "isConnection": false,
-                  "label": "gw07 (rec)",
-                  "nodeIcon": {
-                    "drawInside": false,
-                    "name": "",
-                    "padding": {
-                      "horizontal": 0,
-                      "vertical": 0
-                    },
-                    "size": {
-                      "height": 0,
-                      "width": 0
-                    },
-                    "src": ""
-                  },
-                  "padding": {
-                    "horizontal": 10,
-                    "vertical": 4
-                  },
-                  "position": [
-                    400,
-                    560
-                  ],
-                  "useConstantSpacing": false
-                }
-              ],
-              "showThroughputPercentage": false,
-              "sides": {
-                "A": {
-                  "anchor": 0,
-                  "bandwidth": 120,
-                  "currentBandwidthText": "120  req/s",
-                  "currentPercentageText": "n/a%",
-                  "currentText": "n/a",
-                  "currentValue": 0,
-                  "currentValueText": "n/a",
-                  "dashboardLink": "",
-                  "labelOffset": 70,
-                  "query": "web05-gw07"
-                },
-                "Z": {
-                  "anchor": 0,
-                  "bandwidth": 0,
-                  "currentBandwidthText": "0  req/s",
-                  "currentPercentageText": "n/a%",
-                  "currentText": "n/a",
-                  "currentValue": 0,
-                  "currentValueText": "n/a",
-                  "dashboardLink": "",
-                  "labelOffset": 0
-                }
-              },
-              "stroke": 8
-            },
-            {
-              "arrows": {
-                "height": 10,
-                "offset": 2,
-                "width": 8
-              },
-              "id": "e306d186-45ac-4877-8654-eb50a6e41463",
-              "nodes": [
-                {
-                  "anchors": {
-                    "0": {
-                      "numFilledLinks": 0,
-                      "numLinks": 4
-                    },
-                    "1": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "2": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "3": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "4": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    }
-                  },
-                  "colors": {
-                    "background": "rgba(204, 204, 220, 0.10)",
-                    "border": "rgba(204, 204, 220, 0.08)",
-                    "font": "rgb(204, 204, 220)",
-                    "statusDown": "#ff0000"
-                  },
-                  "compactVerticalLinks": false,
-                  "id": "253d7bcf-2eae-43bf-8941-c49a93a9aa44",
-                  "isConnection": false,
-                  "label": "web06",
-                  "nodeIcon": {
-                    "drawInside": false,
-                    "name": "",
-                    "padding": {
-                      "horizontal": 0,
-                      "vertical": 0
-                    },
-                    "size": {
-                      "height": 0,
-                      "width": 0
-                    },
-                    "src": ""
-                  },
-                  "padding": {
-                    "horizontal": 10,
-                    "vertical": 4
-                  },
-                  "position": [
-                    180,
-                    540
-                  ],
-                  "useConstantSpacing": false
-                },
-                {
-                  "anchors": {
-                    "0": {
-                      "numFilledLinks": 0,
-                      "numLinks": 2
-                    },
-                    "1": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "2": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "3": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "4": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    }
-                  },
-                  "colors": {
-                    "background": "rgba(204, 204, 220, 0.10)",
-                    "border": "rgba(204, 204, 220, 0.08)",
-                    "font": "rgb(204, 204, 220)",
-                    "statusDown": "#ff0000"
-                  },
-                  "compactVerticalLinks": false,
-                  "id": "4319e483-8dd5-41ba-bcd4-d1d6adc9f4c8",
-                  "isConnection": false,
-                  "label": "gw06 (rec)",
-                  "nodeIcon": {
-                    "drawInside": false,
-                    "name": "",
-                    "padding": {
-                      "horizontal": 0,
-                      "vertical": 0
-                    },
-                    "size": {
-                      "height": 0,
-                      "width": 0
-                    },
-                    "src": ""
-                  },
-                  "padding": {
-                    "horizontal": 10,
-                    "vertical": 4
-                  },
-                  "position": [
-                    400,
-                    500
-                  ],
-                  "useConstantSpacing": false
-                }
-              ],
-              "showThroughputPercentage": false,
-              "sides": {
-                "A": {
-                  "anchor": 0,
-                  "bandwidth": 120,
-                  "currentBandwidthText": "120  req/s",
-                  "currentPercentageText": "n/a%",
-                  "currentText": "n/a",
-                  "currentValue": 0,
-                  "currentValueText": "n/a",
-                  "dashboardLink": "",
-                  "labelOffset": 70,
-                  "query": "web06-gw06"
-                },
-                "Z": {
-                  "anchor": 0,
-                  "bandwidth": 0,
-                  "currentBandwidthText": "0  req/s",
-                  "currentPercentageText": "n/a%",
-                  "currentText": "n/a",
-                  "currentValue": 0,
-                  "currentValueText": "n/a",
-                  "dashboardLink": "",
-                  "labelOffset": 0
-                }
-              },
-              "stroke": 8
-            },
-            {
-              "arrows": {
-                "height": 10,
-                "offset": 2,
-                "width": 8
-              },
-              "id": "db861ff2-ce7b-4898-bc2b-702601656458",
-              "nodes": [
-                {
-                  "anchors": {
-                    "0": {
-                      "numFilledLinks": 0,
-                      "numLinks": 4
-                    },
-                    "1": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "2": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "3": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "4": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    }
-                  },
-                  "colors": {
-                    "background": "rgba(204, 204, 220, 0.10)",
-                    "border": "rgba(204, 204, 220, 0.08)",
-                    "font": "rgb(204, 204, 220)",
-                    "statusDown": "#ff0000"
-                  },
-                  "compactVerticalLinks": false,
-                  "id": "253d7bcf-2eae-43bf-8941-c49a93a9aa44",
-                  "isConnection": false,
-                  "label": "web06",
-                  "nodeIcon": {
-                    "drawInside": false,
-                    "name": "",
-                    "padding": {
-                      "horizontal": 0,
-                      "vertical": 0
-                    },
-                    "size": {
-                      "height": 0,
-                      "width": 0
-                    },
-                    "src": ""
-                  },
-                  "padding": {
-                    "horizontal": 10,
-                    "vertical": 4
-                  },
-                  "position": [
-                    180,
-                    540
-                  ],
-                  "useConstantSpacing": false
-                },
-                {
-                  "anchors": {
-                    "0": {
-                      "numFilledLinks": 0,
-                      "numLinks": 2
-                    },
-                    "1": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "2": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "3": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    },
-                    "4": {
-                      "numFilledLinks": 0,
-                      "numLinks": 0
-                    }
-                  },
-                  "colors": {
-                    "background": "rgba(204, 204, 220, 0.10)",
-                    "border": "rgba(204, 204, 220, 0.08)",
-                    "font": "rgb(204, 204, 220)",
-                    "statusDown": "#ff0000"
-                  },
-                  "compactVerticalLinks": false,
-                  "id": "7d3e3913-bfa9-45e0-a022-e22d73f9bf9c",
-                  "isConnection": false,
-                  "label": "gw07 (rec)",
-                  "nodeIcon": {
-                    "drawInside": false,
-                    "name": "",
-                    "padding": {
-                      "horizontal": 0,
-                      "vertical": 0
-                    },
-                    "size": {
-                      "height": 0,
-                      "width": 0
-                    },
-                    "src": ""
-                  },
-                  "padding": {
-                    "horizontal": 10,
-                    "vertical": 4
-                  },
-                  "position": [
-                    400,
-                    560
-                  ],
-                  "useConstantSpacing": false
-                }
-              ],
-              "showThroughputPercentage": false,
-              "sides": {
-                "A": {
-                  "anchor": 0,
-                  "bandwidth": 120,
-                  "currentBandwidthText": "120  req/s",
-                  "currentPercentageText": "n/a%",
-                  "currentText": "n/a",
-                  "currentValue": 0,
-                  "currentValueText": "n/a",
-                  "dashboardLink": "",
-                  "labelOffset": 70,
-                  "query": "web06-gw07"
-                },
-                "Z": {
-                  "anchor": 0,
-                  "bandwidth": 0,
-                  "currentBandwidthText": "0  req/s",
-                  "currentPercentageText": "n/a%",
-                  "currentText": "n/a",
-                  "currentValue": 0,
-                  "currentValueText": "n/a",
-                  "dashboardLink": "",
-                  "labelOffset": 0
-                }
-              },
-              "stroke": 8
-            }
-          ],
-          "nodes": [
-            {
-              "anchors": {
-                "0": {
-                  "numFilledLinks": 0,
-                  "numLinks": 4
-                },
-                "1": {
-                  "numFilledLinks": 0,
-                  "numLinks": 0
-                },
-                "2": {
-                  "numFilledLinks": 0,
-                  "numLinks": 0
-                },
-                "3": {
-                  "numFilledLinks": 0,
-                  "numLinks": 0
-                },
-                "4": {
-                  "numFilledLinks": 0,
-                  "numLinks": 0
-                }
-              },
-              "colors": {
-                "background": "rgba(204, 204, 220, 0.10)",
-                "border": "rgba(204, 204, 220, 0.08)",
-                "font": "rgb(204, 204, 220)",
-                "statusDown": "#ff0000"
-              },
-              "compactVerticalLinks": false,
-              "id": "b5881628-9955-4fcf-bce5-7dd424221e64",
-              "isConnection": false,
-              "label": "web03",
-              "nodeIcon": {
-                "drawInside": false,
-                "name": "",
-                "padding": {
-                  "horizontal": 0,
-                  "vertical": 0
-                },
-                "size": {
-                  "height": 0,
-                  "width": 0
-                },
-                "src": ""
-              },
-              "padding": {
-                "horizontal": 10,
-                "vertical": 4
-              },
-              "position": [
-                180,
-                180
-              ],
-              "useConstantSpacing": false
-            },
-            {
-              "anchors": {
-                "0": {
-                  "numFilledLinks": 0,
-                  "numLinks": 2
-                },
-                "1": {
-                  "numFilledLinks": 0,
-                  "numLinks": 0
-                },
-                "2": {
-                  "numFilledLinks": 0,
-                  "numLinks": 0
-                },
-                "3": {
-                  "numFilledLinks": 0,
-                  "numLinks": 0
-                },
-                "4": {
-                  "numFilledLinks": 0,
-                  "numLinks": 0
-                }
-              },
-              "colors": {
-                "background": "rgba(204, 204, 220, 0.10)",
-                "border": "rgba(204, 204, 220, 0.08)",
-                "font": "rgb(204, 204, 220)",
-                "statusDown": "#ff0000"
-              },
-              "compactVerticalLinks": false,
-              "id": "683aa429-3bec-49ab-ac65-ae2169edbc7d",
-              "isConnection": false,
-              "label": "web03 (rec)",
-              "nodeIcon": {
-                "drawInside": false,
-                "name": "",
-                "padding": {
-                  "horizontal": 0,
-                  "vertical": 0
-                },
-                "size": {
-                  "height": 0,
-                  "width": 0
-                },
-                "src": ""
-              },
-              "padding": {
-                "horizontal": 10,
-                "vertical": 4
-              },
-              "position": [
-                400,
-                280
-              ],
-              "useConstantSpacing": false
-            },
-            {
-              "anchors": {
-                "0": {
-                  "numFilledLinks": 0,
-                  "numLinks": 4
-                },
-                "1": {
-                  "numFilledLinks": 0,
-                  "numLinks": 0
-                },
-                "2": {
-                  "numFilledLinks": 0,
-                  "numLinks": 0
-                },
-                "3": {
-                  "numFilledLinks": 0,
-                  "numLinks": 0
-                },
-                "4": {
-                  "numFilledLinks": 0,
-                  "numLinks": 0
-                }
-              },
-              "colors": {
-                "background": "rgba(204, 204, 220, 0.10)",
-                "border": "rgba(204, 204, 220, 0.08)",
-                "font": "rgb(204, 204, 220)",
-                "statusDown": "#ff0000"
-              },
-              "compactVerticalLinks": false,
-              "id": "4161db1e-2401-421e-8a88-50526e22f43c",
-              "isConnection": false,
-              "label": "web04",
-              "nodeIcon": {
-                "drawInside": false,
-                "name": "",
-                "padding": {
-                  "horizontal": 0,
-                  "vertical": 0
-                },
-                "size": {
-                  "height": 0,
-                  "width": 0
-                },
-                "src": ""
-              },
-              "padding": {
-                "horizontal": 10,
-                "vertical": 4
-              },
-              "position": [
-                180,
-                320
-              ],
-              "useConstantSpacing": false
-            },
-            {
-              "anchors": {
-                "0": {
-                  "numFilledLinks": 0,
-                  "numLinks": 2
-                },
-                "1": {
-                  "numFilledLinks": 0,
-                  "numLinks": 0
-                },
-                "2": {
-                  "numFilledLinks": 0,
-                  "numLinks": 0
-                },
-                "3": {
-                  "numFilledLinks": 0,
-                  "numLinks": 0
-                },
-                "4": {
-                  "numFilledLinks": 0,
-                  "numLinks": 0
-                }
-              },
-              "colors": {
-                "background": "rgba(204, 204, 220, 0.10)",
-                "border": "rgba(204, 204, 220, 0.08)",
-                "font": "rgb(204, 204, 220)",
-                "statusDown": "#ff0000"
-              },
-              "compactVerticalLinks": false,
-              "id": "788a7038-01fb-4470-967b-23f0ba385e0f",
-              "isConnection": false,
-              "label": "web04 (rec)",
-              "nodeIcon": {
-                "drawInside": false,
-                "name": "",
-                "padding": {
-                  "horizontal": 0,
-                  "vertical": 0
-                },
-                "size": {
-                  "height": 0,
-                  "width": 0
-                },
-                "src": ""
-              },
-              "padding": {
-                "horizontal": 10,
-                "vertical": 4
-              },
-              "position": [
-                400,
-                340
-              ],
-              "useConstantSpacing": false
-            },
-            {
-              "anchors": {
-                "0": {
-                  "numFilledLinks": 0,
-                  "numLinks": 4
-                },
-                "1": {
-                  "numFilledLinks": 0,
-                  "numLinks": 0
-                },
-                "2": {
-                  "numFilledLinks": 0,
-                  "numLinks": 0
-                },
-                "3": {
-                  "numFilledLinks": 0,
-                  "numLinks": 0
-                },
-                "4": {
-                  "numFilledLinks": 0,
-                  "numLinks": 0
-                }
-              },
-              "colors": {
-                "background": "rgba(204, 204, 220, 0.10)",
-                "border": "rgba(204, 204, 220, 0.08)",
-                "font": "rgb(204, 204, 220)",
-                "statusDown": "#ff0000"
-              },
-              "compactVerticalLinks": false,
-              "id": "f456abcd-125e-49cf-80f6-e3bb7dacec7e",
-              "isConnection": false,
-              "label": "web05",
-              "nodeIcon": {
-                "drawInside": false,
-                "name": "",
-                "padding": {
-                  "horizontal": 0,
-                  "vertical": 0
-                },
-                "size": {
-                  "height": 0,
-                  "width": 0
-                },
-                "src": ""
-              },
-              "padding": {
-                "horizontal": 10,
-                "vertical": 4
-              },
-              "position": [
-                180,
-                400
-              ],
-              "useConstantSpacing": false
-            },
-            {
-              "anchors": {
-                "0": {
-                  "numFilledLinks": 0,
-                  "numLinks": 4
-                },
-                "1": {
-                  "numFilledLinks": 0,
-                  "numLinks": 0
-                },
-                "2": {
-                  "numFilledLinks": 0,
-                  "numLinks": 0
-                },
-                "3": {
-                  "numFilledLinks": 0,
-                  "numLinks": 0
-                },
-                "4": {
-                  "numFilledLinks": 0,
-                  "numLinks": 0
-                }
-              },
-              "colors": {
-                "background": "rgba(204, 204, 220, 0.10)",
-                "border": "rgba(204, 204, 220, 0.08)",
-                "font": "rgb(204, 204, 220)",
-                "statusDown": "#ff0000"
-              },
-              "compactVerticalLinks": false,
-              "id": "253d7bcf-2eae-43bf-8941-c49a93a9aa44",
-              "isConnection": false,
-              "label": "web06",
-              "nodeIcon": {
-                "drawInside": false,
-                "name": "",
-                "padding": {
-                  "horizontal": 0,
-                  "vertical": 0
-                },
-                "size": {
-                  "height": 0,
-                  "width": 0
-                },
-                "src": ""
-              },
-              "padding": {
-                "horizontal": 10,
-                "vertical": 4
-              },
-              "position": [
-                180,
-                540
-              ],
-              "useConstantSpacing": false
-            },
-            {
-              "anchors": {
-                "0": {
-                  "numFilledLinks": 0,
-                  "numLinks": 2
-                },
-                "1": {
-                  "numFilledLinks": 0,
-                  "numLinks": 0
-                },
-                "2": {
-                  "numFilledLinks": 0,
-                  "numLinks": 0
-                },
-                "3": {
-                  "numFilledLinks": 0,
-                  "numLinks": 0
-                },
-                "4": {
-                  "numFilledLinks": 0,
-                  "numLinks": 0
-                }
-              },
-              "colors": {
-                "background": "rgba(204, 204, 220, 0.10)",
-                "border": "rgba(204, 204, 220, 0.08)",
-                "font": "rgb(204, 204, 220)",
-                "statusDown": "#ff0000"
-              },
-              "compactVerticalLinks": false,
-              "id": "9933add3-52bd-4992-a5d8-2f017de2a3f5",
-              "isConnection": false,
-              "label": "web05 (rec)",
-              "nodeIcon": {
-                "drawInside": false,
-                "name": "",
-                "padding": {
-                  "horizontal": 0,
-                  "vertical": 0
-                },
-                "size": {
-                  "height": 0,
-                  "width": 0
-                },
-                "src": ""
-              },
-              "padding": {
-                "horizontal": 10,
-                "vertical": 4
-              },
-              "position": [
-                400,
-                380
-              ],
-              "useConstantSpacing": false
-            },
-            {
-              "anchors": {
-                "0": {
-                  "numFilledLinks": 0,
-                  "numLinks": 2
-                },
-                "1": {
-                  "numFilledLinks": 0,
-                  "numLinks": 0
-                },
-                "2": {
-                  "numFilledLinks": 0,
-                  "numLinks": 0
-                },
-                "3": {
-                  "numFilledLinks": 0,
-                  "numLinks": 0
-                },
-                "4": {
-                  "numFilledLinks": 0,
-                  "numLinks": 0
-                }
-              },
-              "colors": {
-                "background": "rgba(204, 204, 220, 0.10)",
-                "border": "rgba(204, 204, 220, 0.08)",
-                "font": "rgb(204, 204, 220)",
-                "statusDown": "#ff0000"
-              },
-              "compactVerticalLinks": false,
-              "id": "845fe3f9-fd13-4911-b01d-ca5c10d45207",
-              "isConnection": false,
-              "label": "web06 (rec)",
-              "nodeIcon": {
-                "drawInside": false,
-                "name": "",
-                "padding": {
-                  "horizontal": 0,
-                  "vertical": 0
-                },
-                "size": {
-                  "height": 0,
-                  "width": 0
-                },
-                "src": ""
-              },
-              "padding": {
-                "horizontal": 10,
-                "vertical": 4
-              },
-              "position": [
-                400,
-                440
-              ],
-              "useConstantSpacing": false
-            },
-            {
-              "anchors": {
-                "0": {
-                  "numFilledLinks": 0,
-                  "numLinks": 2
-                },
-                "1": {
-                  "numFilledLinks": 0,
-                  "numLinks": 0
-                },
-                "2": {
-                  "numFilledLinks": 0,
-                  "numLinks": 0
-                },
-                "3": {
-                  "numFilledLinks": 0,
-                  "numLinks": 0
-                },
-                "4": {
-                  "numFilledLinks": 0,
-                  "numLinks": 0
-                }
-              },
-              "colors": {
-                "background": "rgba(204, 204, 220, 0.10)",
-                "border": "rgba(204, 204, 220, 0.08)",
-                "font": "rgb(204, 204, 220)",
-                "statusDown": "#ff0000"
-              },
-              "compactVerticalLinks": false,
-              "id": "cabe299a-2ebb-4b97-a778-7619699dade7",
-              "isConnection": false,
-              "label": "gw04 (rec)",
-              "nodeIcon": {
-                "drawInside": false,
-                "name": "",
-                "padding": {
-                  "horizontal": 0,
-                  "vertical": 0
-                },
-                "size": {
-                  "height": 0,
-                  "width": 0
-                },
-                "src": ""
-              },
-              "padding": {
-                "horizontal": 10,
-                "vertical": 4
-              },
-              "position": [
-                400,
-                160
-              ],
-              "useConstantSpacing": false
-            },
-            {
-              "anchors": {
-                "0": {
-                  "numFilledLinks": 0,
-                  "numLinks": 2
-                },
-                "1": {
-                  "numFilledLinks": 0,
-                  "numLinks": 0
-                },
-                "2": {
-                  "numFilledLinks": 0,
-                  "numLinks": 0
-                },
-                "3": {
-                  "numFilledLinks": 0,
-                  "numLinks": 0
-                },
-                "4": {
-                  "numFilledLinks": 0,
-                  "numLinks": 0
-                }
-              },
-              "colors": {
-                "background": "rgba(204, 204, 220, 0.10)",
-                "border": "rgba(204, 204, 220, 0.08)",
-                "font": "rgb(204, 204, 220)",
-                "statusDown": "#ff0000"
-              },
-              "compactVerticalLinks": false,
-              "id": "3cbb3c79-683e-4ace-98e2-1dfe73f0cde8",
-              "isConnection": false,
-              "label": "gw05 (rec)",
-              "nodeIcon": {
-                "drawInside": false,
-                "name": "",
-                "padding": {
-                  "horizontal": 0,
-                  "vertical": 0
-                },
-                "size": {
-                  "height": 0,
-                  "width": 0
-                },
-                "src": ""
-              },
-              "padding": {
-                "horizontal": 10,
-                "vertical": 4
-              },
-              "position": [
-                400,
-                220
-              ],
-              "useConstantSpacing": false
-            },
-            {
-              "anchors": {
-                "0": {
-                  "numFilledLinks": 0,
-                  "numLinks": 2
-                },
-                "1": {
-                  "numFilledLinks": 0,
-                  "numLinks": 0
-                },
-                "2": {
-                  "numFilledLinks": 0,
-                  "numLinks": 0
-                },
-                "3": {
-                  "numFilledLinks": 0,
-                  "numLinks": 0
-                },
-                "4": {
-                  "numFilledLinks": 0,
-                  "numLinks": 0
-                }
-              },
-              "colors": {
-                "background": "rgba(204, 204, 220, 0.10)",
-                "border": "rgba(204, 204, 220, 0.08)",
-                "font": "rgb(204, 204, 220)",
-                "statusDown": "#ff0000"
-              },
-              "compactVerticalLinks": false,
-              "id": "4319e483-8dd5-41ba-bcd4-d1d6adc9f4c8",
-              "isConnection": false,
-              "label": "gw06 (rec)",
-              "nodeIcon": {
-                "drawInside": false,
-                "name": "",
-                "padding": {
-                  "horizontal": 0,
-                  "vertical": 0
-                },
-                "size": {
-                  "height": 0,
-                  "width": 0
-                },
-                "src": ""
-              },
-              "padding": {
-                "horizontal": 10,
-                "vertical": 4
-              },
-              "position": [
-                400,
-                500
-              ],
-              "useConstantSpacing": false
-            },
-            {
-              "anchors": {
-                "0": {
-                  "numFilledLinks": 0,
-                  "numLinks": 2
-                },
-                "1": {
-                  "numFilledLinks": 0,
-                  "numLinks": 0
-                },
-                "2": {
-                  "numFilledLinks": 0,
-                  "numLinks": 0
-                },
-                "3": {
-                  "numFilledLinks": 0,
-                  "numLinks": 0
-                },
-                "4": {
-                  "numFilledLinks": 0,
-                  "numLinks": 0
-                }
-              },
-              "colors": {
-                "background": "rgba(204, 204, 220, 0.10)",
-                "border": "rgba(204, 204, 220, 0.08)",
-                "font": "rgb(204, 204, 220)",
-                "statusDown": "#ff0000"
-              },
-              "compactVerticalLinks": false,
-              "id": "7d3e3913-bfa9-45e0-a022-e22d73f9bf9c",
-              "isConnection": false,
-              "label": "gw07 (rec)",
-              "nodeIcon": {
-                "drawInside": false,
-                "name": "",
-                "padding": {
-                  "horizontal": 0,
-                  "vertical": 0
-                },
-                "size": {
-                  "height": 0,
-                  "width": 0
-                },
-                "src": ""
-              },
-              "padding": {
-                "horizontal": 10,
-                "vertical": 4
-              },
-              "position": [
-                400,
-                560
-              ],
-              "useConstantSpacing": false
-            }
-          ],
-          "scale": [
-            {
-              "color": "#73BF69",
-              "percent": 0
-            },
-            {
-              "color": "#FADE2A",
-              "percent": 30
-            },
-            {
-              "color": "#FF9830",
-              "percent": 60
-            },
-            {
-              "color": "#F2495C",
-              "percent": 80
-            },
-            {
-              "color": "#B877D9",
-              "percent": 100
-            }
-          ],
-          "settings": {
-            "fontSizing": {
-              "link": 7,
-              "node": 10
-            },
-            "link": {
-              "defaultUnits": "reqps",
-              "label": {
-                "background": "rgba(204, 204, 220, 0.10)",
-                "border": "rgba(204, 204, 220, 0.08)",
-                "font": "rgb(204, 204, 220)"
-              },
-              "showAllWithPercentage": false,
-              "spacing": {
-                "horizontal": 10,
-                "vertical": 5
-              },
-              "stroke": {
-                "color": "rgba(204, 204, 220, 0.10)"
-              }
-            },
-            "panel": {
-              "backgroundColor": "#181b1f",
-              "grid": {
-                "enabled": true,
-                "guidesEnabled": false,
-                "size": 20
-              },
-              "offset": {
-                "x": 25,
-                "y": -60
-              },
-              "panelSize": {
-                "height": 600,
-                "width": 600
-              },
-              "showTimestamp": false,
-              "zoomScale": -3
-            },
-            "scale": {
-              "fontSizing": {
-                "threshold": 12,
-                "title": 16
-              },
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "height": 200,
-                "width": 50
-              },
-              "title": ""
-            },
-            "tooltip": {
-              "backgroundColor": "black",
-              "fontSize": 8,
-              "inboundColor": "#00cf00",
-              "outboundColor": "#fade2a",
-              "scaleToBandwidth": false,
-              "textColor": "white"
-            }
-          },
-          "version": 14
-        }
+      "datasource": {
+        "type": "influxdb",
+        "uid": "000000001"
       },
-      "pluginVersion": "0.4.4",
       "targets": [
         {
           "alias": "$tag_server-$tag_host",
@@ -12209,8 +9057,1763 @@
           ]
         }
       ],
-      "title": "Topology: dnsdist → recursors",
-      "type": "knightss27-weathermap-panel"
+      "description": "Live queries per second from each dnsdist instance to each pdns-recursor backend. Line colour and width relative to 800 queries/s.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "decimals": 1,
+          "min": 0,
+          "max": 800,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "percentage",
+            "steps": [
+              {
+                "color": "#73BF69",
+                "value": null
+              },
+              {
+                "color": "#FADE2A",
+                "value": 30
+              },
+              {
+                "color": "#FF9830",
+                "value": 60
+              },
+              {
+                "color": "#F2495C",
+                "value": 80
+              },
+              {
+                "color": "#B877D9",
+                "value": 100
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "inlineEditing": false,
+        "showAdvancedTypes": true,
+        "panZoom": false,
+        "root": {
+          "name": "root",
+          "type": "frame",
+          "elements": [
+            {
+              "name": "web03",
+              "type": "rectangle",
+              "constraint": {
+                "horizontal": "scale",
+                "vertical": "scale"
+              },
+              "placement": {
+                "left": 2.0,
+                "right": 76.0,
+                "top": 11.75,
+                "bottom": 83.75,
+                "rotation": 0
+              },
+              "config": {
+                "text": {
+                  "mode": "fixed",
+                  "fixed": "web03"
+                },
+                "size": 13,
+                "color": {
+                  "fixed": "text"
+                },
+                "align": "center",
+                "valign": "middle"
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#6e7280"
+                },
+                "width": 1,
+                "radius": 4
+              },
+              "connections": [
+                {
+                  "source": {
+                    "x": 1,
+                    "y": 0
+                  },
+                  "target": {
+                    "x": -1,
+                    "y": 0
+                  },
+                  "targetName": "value web03 | gw04",
+                  "path": "straight",
+                  "direction": {
+                    "mode": "fixed",
+                    "fixed": "none"
+                  },
+                  "color": {
+                    "field": "gw04-webfrontend03",
+                    "fixed": "rgba(128,128,128,0.6)"
+                  },
+                  "size": {
+                    "field": "gw04-webfrontend03",
+                    "fixed": 2,
+                    "min": 1.5,
+                    "max": 4
+                  }
+                },
+                {
+                  "source": {
+                    "x": 1,
+                    "y": 0
+                  },
+                  "target": {
+                    "x": -1,
+                    "y": 0
+                  },
+                  "targetName": "value web03 | web03",
+                  "path": "straight",
+                  "direction": {
+                    "mode": "fixed",
+                    "fixed": "none"
+                  },
+                  "color": {
+                    "field": "web03-webfrontend03",
+                    "fixed": "rgba(128,128,128,0.6)"
+                  },
+                  "size": {
+                    "field": "web03-webfrontend03",
+                    "fixed": 2,
+                    "min": 1.5,
+                    "max": 4
+                  }
+                },
+                {
+                  "source": {
+                    "x": 1,
+                    "y": 0
+                  },
+                  "target": {
+                    "x": -1,
+                    "y": 0
+                  },
+                  "targetName": "value web03 | web04",
+                  "path": "straight",
+                  "direction": {
+                    "mode": "fixed",
+                    "fixed": "none"
+                  },
+                  "color": {
+                    "field": "web04-webfrontend03",
+                    "fixed": "rgba(128,128,128,0.6)"
+                  },
+                  "size": {
+                    "field": "web04-webfrontend03",
+                    "fixed": 2,
+                    "min": 1.5,
+                    "max": 4
+                  }
+                }
+              ],
+              "links": []
+            },
+            {
+              "name": "web04",
+              "type": "rectangle",
+              "constraint": {
+                "horizontal": "scale",
+                "vertical": "scale"
+              },
+              "placement": {
+                "left": 2.0,
+                "right": 76.0,
+                "top": 32.75,
+                "bottom": 62.75,
+                "rotation": 0
+              },
+              "config": {
+                "text": {
+                  "mode": "fixed",
+                  "fixed": "web04"
+                },
+                "size": 13,
+                "color": {
+                  "fixed": "text"
+                },
+                "align": "center",
+                "valign": "middle"
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#6e7280"
+                },
+                "width": 1,
+                "radius": 4
+              },
+              "connections": [
+                {
+                  "source": {
+                    "x": 1,
+                    "y": 0
+                  },
+                  "target": {
+                    "x": -1,
+                    "y": 0
+                  },
+                  "targetName": "value web04 | gw04",
+                  "path": "straight",
+                  "direction": {
+                    "mode": "fixed",
+                    "fixed": "none"
+                  },
+                  "color": {
+                    "field": "gw04-webfrontend04",
+                    "fixed": "rgba(128,128,128,0.6)"
+                  },
+                  "size": {
+                    "field": "gw04-webfrontend04",
+                    "fixed": 2,
+                    "min": 1.5,
+                    "max": 4
+                  }
+                },
+                {
+                  "source": {
+                    "x": 1,
+                    "y": 0
+                  },
+                  "target": {
+                    "x": -1,
+                    "y": 0
+                  },
+                  "targetName": "value web04 | web03",
+                  "path": "straight",
+                  "direction": {
+                    "mode": "fixed",
+                    "fixed": "none"
+                  },
+                  "color": {
+                    "field": "web03-webfrontend04",
+                    "fixed": "rgba(128,128,128,0.6)"
+                  },
+                  "size": {
+                    "field": "web03-webfrontend04",
+                    "fixed": 2,
+                    "min": 1.5,
+                    "max": 4
+                  }
+                },
+                {
+                  "source": {
+                    "x": 1,
+                    "y": 0
+                  },
+                  "target": {
+                    "x": -1,
+                    "y": 0
+                  },
+                  "targetName": "value web04 | web04",
+                  "path": "straight",
+                  "direction": {
+                    "mode": "fixed",
+                    "fixed": "none"
+                  },
+                  "color": {
+                    "field": "web04-webfrontend04",
+                    "fixed": "rgba(128,128,128,0.6)"
+                  },
+                  "size": {
+                    "field": "web04-webfrontend04",
+                    "fixed": 2,
+                    "min": 1.5,
+                    "max": 4
+                  }
+                }
+              ],
+              "links": []
+            },
+            {
+              "name": "web05",
+              "type": "rectangle",
+              "constraint": {
+                "horizontal": "scale",
+                "vertical": "scale"
+              },
+              "placement": {
+                "left": 2.0,
+                "right": 76.0,
+                "top": 59.75,
+                "bottom": 35.75,
+                "rotation": 0
+              },
+              "config": {
+                "text": {
+                  "mode": "fixed",
+                  "fixed": "web05"
+                },
+                "size": 13,
+                "color": {
+                  "fixed": "text"
+                },
+                "align": "center",
+                "valign": "middle"
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#6e7280"
+                },
+                "width": 1,
+                "radius": 4
+              },
+              "connections": [
+                {
+                  "source": {
+                    "x": 1,
+                    "y": 0
+                  },
+                  "target": {
+                    "x": -1,
+                    "y": 0
+                  },
+                  "targetName": "value web05 | web05",
+                  "path": "straight",
+                  "direction": {
+                    "mode": "fixed",
+                    "fixed": "none"
+                  },
+                  "color": {
+                    "field": "web05-webfrontend05",
+                    "fixed": "rgba(128,128,128,0.6)"
+                  },
+                  "size": {
+                    "field": "web05-webfrontend05",
+                    "fixed": 2,
+                    "min": 1.5,
+                    "max": 4
+                  }
+                },
+                {
+                  "source": {
+                    "x": 1,
+                    "y": 0
+                  },
+                  "target": {
+                    "x": -1,
+                    "y": 0
+                  },
+                  "targetName": "value web05 | web06",
+                  "path": "straight",
+                  "direction": {
+                    "mode": "fixed",
+                    "fixed": "none"
+                  },
+                  "color": {
+                    "field": "web06-webfrontend05",
+                    "fixed": "rgba(128,128,128,0.6)"
+                  },
+                  "size": {
+                    "field": "web06-webfrontend05",
+                    "fixed": 2,
+                    "min": 1.5,
+                    "max": 4
+                  }
+                },
+                {
+                  "source": {
+                    "x": 1,
+                    "y": 0
+                  },
+                  "target": {
+                    "x": -1,
+                    "y": 0
+                  },
+                  "targetName": "value web05 | gw06",
+                  "path": "straight",
+                  "direction": {
+                    "mode": "fixed",
+                    "fixed": "none"
+                  },
+                  "color": {
+                    "field": "gw06-webfrontend05",
+                    "fixed": "rgba(128,128,128,0.6)"
+                  },
+                  "size": {
+                    "field": "gw06-webfrontend05",
+                    "fixed": 2,
+                    "min": 1.5,
+                    "max": 4
+                  }
+                }
+              ],
+              "links": []
+            },
+            {
+              "name": "web06",
+              "type": "rectangle",
+              "constraint": {
+                "horizontal": "scale",
+                "vertical": "scale"
+              },
+              "placement": {
+                "left": 2.0,
+                "right": 76.0,
+                "top": 80.75,
+                "bottom": 14.75,
+                "rotation": 0
+              },
+              "config": {
+                "text": {
+                  "mode": "fixed",
+                  "fixed": "web06"
+                },
+                "size": 13,
+                "color": {
+                  "fixed": "text"
+                },
+                "align": "center",
+                "valign": "middle"
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#6e7280"
+                },
+                "width": 1,
+                "radius": 4
+              },
+              "connections": [
+                {
+                  "source": {
+                    "x": 1,
+                    "y": 0
+                  },
+                  "target": {
+                    "x": -1,
+                    "y": 0
+                  },
+                  "targetName": "value web06 | web05",
+                  "path": "straight",
+                  "direction": {
+                    "mode": "fixed",
+                    "fixed": "none"
+                  },
+                  "color": {
+                    "field": "web05-webfrontend06",
+                    "fixed": "rgba(128,128,128,0.6)"
+                  },
+                  "size": {
+                    "field": "web05-webfrontend06",
+                    "fixed": 2,
+                    "min": 1.5,
+                    "max": 4
+                  }
+                },
+                {
+                  "source": {
+                    "x": 1,
+                    "y": 0
+                  },
+                  "target": {
+                    "x": -1,
+                    "y": 0
+                  },
+                  "targetName": "value web06 | web06",
+                  "path": "straight",
+                  "direction": {
+                    "mode": "fixed",
+                    "fixed": "none"
+                  },
+                  "color": {
+                    "field": "web06-webfrontend06",
+                    "fixed": "rgba(128,128,128,0.6)"
+                  },
+                  "size": {
+                    "field": "web06-webfrontend06",
+                    "fixed": 2,
+                    "min": 1.5,
+                    "max": 4
+                  }
+                },
+                {
+                  "source": {
+                    "x": 1,
+                    "y": 0
+                  },
+                  "target": {
+                    "x": -1,
+                    "y": 0
+                  },
+                  "targetName": "value web06 | gw06",
+                  "path": "straight",
+                  "direction": {
+                    "mode": "fixed",
+                    "fixed": "none"
+                  },
+                  "color": {
+                    "field": "gw06-webfrontend06",
+                    "fixed": "rgba(128,128,128,0.6)"
+                  },
+                  "size": {
+                    "field": "gw06-webfrontend06",
+                    "fixed": 2,
+                    "min": 1.5,
+                    "max": 4
+                  }
+                }
+              ],
+              "links": []
+            },
+            {
+              "name": "gw04 (rec)",
+              "type": "rectangle",
+              "constraint": {
+                "horizontal": "scale",
+                "vertical": "scale"
+              },
+              "placement": {
+                "left": 76.0,
+                "right": 2.0,
+                "top": 7.75,
+                "bottom": 87.75,
+                "rotation": 0
+              },
+              "config": {
+                "text": {
+                  "mode": "fixed",
+                  "fixed": "gw04 (rec)"
+                },
+                "size": 13,
+                "color": {
+                  "fixed": "text"
+                },
+                "align": "center",
+                "valign": "middle"
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#6e7280"
+                },
+                "width": 1,
+                "radius": 4
+              },
+              "connections": [],
+              "links": []
+            },
+            {
+              "name": "web03 (rec)",
+              "type": "rectangle",
+              "constraint": {
+                "horizontal": "scale",
+                "vertical": "scale"
+              },
+              "placement": {
+                "left": 76.0,
+                "right": 2.0,
+                "top": 22.25,
+                "bottom": 73.25,
+                "rotation": 0
+              },
+              "config": {
+                "text": {
+                  "mode": "fixed",
+                  "fixed": "web03 (rec)"
+                },
+                "size": 13,
+                "color": {
+                  "fixed": "text"
+                },
+                "align": "center",
+                "valign": "middle"
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#6e7280"
+                },
+                "width": 1,
+                "radius": 4
+              },
+              "connections": [],
+              "links": []
+            },
+            {
+              "name": "web04 (rec)",
+              "type": "rectangle",
+              "constraint": {
+                "horizontal": "scale",
+                "vertical": "scale"
+              },
+              "placement": {
+                "left": 76.0,
+                "right": 2.0,
+                "top": 36.75,
+                "bottom": 58.75,
+                "rotation": 0
+              },
+              "config": {
+                "text": {
+                  "mode": "fixed",
+                  "fixed": "web04 (rec)"
+                },
+                "size": 13,
+                "color": {
+                  "fixed": "text"
+                },
+                "align": "center",
+                "valign": "middle"
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#6e7280"
+                },
+                "width": 1,
+                "radius": 4
+              },
+              "connections": [],
+              "links": []
+            },
+            {
+              "name": "web05 (rec)",
+              "type": "rectangle",
+              "constraint": {
+                "horizontal": "scale",
+                "vertical": "scale"
+              },
+              "placement": {
+                "left": 76.0,
+                "right": 2.0,
+                "top": 55.75,
+                "bottom": 39.75,
+                "rotation": 0
+              },
+              "config": {
+                "text": {
+                  "mode": "fixed",
+                  "fixed": "web05 (rec)"
+                },
+                "size": 13,
+                "color": {
+                  "fixed": "text"
+                },
+                "align": "center",
+                "valign": "middle"
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#6e7280"
+                },
+                "width": 1,
+                "radius": 4
+              },
+              "connections": [],
+              "links": []
+            },
+            {
+              "name": "web06 (rec)",
+              "type": "rectangle",
+              "constraint": {
+                "horizontal": "scale",
+                "vertical": "scale"
+              },
+              "placement": {
+                "left": 76.0,
+                "right": 2.0,
+                "top": 70.25,
+                "bottom": 25.25,
+                "rotation": 0
+              },
+              "config": {
+                "text": {
+                  "mode": "fixed",
+                  "fixed": "web06 (rec)"
+                },
+                "size": 13,
+                "color": {
+                  "fixed": "text"
+                },
+                "align": "center",
+                "valign": "middle"
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#6e7280"
+                },
+                "width": 1,
+                "radius": 4
+              },
+              "connections": [],
+              "links": []
+            },
+            {
+              "name": "gw06 (rec)",
+              "type": "rectangle",
+              "constraint": {
+                "horizontal": "scale",
+                "vertical": "scale"
+              },
+              "placement": {
+                "left": 76.0,
+                "right": 2.0,
+                "top": 84.75,
+                "bottom": 10.75,
+                "rotation": 0
+              },
+              "config": {
+                "text": {
+                  "mode": "fixed",
+                  "fixed": "gw06 (rec)"
+                },
+                "size": 13,
+                "color": {
+                  "fixed": "text"
+                },
+                "align": "center",
+                "valign": "middle"
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#6e7280"
+                },
+                "width": 1,
+                "radius": 4
+              },
+              "connections": [],
+              "links": []
+            },
+            {
+              "name": "value web03 | gw04",
+              "type": "metric-value",
+              "constraint": {
+                "horizontal": "scale",
+                "vertical": "scale"
+              },
+              "placement": {
+                "left": 40.5,
+                "right": 40.5,
+                "top": 5.4,
+                "bottom": 91.4,
+                "rotation": 0
+              },
+              "config": {
+                "text": {
+                  "mode": "field",
+                  "field": "gw04-webfrontend03",
+                  "fixed": ""
+                },
+                "size": 12,
+                "color": {
+                  "field": "gw04-webfrontend03",
+                  "fixed": "text"
+                },
+                "align": "center",
+                "valign": "middle"
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#34373d"
+                },
+                "width": 1,
+                "radius": 3
+              },
+              "connections": [
+                {
+                  "source": {
+                    "x": 1,
+                    "y": 0
+                  },
+                  "target": {
+                    "x": -1,
+                    "y": 0
+                  },
+                  "targetName": "gw04 (rec)",
+                  "path": "straight",
+                  "direction": {
+                    "mode": "fixed",
+                    "fixed": "forward"
+                  },
+                  "color": {
+                    "field": "gw04-webfrontend03",
+                    "fixed": "rgba(128,128,128,0.6)"
+                  },
+                  "size": {
+                    "field": "gw04-webfrontend03",
+                    "fixed": 2,
+                    "min": 1.5,
+                    "max": 4
+                  }
+                }
+              ],
+              "links": []
+            },
+            {
+              "name": "value web03 | web03",
+              "type": "metric-value",
+              "constraint": {
+                "horizontal": "scale",
+                "vertical": "scale"
+              },
+              "placement": {
+                "left": 40.5,
+                "right": 40.5,
+                "top": 12.4,
+                "bottom": 84.4,
+                "rotation": 0
+              },
+              "config": {
+                "text": {
+                  "mode": "field",
+                  "field": "web03-webfrontend03",
+                  "fixed": ""
+                },
+                "size": 12,
+                "color": {
+                  "field": "web03-webfrontend03",
+                  "fixed": "text"
+                },
+                "align": "center",
+                "valign": "middle"
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#34373d"
+                },
+                "width": 1,
+                "radius": 3
+              },
+              "connections": [
+                {
+                  "source": {
+                    "x": 1,
+                    "y": 0
+                  },
+                  "target": {
+                    "x": -1,
+                    "y": 0
+                  },
+                  "targetName": "web03 (rec)",
+                  "path": "straight",
+                  "direction": {
+                    "mode": "fixed",
+                    "fixed": "forward"
+                  },
+                  "color": {
+                    "field": "web03-webfrontend03",
+                    "fixed": "rgba(128,128,128,0.6)"
+                  },
+                  "size": {
+                    "field": "web03-webfrontend03",
+                    "fixed": 2,
+                    "min": 1.5,
+                    "max": 4
+                  }
+                }
+              ],
+              "links": []
+            },
+            {
+              "name": "value web03 | web04",
+              "type": "metric-value",
+              "constraint": {
+                "horizontal": "scale",
+                "vertical": "scale"
+              },
+              "placement": {
+                "left": 40.5,
+                "right": 40.5,
+                "top": 19.4,
+                "bottom": 77.4,
+                "rotation": 0
+              },
+              "config": {
+                "text": {
+                  "mode": "field",
+                  "field": "web04-webfrontend03",
+                  "fixed": ""
+                },
+                "size": 12,
+                "color": {
+                  "field": "web04-webfrontend03",
+                  "fixed": "text"
+                },
+                "align": "center",
+                "valign": "middle"
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#34373d"
+                },
+                "width": 1,
+                "radius": 3
+              },
+              "connections": [
+                {
+                  "source": {
+                    "x": 1,
+                    "y": 0
+                  },
+                  "target": {
+                    "x": -1,
+                    "y": 0
+                  },
+                  "targetName": "web04 (rec)",
+                  "path": "straight",
+                  "direction": {
+                    "mode": "fixed",
+                    "fixed": "forward"
+                  },
+                  "color": {
+                    "field": "web04-webfrontend03",
+                    "fixed": "rgba(128,128,128,0.6)"
+                  },
+                  "size": {
+                    "field": "web04-webfrontend03",
+                    "fixed": 2,
+                    "min": 1.5,
+                    "max": 4
+                  }
+                }
+              ],
+              "links": []
+            },
+            {
+              "name": "value web04 | gw04",
+              "type": "metric-value",
+              "constraint": {
+                "horizontal": "scale",
+                "vertical": "scale"
+              },
+              "placement": {
+                "left": 40.5,
+                "right": 40.5,
+                "top": 26.4,
+                "bottom": 70.4,
+                "rotation": 0
+              },
+              "config": {
+                "text": {
+                  "mode": "field",
+                  "field": "gw04-webfrontend04",
+                  "fixed": ""
+                },
+                "size": 12,
+                "color": {
+                  "field": "gw04-webfrontend04",
+                  "fixed": "text"
+                },
+                "align": "center",
+                "valign": "middle"
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#34373d"
+                },
+                "width": 1,
+                "radius": 3
+              },
+              "connections": [
+                {
+                  "source": {
+                    "x": 1,
+                    "y": 0
+                  },
+                  "target": {
+                    "x": -1,
+                    "y": 0
+                  },
+                  "targetName": "gw04 (rec)",
+                  "path": "straight",
+                  "direction": {
+                    "mode": "fixed",
+                    "fixed": "forward"
+                  },
+                  "color": {
+                    "field": "gw04-webfrontend04",
+                    "fixed": "rgba(128,128,128,0.6)"
+                  },
+                  "size": {
+                    "field": "gw04-webfrontend04",
+                    "fixed": 2,
+                    "min": 1.5,
+                    "max": 4
+                  }
+                }
+              ],
+              "links": []
+            },
+            {
+              "name": "value web04 | web03",
+              "type": "metric-value",
+              "constraint": {
+                "horizontal": "scale",
+                "vertical": "scale"
+              },
+              "placement": {
+                "left": 40.5,
+                "right": 40.5,
+                "top": 33.4,
+                "bottom": 63.4,
+                "rotation": 0
+              },
+              "config": {
+                "text": {
+                  "mode": "field",
+                  "field": "web03-webfrontend04",
+                  "fixed": ""
+                },
+                "size": 12,
+                "color": {
+                  "field": "web03-webfrontend04",
+                  "fixed": "text"
+                },
+                "align": "center",
+                "valign": "middle"
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#34373d"
+                },
+                "width": 1,
+                "radius": 3
+              },
+              "connections": [
+                {
+                  "source": {
+                    "x": 1,
+                    "y": 0
+                  },
+                  "target": {
+                    "x": -1,
+                    "y": 0
+                  },
+                  "targetName": "web03 (rec)",
+                  "path": "straight",
+                  "direction": {
+                    "mode": "fixed",
+                    "fixed": "forward"
+                  },
+                  "color": {
+                    "field": "web03-webfrontend04",
+                    "fixed": "rgba(128,128,128,0.6)"
+                  },
+                  "size": {
+                    "field": "web03-webfrontend04",
+                    "fixed": 2,
+                    "min": 1.5,
+                    "max": 4
+                  }
+                }
+              ],
+              "links": []
+            },
+            {
+              "name": "value web04 | web04",
+              "type": "metric-value",
+              "constraint": {
+                "horizontal": "scale",
+                "vertical": "scale"
+              },
+              "placement": {
+                "left": 40.5,
+                "right": 40.5,
+                "top": 40.4,
+                "bottom": 56.4,
+                "rotation": 0
+              },
+              "config": {
+                "text": {
+                  "mode": "field",
+                  "field": "web04-webfrontend04",
+                  "fixed": ""
+                },
+                "size": 12,
+                "color": {
+                  "field": "web04-webfrontend04",
+                  "fixed": "text"
+                },
+                "align": "center",
+                "valign": "middle"
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#34373d"
+                },
+                "width": 1,
+                "radius": 3
+              },
+              "connections": [
+                {
+                  "source": {
+                    "x": 1,
+                    "y": 0
+                  },
+                  "target": {
+                    "x": -1,
+                    "y": 0
+                  },
+                  "targetName": "web04 (rec)",
+                  "path": "straight",
+                  "direction": {
+                    "mode": "fixed",
+                    "fixed": "forward"
+                  },
+                  "color": {
+                    "field": "web04-webfrontend04",
+                    "fixed": "rgba(128,128,128,0.6)"
+                  },
+                  "size": {
+                    "field": "web04-webfrontend04",
+                    "fixed": 2,
+                    "min": 1.5,
+                    "max": 4
+                  }
+                }
+              ],
+              "links": []
+            },
+            {
+              "name": "value web05 | web05",
+              "type": "metric-value",
+              "constraint": {
+                "horizontal": "scale",
+                "vertical": "scale"
+              },
+              "placement": {
+                "left": 40.5,
+                "right": 40.5,
+                "top": 53.4,
+                "bottom": 43.4,
+                "rotation": 0
+              },
+              "config": {
+                "text": {
+                  "mode": "field",
+                  "field": "web05-webfrontend05",
+                  "fixed": ""
+                },
+                "size": 12,
+                "color": {
+                  "field": "web05-webfrontend05",
+                  "fixed": "text"
+                },
+                "align": "center",
+                "valign": "middle"
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#34373d"
+                },
+                "width": 1,
+                "radius": 3
+              },
+              "connections": [
+                {
+                  "source": {
+                    "x": 1,
+                    "y": 0
+                  },
+                  "target": {
+                    "x": -1,
+                    "y": 0
+                  },
+                  "targetName": "web05 (rec)",
+                  "path": "straight",
+                  "direction": {
+                    "mode": "fixed",
+                    "fixed": "forward"
+                  },
+                  "color": {
+                    "field": "web05-webfrontend05",
+                    "fixed": "rgba(128,128,128,0.6)"
+                  },
+                  "size": {
+                    "field": "web05-webfrontend05",
+                    "fixed": 2,
+                    "min": 1.5,
+                    "max": 4
+                  }
+                }
+              ],
+              "links": []
+            },
+            {
+              "name": "value web05 | web06",
+              "type": "metric-value",
+              "constraint": {
+                "horizontal": "scale",
+                "vertical": "scale"
+              },
+              "placement": {
+                "left": 40.5,
+                "right": 40.5,
+                "top": 60.4,
+                "bottom": 36.4,
+                "rotation": 0
+              },
+              "config": {
+                "text": {
+                  "mode": "field",
+                  "field": "web06-webfrontend05",
+                  "fixed": ""
+                },
+                "size": 12,
+                "color": {
+                  "field": "web06-webfrontend05",
+                  "fixed": "text"
+                },
+                "align": "center",
+                "valign": "middle"
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#34373d"
+                },
+                "width": 1,
+                "radius": 3
+              },
+              "connections": [
+                {
+                  "source": {
+                    "x": 1,
+                    "y": 0
+                  },
+                  "target": {
+                    "x": -1,
+                    "y": 0
+                  },
+                  "targetName": "web06 (rec)",
+                  "path": "straight",
+                  "direction": {
+                    "mode": "fixed",
+                    "fixed": "forward"
+                  },
+                  "color": {
+                    "field": "web06-webfrontend05",
+                    "fixed": "rgba(128,128,128,0.6)"
+                  },
+                  "size": {
+                    "field": "web06-webfrontend05",
+                    "fixed": 2,
+                    "min": 1.5,
+                    "max": 4
+                  }
+                }
+              ],
+              "links": []
+            },
+            {
+              "name": "value web05 | gw06",
+              "type": "metric-value",
+              "constraint": {
+                "horizontal": "scale",
+                "vertical": "scale"
+              },
+              "placement": {
+                "left": 40.5,
+                "right": 40.5,
+                "top": 67.4,
+                "bottom": 29.4,
+                "rotation": 0
+              },
+              "config": {
+                "text": {
+                  "mode": "field",
+                  "field": "gw06-webfrontend05",
+                  "fixed": ""
+                },
+                "size": 12,
+                "color": {
+                  "field": "gw06-webfrontend05",
+                  "fixed": "text"
+                },
+                "align": "center",
+                "valign": "middle"
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#34373d"
+                },
+                "width": 1,
+                "radius": 3
+              },
+              "connections": [
+                {
+                  "source": {
+                    "x": 1,
+                    "y": 0
+                  },
+                  "target": {
+                    "x": -1,
+                    "y": 0
+                  },
+                  "targetName": "gw06 (rec)",
+                  "path": "straight",
+                  "direction": {
+                    "mode": "fixed",
+                    "fixed": "forward"
+                  },
+                  "color": {
+                    "field": "gw06-webfrontend05",
+                    "fixed": "rgba(128,128,128,0.6)"
+                  },
+                  "size": {
+                    "field": "gw06-webfrontend05",
+                    "fixed": 2,
+                    "min": 1.5,
+                    "max": 4
+                  }
+                }
+              ],
+              "links": []
+            },
+            {
+              "name": "value web06 | web05",
+              "type": "metric-value",
+              "constraint": {
+                "horizontal": "scale",
+                "vertical": "scale"
+              },
+              "placement": {
+                "left": 40.5,
+                "right": 40.5,
+                "top": 74.4,
+                "bottom": 22.4,
+                "rotation": 0
+              },
+              "config": {
+                "text": {
+                  "mode": "field",
+                  "field": "web05-webfrontend06",
+                  "fixed": ""
+                },
+                "size": 12,
+                "color": {
+                  "field": "web05-webfrontend06",
+                  "fixed": "text"
+                },
+                "align": "center",
+                "valign": "middle"
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#34373d"
+                },
+                "width": 1,
+                "radius": 3
+              },
+              "connections": [
+                {
+                  "source": {
+                    "x": 1,
+                    "y": 0
+                  },
+                  "target": {
+                    "x": -1,
+                    "y": 0
+                  },
+                  "targetName": "web05 (rec)",
+                  "path": "straight",
+                  "direction": {
+                    "mode": "fixed",
+                    "fixed": "forward"
+                  },
+                  "color": {
+                    "field": "web05-webfrontend06",
+                    "fixed": "rgba(128,128,128,0.6)"
+                  },
+                  "size": {
+                    "field": "web05-webfrontend06",
+                    "fixed": 2,
+                    "min": 1.5,
+                    "max": 4
+                  }
+                }
+              ],
+              "links": []
+            },
+            {
+              "name": "value web06 | web06",
+              "type": "metric-value",
+              "constraint": {
+                "horizontal": "scale",
+                "vertical": "scale"
+              },
+              "placement": {
+                "left": 40.5,
+                "right": 40.5,
+                "top": 81.4,
+                "bottom": 15.4,
+                "rotation": 0
+              },
+              "config": {
+                "text": {
+                  "mode": "field",
+                  "field": "web06-webfrontend06",
+                  "fixed": ""
+                },
+                "size": 12,
+                "color": {
+                  "field": "web06-webfrontend06",
+                  "fixed": "text"
+                },
+                "align": "center",
+                "valign": "middle"
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#34373d"
+                },
+                "width": 1,
+                "radius": 3
+              },
+              "connections": [
+                {
+                  "source": {
+                    "x": 1,
+                    "y": 0
+                  },
+                  "target": {
+                    "x": -1,
+                    "y": 0
+                  },
+                  "targetName": "web06 (rec)",
+                  "path": "straight",
+                  "direction": {
+                    "mode": "fixed",
+                    "fixed": "forward"
+                  },
+                  "color": {
+                    "field": "web06-webfrontend06",
+                    "fixed": "rgba(128,128,128,0.6)"
+                  },
+                  "size": {
+                    "field": "web06-webfrontend06",
+                    "fixed": 2,
+                    "min": 1.5,
+                    "max": 4
+                  }
+                }
+              ],
+              "links": []
+            },
+            {
+              "name": "value web06 | gw06",
+              "type": "metric-value",
+              "constraint": {
+                "horizontal": "scale",
+                "vertical": "scale"
+              },
+              "placement": {
+                "left": 40.5,
+                "right": 40.5,
+                "top": 88.4,
+                "bottom": 8.4,
+                "rotation": 0
+              },
+              "config": {
+                "text": {
+                  "mode": "field",
+                  "field": "gw06-webfrontend06",
+                  "fixed": ""
+                },
+                "size": 12,
+                "color": {
+                  "field": "gw06-webfrontend06",
+                  "fixed": "text"
+                },
+                "align": "center",
+                "valign": "middle"
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "#34373d"
+                },
+                "width": 1,
+                "radius": 3
+              },
+              "connections": [
+                {
+                  "source": {
+                    "x": 1,
+                    "y": 0
+                  },
+                  "target": {
+                    "x": -1,
+                    "y": 0
+                  },
+                  "targetName": "gw06 (rec)",
+                  "path": "straight",
+                  "direction": {
+                    "mode": "fixed",
+                    "fixed": "forward"
+                  },
+                  "color": {
+                    "field": "gw06-webfrontend06",
+                    "fixed": "rgba(128,128,128,0.6)"
+                  },
+                  "size": {
+                    "field": "gw06-webfrontend06",
+                    "fixed": 2,
+                    "min": 1.5,
+                    "max": 4
+                  }
+                }
+              ],
+              "links": []
+            },
+            {
+              "name": "head-front",
+              "type": "text",
+              "constraint": {
+                "horizontal": "scale",
+                "vertical": "scale"
+              },
+              "placement": {
+                "left": 2.0,
+                "right": 76.0,
+                "top": 1.0,
+                "bottom": 96.0,
+                "rotation": 0
+              },
+              "config": {
+                "text": {
+                  "mode": "fixed",
+                  "fixed": "dnsdist"
+                },
+                "size": 13,
+                "color": {
+                  "fixed": "text"
+                },
+                "align": "center",
+                "valign": "middle"
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "transparent"
+                },
+                "width": 0
+              },
+              "connections": [],
+              "links": []
+            },
+            {
+              "name": "head-rec",
+              "type": "text",
+              "constraint": {
+                "horizontal": "scale",
+                "vertical": "scale"
+              },
+              "placement": {
+                "left": 76.0,
+                "right": 2.0,
+                "top": 0.3,
+                "bottom": 96.7,
+                "rotation": 0
+              },
+              "config": {
+                "text": {
+                  "mode": "fixed",
+                  "fixed": "recursor"
+                },
+                "size": 13,
+                "color": {
+                  "fixed": "text"
+                },
+                "align": "center",
+                "valign": "middle"
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "transparent"
+                },
+                "width": 0
+              },
+              "connections": [],
+              "links": []
+            },
+            {
+              "name": "legend-title",
+              "type": "text",
+              "constraint": {
+                "horizontal": "scale",
+                "vertical": "scale"
+              },
+              "placement": {
+                "left": 2.0,
+                "right": 2.0,
+                "top": 96.0,
+                "bottom": 1.0,
+                "rotation": 0
+              },
+              "config": {
+                "text": {
+                  "mode": "fixed",
+                  "fixed": "queries/s of 800: green → yellow 30 % → orange 60 % → red 80 % → purple 100 %"
+                },
+                "size": 11,
+                "color": {
+                  "fixed": "text"
+                },
+                "align": "center",
+                "valign": "middle"
+              },
+              "background": {
+                "color": {
+                  "fixed": "transparent"
+                }
+              },
+              "border": {
+                "color": {
+                  "fixed": "transparent"
+                },
+                "width": 0
+              },
+              "connections": [],
+              "links": []
+            }
+          ],
+          "background": {
+            "color": {
+              "fixed": "transparent"
+            }
+          },
+          "border": {
+            "color": {
+              "fixed": "transparent"
+            }
+          },
+          "constraint": {
+            "horizontal": "left",
+            "vertical": "top"
+          },
+          "placement": {
+            "top": 0,
+            "left": 0,
+            "width": 100,
+            "height": 100,
+            "rotation": 0
+          }
+        }
+      },
+      "interval": "5m"
     },
     {
       "datasource": {
