@@ -1,0 +1,10 @@
+# Managed by Salt (login-fence/init.sls)
+[Unit]
+Description=Check which host serves Keycloak and Vaultwarden
+
+[Timer]
+OnBootSec=30s
+OnUnitInactiveSec=2min
+
+[Install]
+WantedBy=timers.target

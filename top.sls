@@ -125,6 +125,7 @@ base:
     - akvorado
     - bgpalerter
     - keycloak
+    - login-fence
     - map-backend
     - tuwunel
     - wazuh-retention

@@ -220,6 +220,15 @@ firewall:
     host: any
 {%- endif %}
 {%- if "docker04.in.ffmuc.net" == grains["id"] %}
+  {%- if salt["config.get"]("netbox:config_context:login_standby:enabled", False) %}
+  # Allow connections for the standby of keycloak.ffmuc.net and vault.ffmuc.net
+  - port: 18081
+    proto: tcp
+    group: webfrontend
+  - port: 11001
+    proto: tcp
+    group: webfrontend
+  {%- endif %}
   # Allow connections for draw
   - port: 5001
     proto: tcp

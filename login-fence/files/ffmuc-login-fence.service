@@ -1,0 +1,14 @@
+# Managed by Salt (login-fence/init.sls)
+[Unit]
+Description=Close Keycloak and Vaultwarden while another host is active
+After=network-online.target nebula.service netfilter-persistent.service
+Wants=network-online.target
+Before=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/ffmuc-login-fence
+TimeoutStartSec=90
+
+[Install]
+WantedBy=multi-user.target
