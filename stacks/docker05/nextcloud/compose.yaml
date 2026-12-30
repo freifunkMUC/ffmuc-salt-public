@@ -138,6 +138,8 @@ services:
       - ./config/audit.config.php:/var/www/html/config/audit.config.php:ro
       # run by the Komodo procedure docker05-nextcloud-app-update
       - ./app-update.sh:/app-update.sh:ro
+      # run by the Komodo procedure docker05-nextcloud-audit-prune
+      - ./audit-prune.sh:/audit-prune.sh:ro
     networks:
       - default
     cap_drop:

@@ -21,6 +21,27 @@ executions = [
   ] },
 ]
 
+# Audit log retention of 90 days (stacks/docker05/nextcloud/audit-prune.sh), after the nightly backup.
+# Disabled: the first run drops the entries older than that. Set schedule_enabled after the go.
+[[procedure]]
+name = "docker05-nextcloud-audit-prune"
+description = "Daily 05:20 Europe/Berlin: drop Nextcloud audit log entries older than 90 days"
+tags = ["ffmuc"]
+[procedure.config]
+schedule_format = "Cron"
+schedule = "0 20 5 ? * *"
+schedule_timezone = "Europe/Berlin"
+schedule_enabled = false
+schedule_alert = false
+failure_alert = true
+webhook_enabled = false
+
+[[procedure.config.stage]]
+name = "audit-prune"
+executions = [
+  { execution.type = "RunStackService", execution.params.stack = "docker05-nextcloud", execution.params.service = "cron", execution.params.no_deps = true, execution.params.no_tty = true, execution.params.user = "www-data", execution.params.entrypoint = "sh", execution.params.command = ["/audit-prune.sh"] },
+]
+
 # Nextcloud app updates (stacks/docker05/nextcloud/app-update.sh), after the nightly backup.
 # Runs a one-off `cron` container of the stack.
 [[procedure]]
