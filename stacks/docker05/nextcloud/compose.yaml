@@ -77,6 +77,7 @@ services:
       - ./config/zz-docker.conf:/usr/local/etc/php-fpm.d/zz-docker.conf
       - ./config/ldap.conf:/etc/ldap/ldap.conf
       - ./config/proxy.config.php:/var/www/html/config/proxy.config.php:ro
+      - ./config/audit.config.php:/var/www/html/config/audit.config.php:ro
     networks:
       - default
     healthcheck:
@@ -117,6 +118,7 @@ services:
       - /srv/docker/nextcloud/data:/var/www/html
       - ./config/ldap.conf:/etc/ldap/ldap.conf
       - ./config/proxy.config.php:/var/www/html/config/proxy.config.php:ro
+      - ./config/audit.config.php:/var/www/html/config/audit.config.php:ro
       # run by the Komodo procedure docker05-nextcloud-app-update
       - ./app-update.sh:/app-update.sh:ro
     networks:
