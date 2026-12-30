@@ -4,6 +4,8 @@
 up=0
 total=0
 pids=""
+# one argument with all addresses: split it
+# shellcheck disable=SC2048
 for a in $*; do
 	ping -n -q -c 3 -W 2 "$a" >/dev/null 2>&1 &
 	pids="$pids $!"
