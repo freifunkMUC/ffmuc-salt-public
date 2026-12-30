@@ -8,6 +8,13 @@
   "prConcurrentLimit": 10,
   "prHourlyLimit": 4,
   "registryAliases": { "lscr.io": "ghcr.io" },
+  "customDatasources": {
+    "ubuntu-iso": {
+      "defaultRegistryUrlTemplate": "https://releases.ubuntu.com/{{packageName}}/SHA256SUMS",
+      "format": "plain",
+      "transformTemplates": ["{\"releases\": [releases[$contains(version, \"-live-server-amd64.iso\")].{\"version\": $match(version, /ubuntu-([0-9.]+)-live-server/).groups[0], \"digest\": $substringBefore(version, \" \")}]}"]
+    }
+  },
   "packageRules": [
     {
       "description": "Traefik in one PR: the Dockerfile FROM and the local image tags of the stacks move together",
@@ -297,6 +304,13 @@
       "matchStrings": [
         "renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)[^\\n]*\\n\\s*\\w+=\\S+?:(?<currentValue>[^@\\s'\"]+)"
       ]
+    },
+    {
+      "customType": "regex",
+      "description": "Ubuntu live-server ISO of the PXE install (release and sha256 move together)",
+      "managerFilePatterns": ["/^dhcp-server/pxe/map\\.jinja$/"],
+      "matchStrings": ["renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+) packageName=(?<packageName>\\S+)[^\\n]*\\n[^\\n]*_iso_release = '(?<currentValue>[^']+)'[^\\n]*\\n[^\\n]*_iso_sha256 = '(?<currentDigest>[0-9a-f]{64})'"],
+      "versioningTemplate": "loose"
     }
   ]
 }

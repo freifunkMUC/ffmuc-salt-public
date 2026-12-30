@@ -133,7 +133,7 @@ Turn it on in the config context `dhcp_guardian` (Kea must be enabled):
   "enabled": true,
   "netbox_token": "<read-only token>",
   "install_hosts": ["<vm fqdn>"],
-  "ubuntu_release": "26.04.1",           (optional)
+  "ubuntu_release": "26.04.1",           (optional, default in pxe/map.jinja, kept current by Renovate)
   "ubuntu_iso_sha256": "<sha256>",       (optional, required with a new release)
   "salt_master": "10.8.0.34"              (optional, Nebula IP of the master)
 }

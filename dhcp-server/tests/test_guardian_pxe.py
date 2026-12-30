@@ -96,7 +96,10 @@ class PxeTemplateTest(unittest.TestCase):
         self.assertEqual(pxe["address"], "192.0.2.33")
         self.assertEqual(pxe["subnet"], "192.0.2.32/27")
         self.assertEqual(pxe["url"], "http://192.0.2.33")
-        self.assertEqual(pxe["iso"], "ubuntu-26.04.1-live-server-amd64.iso")
+        self.assertRegex(
+            pxe["iso"], r"^ubuntu-\d\d\.04(\.\d+)?-live-server-amd64\.iso$"
+        )
+        self.assertRegex(pxe["iso_sha256"], r"^[0-9a-f]{64}$")
         off = dict(CTX, pxe={"enabled": False})
         self.assertFalse(pxe_map(off)["enabled"])
         self.assertFalse(pxe_map(dict(CTX, enabled=False))["enabled"])
@@ -143,9 +146,7 @@ class PxeTemplateTest(unittest.TestCase):
         host = render(
             "dhcp-server/pxe/host.ipxe.jinja", CTX, pxe=pxe, host="vm1.example.test"
         )
-        self.assertIn(
-            "url=${base}/ubuntu-26.04.1-live-server-amd64.iso autoinstall", host
-        )
+        self.assertIn("url=${base}/" + pxe["iso"] + " autoinstall", host)
         self.assertIn(
             "ds=nocloud-net;s=http://192.0.2.33/autoinstall/vm1.example.test/", host
         )
