@@ -95,7 +95,7 @@ grafana-plugin-dependencies:
 grafana-gcore-stats-datasource-plugin:
   archive.extracted:
     - name: /var/lib/grafana/plugins
-    - source: https://raw.githubusercontent.com/G-Core/gcore-stats-datasource-plugin/main/release/gcore-stats-datasource-plugin.zip
+    - source: https://raw.githubusercontent.com/G-Core/gcore-stats-datasource-plugin/cd0a52227a/release/gcore-stats-datasource-plugin.zip
     - source_hash: sha256=d2c5d22e20563363435833afe9da26715c8319c3d507fe318cfcf37987a4eff0
     - archive_format: zip
     - user: grafana
