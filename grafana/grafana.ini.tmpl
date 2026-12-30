@@ -194,7 +194,13 @@ login_hint = username
 
 [auth]
 # Set to true to disable (hide) the login form, useful if you use OAuth, defaults to false
+{%- set oidc_secret = salt['pillar.get']('grafana:oidc:client_secret', '') or '' %}
+{%- set oidc_only = oidc_secret != '' and salt['pillar.get']('grafana:oidc:only', False) is sameas true %}
+{%- if oidc_only %}
+disable_login_form = true
+{%- else %}
 ;disable_login_form = false
+{%- endif %}
 
 #################################### Anonymous Auth ##########################
 [auth.anonymous]
@@ -234,8 +240,7 @@ org_role = Viewer
 
 #################################### Generic OAuth ##########################
 [auth.generic_oauth]
-# Keycloak realm noc (admin tools, role Admin only); secret in the NetBox config context (grafana_oidc_secret)
-{% set oidc_secret = salt['config.get']('netbox:config_context:grafana_oidc_secret', '') %}
+# Keycloak realm noc (admin tools, role Admin only); pillar grafana:oidc:client_secret, grafana:oidc:only drops LDAP
 {% if oidc_secret %}
 enabled = true
 name = FFMUC
@@ -248,9 +253,11 @@ token_url = https://keycloak.ffmuc.net/realms/noc/protocol/openid-connect/token
 api_url = https://keycloak.ffmuc.net/realms/noc/protocol/openid-connect/userinfo
 use_pkce = true
 login_attribute_path = preferred_username
-role_attribute_path = contains(realm_access.roles[*], 'Admin') && 'GrafanaAdmin' || 'Viewer'
+# the directory has no mail address for everyone, Grafana needs one (the LDAP login falls back to the login name too)
+email_attribute_path = email || preferred_username
+# same rights as the LDAP mapping: org role Admin; without the role the login is refused
+role_attribute_path = contains(groups[*], 'Admin') && 'Admin'
 role_attribute_strict = true
-allow_assign_grafana_admin = true
 {% else %}
 ;enabled = false
 {% endif %}
@@ -279,7 +286,7 @@ allow_assign_grafana_admin = true
 
 #################################### Auth LDAP ##########################
 [auth.ldap]
-enabled = true
+enabled = {{ 'false' if oidc_only else 'true' }}
 config_file = /etc/grafana/ldap.toml
 allow_sign_up = true
 
