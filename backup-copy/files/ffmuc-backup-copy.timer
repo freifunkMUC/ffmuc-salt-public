@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily second copy of the FFMuc backup repositories
+
+[Timer]
+OnCalendar=*-*-* 19:00
+RandomizedDelaySec=30m
+Persistent=true
+
+[Install]
+WantedBy=timers.target

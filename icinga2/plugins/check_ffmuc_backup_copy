@@ -1,0 +1,13 @@
+#!/bin/bash
+# Second backup copy (backup-copy state): CRITICAL when the unit failed or the last good run is older than 50 h,
+# WARNING after 30 h. OK while the copy is not enabled (no marker).
+M=/var/lib/ffmuc-backup-copy-last-success
+if [ "$(systemctl is-failed ffmuc-backup-copy.service 2>/dev/null)" = "failed" ]; then
+  echo "CRITICAL - ffmuc-backup-copy.service failed"
+  exit 2
+fi
+[ -e "$M" ] || { echo "OK - second copy not enabled"; exit 0; }
+age=$(( ($(date +%s) - $(stat -c %Y "$M")) / 3600 ))
+if [ "$age" -ge 50 ]; then echo "CRITICAL - last successful copy ${age}h ago"; exit 2; fi
+if [ "$age" -ge 30 ]; then echo "WARNING - last successful copy ${age}h ago"; exit 1; fi
+echo "OK - last successful copy ${age}h ago"

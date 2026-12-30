@@ -123,6 +123,7 @@ base:
     - unifi-os-server
   'docker07.in.ffmuc.net':
     - akvorado
+    - backup-copy
     - bgpalerter
     - keycloak
     - login-fence
