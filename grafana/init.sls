@@ -57,6 +57,7 @@ grafana:
     - show_changes: False
     - require:
       - pkg: grafana
+      - archive: grafana-akvorado-datasource-plugin
 
 # copy LDAP config
 /etc/grafana/ldap.toml:
@@ -106,11 +107,23 @@ grafana-gcore-stats-datasource-plugin:
     - watch_in:
       - service: grafana
 
-# Grafana-Piechart-Panel
-grafana-piechart:
-  cmd.run:
-    - name: grafana-cli plugins install grafana-piechart-panel
-    - creates: /var/lib/grafana/plugins/grafana-piechart-panel
+# Akvorado data source, signed release from the Grafana catalog (also replaces an older unsigned build);
+# bump version and sha256 together
+grafana-akvorado-datasource-plugin:
+  archive.extracted:
+    - name: /var/lib/grafana/plugins
+    - source: https://grafana.com/api/plugins/ovhcloud-akvorado-datasource/versions/2.0.2/download
+    - source_hash: sha256=83851473c3fd142655d16fc91d3841b0358bbccd190daa9365326df84d5a2f67
+    - source_hash_update: True
+    - archive_format: zip
+    - enforce_toplevel: True
+    - clean: True
+    - user: grafana
+    - group: grafana
+    - trim_output: True
+    - require:
+      - pkg: grafana
+      - pkg: grafana-plugin-dependencies
     - watch_in:
       - service: grafana
 {% endif %}
