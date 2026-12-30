@@ -1,6 +1,7 @@
 #
 # Icinga2
 #
+{%- from 'icinga2/map.jinja' import config_master, is_secondary, ha, masters, master_names with context %}
 {%- if 'icinga2_server' in salt['pillar.get']('netbox:tag_list', [])  or 'icinga2_client' in salt['pillar.get']('netbox:tag_list', []) %}
 
 
@@ -136,7 +137,7 @@ icinga-user:
 /etc/icinga2/icinga2.conf:
   file.managed:
     - source:
-      - salt://icinga2/icinga2.conf.H_{{ grains.id }}
+      - salt://icinga2/icinga2.conf.H_{{ config_master if is_secondary else grains.id }}
       - salt://icinga2/icinga2.conf
     - require:
       - pkg: icinga2-pkg
@@ -158,7 +159,7 @@ icinga-user:
 /etc/icinga2/zones.conf:
   file.managed:
     - source:
-      - salt://icinga2/zones.conf.H_{{ grains.id }}
+      - salt://icinga2/zones.conf.H_{{ config_master if is_secondary else grains.id }}
       - salt://icinga2/zones.conf
     - template: jinja
     - require:
@@ -310,12 +311,21 @@ icinga2-hostcert-fingerprint:
       - service: icinga2-service
 
 
+{%- if is_secondary %}
+# The second master gets its config from the config master. Any directory in zones.d, even an empty one,
+# makes it claim that zone and ignore the sync.
+/etc/icinga2/zones.d/master:
+  file.absent:
+    - watch_in:
+      - service: icinga2-service
+{%- else %}
 # Create directory for ffho specific configs
 /etc/icinga2/zones.d/master/ffmuc-conf.d:
   file.directory:
     - makedirs: true
     - require:
       - pkg: icinga2-pkg
+{%- endif %}
 
 /etc/icinga2/repository.d:
   file.directory:
@@ -328,6 +338,40 @@ icinga2-hostcert-fingerprint:
 #                               Icinga2 Server                                 #
 ################################################################################
 {% if 'icinga2_server' in salt['pillar.get']('netbox:tag_list', []) %}
+
+{%- if ha %}
+
+# Both masters run the same features (required for high availability)
+{%- for feature in ['checker', 'notification'] %}
+/etc/icinga2/features-enabled/{{ feature }}.conf:
+  file.symlink:
+    - target: "../features-available/{{ feature }}.conf"
+    - require:
+      - pkg: icinga2-pkg
+    - watch_in:
+      - service: icinga2-service
+{%- endfor %}
+
+# The package's NodeName host would differ between the masters and double every check on it
+/etc/icinga2/conf.d/hosts.conf.single-master:
+  file.copy:
+    - source: /etc/icinga2/conf.d/hosts.conf
+    - preserve: True
+    - unless: test -e /etc/icinga2/conf.d/hosts.conf.single-master
+    - onlyif: test -s /etc/icinga2/conf.d/hosts.conf
+    - require:
+      - pkg: icinga2-pkg
+
+/etc/icinga2/conf.d/hosts.conf:
+  file.managed:
+    - contents: "// Salt managed: the masters' hosts come from the config master (zones.d)"
+    - require:
+      - file: /etc/icinga2/conf.d/hosts.conf.single-master
+    - watch_in:
+      - service: icinga2-service
+{%- endif %}
+
+{%- if not is_secondary %}
 
 # Install command definitions
 /etc/icinga2/zones.d/master/ffmuc-conf.d/services:
@@ -365,7 +409,9 @@ Cleanup /etc/icinga2/zones.d/master/ffmuc-conf.d/hosts/generated/:
 {%- set icinga2_agentless = salt['mine.get']('netbox:tag_list:icinga2_agentless', 'minion_id', tgt_type='pillar').keys() | list %}
 {#- Hosts whose NetBox config context sets jitsi.dial_in.enabled=false (absent = enabled) #}
 {%- set dial_in_off = salt['mine.get']('netbox:config_context:jitsi:dial_in:enabled:False', 'minion_id', tgt_type='pillar').keys() | list %}
-{% for node_id in icinga2_clients %}
+{#- With two masters each one is a host of its own, checked like an agent #}
+{%- set masters_as_hosts = master_names if ha else [] %}
+{% for node_id in icinga2_clients + (masters_as_hosts | reject('in', icinga2_clients) | list) %}
 /etc/icinga2/zones.d/master/ffmuc-conf.d/hosts/generated/{{ node_id }}.conf:
   file.managed:
     - source: salt://icinga2/host.conf.jinja
@@ -373,6 +419,9 @@ Cleanup /etc/icinga2/zones.d/master/ffmuc-conf.d/hosts/generated/:
     - context:
         node_id: {{ node_id }}
         dial_in: {{ node_id not in dial_in_off }}
+        {%- if node_id in masters_as_hosts %}
+        icinga_master: True
+        {%- endif %}
     - require:
       - file: Create /etc/icinga2/zones.d/master/ffmuc-conf.d/hosts/generated/
     - require_in:
@@ -433,6 +482,50 @@ Cleanup /etc/icinga2/zones.d/master/ffmuc-conf.d/hosts/generated/:
     - watch_in:
       - service: icinga2-service
 {%- endfor %}
+
+{%- if ha %}
+# Checks only one master has to run (web, certificates, DNSSEC …); in generated/ so it goes away with the switch
+/etc/icinga2/zones.d/master/ffmuc-conf.d/hosts/generated/icinga-vie01.conf:
+  file.managed:
+    - contents: |
+        object Host "icinga-vie01" {
+          import "generic-host"
+          display_name = "Icinga central checks"
+          check_command = "dummy"
+          vars.dummy_state = 0
+        }
+    - require:
+      - file: Create /etc/icinga2/zones.d/master/ffmuc-conf.d/hosts/generated/
+    - require_in:
+      - file: Cleanup /etc/icinga2/zones.d/master/ffmuc-conf.d/hosts/generated/
+    - watch_in:
+      - service: icinga2-service
+{%- endif %}
+
+{%- if salt['pillar.get']('netbox:config_context:icinga2:site_parents', false) %}
+# Parent hosts per site and their dependencies (NetBox config context icinga2.site_parents)
+/etc/icinga2/zones.d/master/ffmuc-conf.d/hosts/generated/sites.conf:
+  file.managed:
+    - source: salt://icinga2/site.conf.jinja
+    - template: jinja
+    - require:
+      - file: Create /etc/icinga2/zones.d/master/ffmuc-conf.d/hosts/generated/
+    - require_in:
+      - file: Cleanup /etc/icinga2/zones.d/master/ffmuc-conf.d/hosts/generated/
+    - watch_in:
+      - service: icinga2-service
+{%- endif %}
+
+{%- endif %}{# config master only #}
+
+{%- if ha or salt['pillar.get']('netbox:config_context:icinga2:site_parents', false) %}
+# Plugin of the site parents; both masters run it
+/usr/local/share/monitoring-plugins/check_any_ping:
+  file.managed:
+    - source: salt://icinga2/files/check_any_ping
+    - mode: "0755"
+    - makedirs: True
+{%- endif %}
 
 {%- set heartbeat_url = salt['config.get']('netbox:config_context:icinga2:heartbeat_url', '') %}
 # URL for check_heartbeat (NetBox config context icinga2.heartbeat_url)
@@ -516,6 +609,7 @@ Cleanup /etc/icinga2/zones.d/master/ffmuc-conf.d/hosts/generated/:
     - template: jinja
     - context:
         redis_password: {{ icingadb_redis_password | yaml_dquote }}
+        redis_port: {{ 6381 if is_secondary else 6380 }}
     - mode: "0640"
     - user: root
     - group: nagios
@@ -583,10 +677,12 @@ Cleanup /etc/icinga2/zones.d/master/ffmuc-conf.d/hosts/generated/:
 ################################################################################
 #                              Check related stuff                             #
 ################################################################################
+{%- if not is_secondary %}
 /etc/icinga2/zones.d/master/ffmuc-conf.d/bird_ospf_interfaces_down_ok.txt:
   file.managed:
     - source: salt://icinga2/bird_ospf_interfaces_down_ok.txt.tmpl
     - template: jinja
     - require:
       - file: /etc/icinga2/zones.d/master/ffmuc-conf.d
+{%- endif %}
 {% endif %}

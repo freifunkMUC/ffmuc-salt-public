@@ -1,3 +1,4 @@
+{%- from 'icinga2/map.jinja' import master_names with context %}
 {%- from "nebula-meet/map.jinja" import nebula with context %}
 {% do nebula.lighthouses.pop("127.0.0.1", None) %}
 {%- set pki_name = 'host' if nebula.pki.get('mode', 'legacy') == 'local' else grains.id %}
@@ -177,7 +178,7 @@ firewall:
     proto: udp
     group: jibri
 {%- endif %}
-{%- if "icinga-vie01.in.ffmuc.net" == grains["id"] %}
+{%- if grains["id"] in master_names %}
   # Icinga agents on the Jitsi hosts connect to the master (agent -> master); several `group:` rules are OR, `groups:` would be AND
   - port: 5665
     proto: tcp

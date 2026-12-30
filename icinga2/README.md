@@ -27,6 +27,18 @@ directory is cleaned, so a host that drops out disappears from Icinga):
 - A host in `static_hosts.yaml` is skipped once a minion of the same name has one of the two tags.
 - A minion only appears after it has answered the mine (`salt-run manage.down` lists those that do not).
 
+## Second master
+
+`icinga-muc01` is a second master in the zone `master` (high availability): both check half of the hosts each, one
+takes all if the other is gone. `icinga-vie01` stays the only one that writes `zones.d`.
+
+- NetBox config context `icinga2.second_master: true` per host (agents first, `icinga-vie01` last); Jitsi hosts also
+  `icinga2.second_master_address`. Without it the rendered config is unchanged.
+- A host with the tag `icinga2_server` that is not `icinga-vie01` is the second master: no `zones.d`.
+- `icinga2.site_parents: true` on `icinga-vie01`: parent hosts `site-*` from `sites.yaml`, one notification per site.
+- Separated masters both notify. Before switching `icinga2.second_master` off again, restore
+  `/etc/icinga2/conf.d/hosts.conf` from `hosts.conf.single-master`.
+
 ## Icinga Web
 
 `https://icinga.ov.ffmuc.net` (Nebula only) is Icinga Web 2 with Icinga DB, a Komodo stack on docker07

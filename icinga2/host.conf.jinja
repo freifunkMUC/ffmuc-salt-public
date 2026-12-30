@@ -10,7 +10,7 @@
 {%- set down_ok = (known_down or {}).get(node_id, {}) %}
 
 {%- set is_meet = node_id.endswith('.meet.ffmuc.net') %}
-{%- if 'icinga2_server' not in tags %}
+{%- if 'icinga2_server' not in tags and not (icinga_master | default(false)) %}
 object Endpoint "{{ node_id }}" {
 	{%- if not is_meet %}
 		host = "{{ node_id }}"
@@ -53,6 +53,9 @@ object Host "{{ node_id }}" {
 	{%- endif %}
 
 	vars.os = "Linux"
+	{%- if icinga_master | default(false) %}
+	vars.icinga_master = true
+	{%- endif %}
 
 	{%- if is_meet and not dial_in | default(true) %}
 	vars.dial_in = false

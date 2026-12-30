@@ -1,0 +1,12 @@
+# Sites for the parent hosts (icinga2/site.conf.jinja): a site is down when none of its overlay addresses answers.
+# The names match vars.location of the hosts (NetBox site).
+MUC01:
+  - 10.8.0.8    # vm-host01
+  - 10.8.0.10   # vm-host02
+  - 10.8.0.35   # guardian
+  - 10.8.0.38   # gw06
+VIE01:
+  - 10.8.0.36   # vm-host05
+  - 10.8.0.37   # vm-host06
+  - 10.8.0.3    # guardian
+  - 10.8.0.32   # gw04

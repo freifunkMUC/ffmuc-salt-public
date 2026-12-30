@@ -1,0 +1,19 @@
+#!/bin/sh
+# Managed with Salt. Usage: check_any_ping "ADDR ADDR ..."
+# OK while at least one address answers, CRITICAL if none does.
+up=0
+total=0
+pids=""
+# one argument with all addresses: split it
+# shellcheck disable=SC2048
+for a in $*; do
+	ping -n -q -c 3 -W 2 "$a" >/dev/null 2>&1 &
+	pids="$pids $!"
+	total=$((total + 1))
+done
+for p in $pids; do
+	wait "$p" && up=$((up + 1))
+done
+[ "$up" -gt 0 ] && { echo "OK - $up of $total addresses answer"; exit 0; }
+echo "CRITICAL - none of $total addresses answers"
+exit 2
