@@ -6,6 +6,9 @@
   that has a `next_server`. `salt_master` is the Nebula address of the
   master (docker05): the minions reach the master only over Nebula.
 #}
+{#- renovate: datasource=custom.ubuntu-iso depName=ubuntu-live-server packageName=26.04 #}
+{%- set _iso_release = '26.04.1' %}
+{%- set _iso_sha256 = 'cc8a95cde20f6ced61a322420de00f10cc3c90ced545daa46cb9c1a117f1d927' %}
 {%- set _cfg = salt['config.get']('netbox:config_context:dhcp_guardian', none) %}
 {%- set pxe = {'enabled': False} %}
 {%- if _cfg is mapping and _cfg.get('enabled', False) and (_cfg.get('pxe') or {}).get('enabled', False) %}
@@ -14,7 +17,7 @@
 {%- if _subnets %}
 {%- set _p = _cfg['pxe'] %}
 {%- set _s = _subnets[0] %}
-{%- set _release = _p.get('ubuntu_release', '26.04.1') %}
+{%- set _release = _p.get('ubuntu_release', _iso_release) %}
 {%- do pxe.update({
 	'enabled': True,
 	'address': _s['next_server'],
@@ -25,7 +28,7 @@
 	'interfaces': _cfg.get('interfaces', []),
 	'release': _release,
 	'iso': 'ubuntu-' ~ _release ~ '-live-server-amd64.iso',
-	'iso_sha256': _p.get('ubuntu_iso_sha256', 'cc8a95cde20f6ced61a322420de00f10cc3c90ced545daa46cb9c1a117f1d927'),
+	'iso_sha256': _p.get('ubuntu_iso_sha256', _iso_sha256),
 	'install_hosts': _p.get('install_hosts', []),
 	'salt_master': _p.get('salt_master', '10.8.0.34'),
 	'root': '/srv/pxe',
