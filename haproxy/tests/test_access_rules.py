@@ -292,10 +292,30 @@ class AccessRuleTest(unittest.TestCase):
             "/admin//%6Cogin/",
             "/api/v1/users/token/",
             "/api/v1/users/%74oken/",
+            "/accounts/password/reset/",
+            "/api/v1/users/password/reset/",
         )
         self.assert_denied("openwisp.ffmuc.net", login, body="")
         self.assert_denied("openwisp-api.ffmuc.net", login, body="")
         self.assertEqual(self.request("openwisp.ffmuc.net", "/%61dmin/login/")[0], 302)
+        for host in ("openwisp.ffmuc.net", "openwisp-api.ffmuc.net"):
+            # allauth's password form: GET goes to Keycloak, a password is not accepted
+            self.assertEqual(self.request(host, "/%61ccounts/login/")[0], 302)
+            self.assert_denied(
+                host, ("/accounts/login/", "//accounts//login/"), body=""
+            )
+            self.assert_denied(
+                host,
+                ("/api/v1/monitoring/device/0f1e/",),
+                headers={"Authorization": "Basic dXNlcjpwdw=="},
+            )
+        self.assert_forwarded(
+            "openwisp.ffmuc.net",
+            (
+                "/accounts/oidc/keycloak/login/",
+                "/accounts/oidc/keycloak/login/callback/",
+            ),
+        )
         # access points
         self.assert_forwarded(
             "openwisp.ffmuc.net",
