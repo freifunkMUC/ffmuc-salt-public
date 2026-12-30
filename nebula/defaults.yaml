@@ -22,9 +22,10 @@ nebula:
     # legacy: certs from the repo; keygen: host key only; local: host key + certs from cert/new/
     mode: legacy
     cas:
-      - ca.crt
+      - ca-v2.crt
     cert_versions:
       - 1
+      - 2
     initiating_version: ~
     disconnect_invalid: ~
     # fingerprints (nebula-cert print) of certs of retired hosts (issued by the v2 CA, valid to 2036)
