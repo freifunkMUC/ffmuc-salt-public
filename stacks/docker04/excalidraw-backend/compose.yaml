@@ -2,7 +2,7 @@
 services:
   excalidraw-backend:
     # fork with slim runtime image and current deps, upstream jitsi/excalidraw-backend#34
-    image: ghcr.io/freifunkmuc/excalidraw-backend:2026.10.0@sha256:7a51d916b6bda84e50fda7eecb723b66def5c5e2591375bfcce06104083d5240
+    image: ghcr.io/freifunkmuc/excalidraw-backend:2026.10.0@sha256:729f575be5b38ae3ce1fbde3989000d55fa06e1f5cde18e7525582d6ddecd5a5
     restart: always
     ports:
       - "0.0.0.0:8090:80"
