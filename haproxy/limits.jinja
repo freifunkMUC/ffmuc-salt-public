@@ -1,0 +1,17 @@
+{#- Limits per source (IPv4 /32, IPv6 /64, broker /56). Always counted and marked as rl_over in the access log,
+    refused only where haproxy:limits:<name>:enforce is true in the NetBox config context (also: <name>:limit, exempt). #}
+{%- set context = salt['config.get']('netbox:config_context:haproxy:limits', {}) %}
+{%- set exempt = context.get('exempt', []) %}
+{%- set limits = {} %}
+{%- for name, table, data, default in [
+      ('conn', 'st_conn', 'conn_cur', 1000),
+      ('new', 'st_conn', 'conn_rate', 1000),
+      ('web', 'st_web', 'http_req_rate', 1000),
+      ('broker', 'st_broker', 'http_req_rate', 60),
+      ('login', 'st_login', 'http_req_rate', 30),
+      ('token', 'st_token', 'http_req_rate', 300),
+      ('meet', 'st_meet', 'conn_cur', 600)] %}
+{%-   set entry = context.get(name, {}) %}
+{%-   do limits.update({name: {'table': table, 'data': data, 'limit': entry.get('limit', default) | int,
+                                'enforce': entry.get('enforce', False) is sameas true}}) %}
+{%- endfor %}
