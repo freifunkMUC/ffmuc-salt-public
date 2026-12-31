@@ -53,6 +53,23 @@ backup-config:
       #- cmd: install_rustic
       - file: install_rustic
 
+{#- backup.peer: a second, read-only profile (`rustic -P peer`) for the repository of another host #}
+{%- if salt['config.get']('netbox:config_context:backup:peer', {}) %}
+backup-peer-config:
+  file.managed:
+    - name: /root/.config/rustic/peer.toml
+    - source: salt://rustic/files/rustic-peer.toml.j2
+    - mode: "0600"
+    - show_changes: False
+    - template: jinja
+    - require:
+      - file: backup-config
+{%- else %}
+backup-peer-config:
+  file.absent:
+    - name: /root/.config/rustic/peer.toml
+{%- endif %}
+
 {% if salt['config.get']('netbox:config_context:backup:no_cache', False) %}
 # the cache holds the index of the whole shared repository (several GB)
 rustic-cache-absent:
