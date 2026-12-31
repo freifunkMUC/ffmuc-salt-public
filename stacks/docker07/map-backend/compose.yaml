@@ -38,7 +38,7 @@ services:
   unified-respondd:
     <<: *hardening
     # Built by freifunkMUC/unified_respondd
-    image: ghcr.io/freifunkmuc/unified-respondd:0.3.1@sha256:ac319512bc20df11ac04ed3f66154619643725f2f9f38b46e4d2576e8b5a37ad
+    image: ghcr.io/freifunkmuc/unified-respondd:0.3.1@sha256:9b78b5cf56280baab3e31ea685555ee4b92cd145fa0e9e2539b256f247f3fd50
     user: "65532:65532"
     # sends to yanic on [::1]:11002 inside yanic's network namespace
     network_mode: "service:yanic"
