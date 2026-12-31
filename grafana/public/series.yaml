@@ -25,7 +25,7 @@ hosts: [
   "anycast0*", "call0*.meet.ffmuc.net", "docker0*", "ft0*", "gw0*", "jicofo0*", "jicofo0*.meet.ffmuc.net", "jvb*.meet.ffmuc.net",
   "mail01", "meet0*", "member0*", "member0*.vms.ffmuc.net", "metrics", "muc01", "pgw0*", "rw-vpn0*", "turn*.meet.ffmuc.net",
   "unifi-os", "vie01", "vm-host0*", "web0*", "webfrontend0*",
-  "dns64", "do53", "ethernet*", "eui-64", "load15", "nat64", "redirect-dns64", "vlan*", "wlan60", "xe-*",
+  "dns64", "do53", "ethernet*", "eui-64", "sfp-sfpplus*", "load15", "nat64", "redirect-dns64", "vlan*", "wlan60", "xe-*",
 ]
 
 # uids of the released dashboards; their files are not in this repository (grafana/dashboards/README.md)
@@ -144,7 +144,7 @@ databases:
       nodes_841_online_without_clients: {fields: ["value"]}
       nodes_total_online_with_clients: {fields: ["value"]}
       nodes_total_online_without_clients: {fields: ["value"]}
-      nstat: {only: {host: ["member0*", "gw0*", "webfrontend0*"]}, fields: ["IcmpInCsumErrors", "IcmpInEchoReps", "IcmpInEchos", "IcmpInErrors", "IcmpOutEchoReps", "IcmpOutEchos", "IcmpOutErrors", "Ip6InAddrErrors", "Ip6InDiscards", "Ip6InHdrErrors", "Ip6InUnknownProtos", "Ip6OutDiscards", "Ip6OutNoRoutes", "IpInAddrErrors", "IpInDiscards", "IpInHdrErrors", "IpInUnknownProtos", "IpOutDiscards", "IpOutNoRoutes", "TcpExtListenDrops", "TcpExtListenOverflows", "TcpExtSyncookiesFailed", "TcpExtSyncookiesRecv", "TcpExtSyncookiesSent", "TcpExtTCPAbortFailed", "TcpExtTCPAbortOnClose", "TcpExtTCPAbortOnData", "TcpExtTCPAbortOnLinger", "TcpExtTCPAbortOnMemory", "TcpExtTCPAbortOnTimeout", "Udp6InCsumErrors", "Udp6InDatagrams", "Udp6RcvbufErrors", "Udp6SndbufErrors", "UdpInCsumErrors", "UdpInDatagrams", "UdpInErrors", "UdpNoPorts", "UdpRcvbufErrors", "UdpSndbufErrors"]}
+      nstat: {only: {host: ["member0*", "gw0*", "webfrontend0*"]}, fields: ["IcmpInCsumErrors", "IcmpInEchoReps", "IcmpInEchos", "IcmpInErrors", "IcmpOutEchoReps", "IcmpOutEchos", "IcmpOutErrors", "Ip6InAddrErrors", "Ip6InDiscards", "Ip6InHdrErrors", "Ip6InUnknownProtos", "Ip6OutDiscards", "Ip6OutNoRoutes", "IpInAddrErrors", "IpInDiscards", "IpInHdrErrors", "IpInUnknownProtos", "IpOutDiscards", "IpOutNoRoutes", "TcpActiveOpens", "TcpEstabResets", "TcpExtListenDrops", "TcpExtListenOverflows", "TcpExtSyncookiesFailed", "TcpExtSyncookiesRecv", "TcpExtSyncookiesSent", "TcpExtTCPAbortFailed", "TcpExtTCPAbortOnClose", "TcpExtTCPAbortOnData", "TcpExtTCPAbortOnLinger", "TcpExtTCPAbortOnMemory", "TcpExtTCPAbortOnTimeout", "TcpOutRsts", "TcpPassiveOpens", "Udp6InCsumErrors", "Udp6InDatagrams", "Udp6RcvbufErrors", "Udp6SndbufErrors", "UdpInCsumErrors", "UdpInDatagrams", "UdpInErrors", "UdpNoPorts", "UdpOutDatagrams", "UdpRcvbufErrors", "UdpSndbufErrors"]}
       parker_nat64_source: {fields: ["packets"]}
       parker_xpgw_traffic: {fields: ["bytes"]}
       pdns_recursor_all_outqueries: {fields: ["counter"]}
