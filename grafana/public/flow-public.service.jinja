@@ -1,0 +1,26 @@
+{%- set host = salt['pillar.get']('netbox:config_context:grafana_public:flow_host') -%}
+# Managed by Salt (grafana/public)
+[Unit]
+Description=Loopback relay to the flow console for the public Grafana organisation
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+DynamicUser=true
+# looks the name up for every connection and checks the certificate
+ExecStart=/usr/bin/socat TCP4-LISTEN:8188,bind=127.0.0.1,reuseaddr,fork,max-children=50 OPENSSL:{{ host }}:443,pf=ip4,snihost={{ host }},commonname={{ host }},cafile=/etc/ssl/certs/ca-certificates.crt,connect-timeout=10
+# socat ends with 143 on a normal stop
+SuccessExitStatus=143
+Restart=always
+RestartSec=5
+MemoryMax=256M
+NoNewPrivileges=true
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+
+[Install]
+WantedBy=multi-user.target

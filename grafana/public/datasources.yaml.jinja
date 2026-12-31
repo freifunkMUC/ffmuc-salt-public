@@ -1,0 +1,40 @@
+{%- set public = salt['pillar.get']('netbox:config_context:grafana_public', {}) -%}
+# Managed by Salt (grafana/public). The uids are the ones the dashboards and the map use.
+apiVersion: 1
+datasources:
+{%- for uid, name, database in [
+  ('000000001', 'ffmuc_other', 'public_other'),
+  ('000000004', 'librenms', 'public_librenms'),
+  ('000000005', 'yanic', 'public_yanic'),
+  ('000000007', 'ffmuc_external_monitoring', 'public_external'),
+] %}
+  - name: {{ name }}
+    uid: "{{ uid }}"
+    orgId: {{ public.org_id }}
+    type: influxdb
+    access: proxy
+    url: {{ public.get('influxdb_url', 'https://localhost:8086') }}
+    user: grafana_public
+    isDefault: {{ 'true' if name == 'yanic' else 'false' }}
+    editable: false
+    jsonData:
+      dbName: {{ database }}
+      httpMode: POST
+      tlsSkipVerify: true
+    secureJsonData:
+      password: {{ public.reader_password | json }}
+{%- endfor %}
+{%- if public.get('flow_host') %}
+  - name: ovhcloud-akvorado-datasource
+    uid: fee86fz8az8jkc
+    orgId: {{ public.org_id }}
+    type: ovhcloud-akvorado-datasource
+    access: proxy
+    # visitors see the address in every error of the plugin: loopback, the relay flow-public knows the real host
+    url: http://localhost:8188
+    editable: false
+    jsonData:
+      httpHeaderName1: Host
+    secureJsonData:
+      httpHeaderValue1: {{ public.flow_host | json }}
+{%- endif %}

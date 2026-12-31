@@ -1,0 +1,162 @@
+{%- import_yaml "grafana/public/series.yaml" as released -%}
+{#- not in this repository: without it on the master this fails and changes nothing #}
+{%- import_yaml "grafana/public/dashboards/names.yaml" as names -%}
+# Managed by Salt (grafana/public). Passes only the series listed in grafana/public/series.yaml, under public names.
+TAGS = {{ released.tags | json }}
+DATABASES = {{ released.databases | json }}
+NAMES = {{ names | json }}
+HOSTS = {{ released.hosts | json }}
+state = {}
+
+
+# Everything below is also plain Python: the backfill and the dashboard check run these functions, so there is one set of names.
+def fits(pattern, value):
+    if "*" not in pattern:
+        return pattern == value
+    head, tail = pattern.split("*", 1)
+    return len(value) >= len(head) + len(tail) and value.startswith(head) and value.endswith(tail)
+
+
+def fits_any(patterns, value):
+    for pattern in patterns:
+        if fits(pattern, value):
+            return True
+    return False
+
+
+def words(text, letters):
+    out, word = [], ""
+    for i in range(len(text)):
+        if text[i] in letters:
+            word += text[i]
+        elif word:
+            out.append(word)
+            word = ""
+    return out + [word]
+
+
+def private(numbers):
+    """True for the parts of a private, shared or link-local IPv4 address or network."""
+    if not all([n.isdigit() and len(n) < 4 for n in numbers]):
+        return False
+    a, b = int(numbers[0]), int(numbers[1]) if len(numbers) > 1 else -1
+    return a == 10 or [a, b] in [[192, 168], [169, 254]] or (a == 172 and b in range(16, 32)) or (a == 100 and b in range(64, 128))
+
+
+def host_shaped(word):
+    """name01, name-01, name01-site01: the form of our short host names."""
+    stem = word.rstrip("0123456789")
+    return len(word) - len(stem) == 2 and len(stem) > 1 and word[0].isalpha()
+
+
+def internal(value):
+    """True for names of internal zones and for private, shared and link-local addresses anywhere in the value."""
+    text = value.lower().replace("\\", "") + " "
+    for part in [".ov.ffmuc.net", ".in.ffmuc.net", ".c.f.ip6.arpa", ".d.f.ip6.arpa", ".8.e.f.ip6.arpa"]:
+        if part in text:
+            return True
+    for word in words(text, "abcdefghijklmnopqrstuvwxyz0123456789-."):
+        word = word.strip(".")
+        if word.endswith(".ov") or (word.endswith(".in") and host_shaped(word[:-3])):
+            return True
+    for word in words(text, "0123456789."):
+        parts = word.strip(".").split(".")
+        if len(parts) >= 4 and private(parts[:4]) or ".in-addr.arpa" in text and private(list(reversed(parts))):
+            return True
+    for word in words(text, "0123456789-"):
+        parts = word.strip("-").split("-")
+        if len(parts) == 4 and private(parts):
+            return True
+    for word in words(text, "0123456789abcdef:"):
+        parts = word.split(":")
+        if len(parts) > 2 and len(parts[0]) == 4 and parts[0][:2] in ["fc", "fd", "fe"]:
+            return True
+        if len(parts) > 3 and parts[-3] == "ffff" and parts[-2] and len(parts[-2]) < 5:
+            number = int(parts[-2], 16)
+            if private([str(number // 256), str(number % 256)]):
+                return True
+    return False
+
+
+def listed(name):
+    """Whether visitors may see this host name: "hosts" of series.yaml or a public name."""
+    return fits_any([p.lower() for p in HOSTS + list(NAMES.values())], name.lower())
+
+
+def unlisted_hosts(text):
+    """Words in the form of a short host name that are not listed. The relay lets them pass, scan and check report them."""
+    out = []
+    for word in words(text.lower().replace("\\", ""), "abcdefghijklmnopqrstuvwxyz0123456789-_.:"):
+        if word.count(":") > 1 or "_" in word:
+            continue
+        for name in word.split(":"):
+            name = name.strip("-.")
+            if "." not in name and host_shaped(name) and not listed(name):
+                # two listed names, such as web03-gw04
+                head, _, tail = name.rpartition("-")
+                if not (listed(head) and listed(tail)):
+                    out.append(name)
+    return out
+
+
+def public_name(value):
+    """The name visitors see; None: the value is internal and has no public name."""
+    if value in NAMES:
+        return NAMES[value]
+    if value not in state:
+        name = value
+        for pattern in NAMES:
+            if "*" in pattern and fits(pattern, value):
+                head, tail = pattern.split("*", 1)
+                name = NAMES[pattern].replace("*", value[len(head):len(value) - len(tail)])
+                break
+        if len(state) > 200000:
+            state.clear()
+        state[value] = None if internal(name) else name
+    return state[value]
+
+
+def public_tag(rule, tag, value):
+    """None: a point with this value stays internal."""
+    name = public_name(value)
+    return None if tag in rule.get("named", []) and name == value else name
+
+
+def selected(rule, tags):
+    """Whether the public tags fit "only" or one of the sets in "also"."""
+    if "only" not in rule:
+        return True
+    for wanted in [rule["only"]] + rule.get("also", []):
+        if all([fits_any(patterns, tags.get(tag, "")) for tag, patterns in wanted.items()]):
+            return True
+    return False
+
+
+def public_tags(rule, tags):
+    out = {}
+    for tag, value in tags.items():
+        if tag in TAGS or tag in rule.get("keep", []) or tag in rule.get("named", []):
+            out[tag] = public_tag(rule, tag, value)
+            if out[tag] == None:
+                return None
+    return out if selected(rule, out) else None
+
+
+def apply(metric):
+    database = DATABASES.get(metric.tags.pop("source_db", ""))
+    rule = database["series"].get(metric.name) if database else None
+    if rule == None:
+        return None
+    tags = public_tags(rule, metric.tags)
+    if tags == None:
+        return None
+    for name, value in metric.fields.items():
+        if name not in rule["fields"] or (type(value) == "string" and internal(value)):
+            metric.fields.pop(name)
+    if len(metric.fields.keys()) == 0:
+        return None
+    metric.tags.clear()
+    for tag, value in tags.items():
+        metric.tags[tag] = value
+    metric.tags["target_db"] = database["target"]
+    return metric

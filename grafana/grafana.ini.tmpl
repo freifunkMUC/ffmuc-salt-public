@@ -208,7 +208,8 @@ disable_login_form = true
 enabled = true
 
 # specify organization name that should be used for unauthenticated users
-org_name = FFMUC
+{%- set public = salt['pillar.get']('netbox:config_context:grafana_public', {}) %}
+org_name = {{ public.get('anonymous_org', 'FFMUC') if public.get('enabled') else 'FFMUC' }}
 
 # specify role for unauthenticated users
 org_role = Viewer
