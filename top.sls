@@ -141,7 +141,5 @@ base:
     - dhcp-server.guardian_pxe
     - sflowtool
     - iptables
-  'vpn0*.in.ffmuc.net':
-    - wireguard
   'lighthouse01.in.ffmuc.net':
     - iptables
