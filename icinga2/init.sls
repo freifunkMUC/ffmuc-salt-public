@@ -369,6 +369,14 @@ icinga2-hostcert-fingerprint:
       - file: /etc/icinga2/conf.d/hosts.conf.single-master
     - watch_in:
       - service: icinga2-service
+
+# A fresh package ships this apply rule; on a master it collides with the synced "apt" service
+/etc/icinga2/conf.d/apt.conf:
+  file.absent:
+    - require:
+      - pkg: icinga2-pkg
+    - watch_in:
+      - service: icinga2-service
 {%- endif %}
 
 {%- if not is_secondary %}
