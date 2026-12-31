@@ -12,6 +12,11 @@ table inet turnfw {
 	set flood_syn6 { type ipv6_addr; flags dynamic,timeout; size 65535; timeout 60s; }
 	set flood_udp4 { type ipv4_addr; flags dynamic,timeout; size 65535; timeout 60s; }
 	set flood_udp6 { type ipv6_addr; flags dynamic,timeout; size 65535; timeout 60s; }
+	# sources with open TCP connections, counted per address
+	set turn_conns4 { type ipv4_addr; flags dynamic; size 65535; }
+	set turn_conns6 { type ipv6_addr; flags dynamic; size 65535; }
+	counter turn_over_conn4 { }
+	counter turn_over_conn6 { }
 	set private4 { type ipv4_addr; flags interval; elements = { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.0.0.0/24, 192.168.0.0/16, 198.18.0.0/15 } }
 	set private6 { type ipv6_addr; flags interval; elements = { fc00::/7, fe80::/10, ::1 } }
 
@@ -37,6 +42,10 @@ table inet turnfw {
 		# TURN: tcp ({{ turn.listening_port }}, {{ turn.tls_listening_port }}) with a per-source SYN limit
 		tcp dport { {{ turn.listening_port }}, {{ turn.tls_listening_port }} } tcp flags & (syn|ack) == syn add @flood_syn4 { ip saddr limit rate over {{ fw.syn_rate }} burst {{ fw.syn_burst }} packets } drop
 		tcp dport { {{ turn.listening_port }}, {{ turn.tls_listening_port }} } tcp flags & (syn|ack) == syn add @flood_syn6 { ip6 saddr limit rate over {{ fw.syn_rate }} burst {{ fw.syn_burst }} packets } drop
+{%- set over_verdict = ' drop' if fw.conn_limit_enforce is sameas true else '' %}
+		# new connections of a source that already holds more than {{ fw.conn_limit }}: counted{{ ' and dropped' if over_verdict else ', not refused' }}
+		tcp dport { {{ turn.listening_port }}, {{ turn.tls_listening_port }} } ct state new add @turn_conns4 { ip saddr ct count over {{ fw.conn_limit | int }} } counter name turn_over_conn4{{ over_verdict }}
+		tcp dport { {{ turn.listening_port }}, {{ turn.tls_listening_port }} } ct state new add @turn_conns6 { ip6 saddr ct count over {{ fw.conn_limit | int }} } counter name turn_over_conn6{{ over_verdict }}
 		tcp dport { {{ turn.listening_port }}, {{ turn.tls_listening_port }} } accept
 
 		# ACME HTTP-01: certbot's standalone server listens on 80 only while it renews (otherwise a reset)
