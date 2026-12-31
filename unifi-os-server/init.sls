@@ -1,8 +1,8 @@
 {#- UniFi OS Server (Ubiquiti) in rootful Podman on unifi-os. First install only: afterwards UniFi OS updates itself (uosserver-updater);
     the Network app's auto-update is a UI step (Settings, Control Plane, Updates), nothing here can set it. Back up first, then update by hand.
     Latest: https://fw-update.ubnt.com/api/firmware-latest?filter=eq~~product~~unifi-os-server&filter=eq~~platform~~linux-x64 #}
-{%- set uos_url = "https://fw-download.ubnt.com/data/unifi-os-server/5172-linux-x64-5.1.42-12e9e3cf-8f8b-4e54-928c-76b80a10c8a4.42-x64" %}
-{%- set uos_hash = "f6111e9396a42c74016f5dde9b01fbef486a6fe69efe137935e6e38b7c22f94d" %}
+{%- set uos_url = "https://fw-download.ubnt.com/data/unifi-os-server/dfa9-linux-x64-6.0.27-e48ba1cc-6d25-52a0-a95b-bc97d6e517cf.27-x64" %}
+{%- set uos_hash = "89838fc8c844469d536412e7a857feb2b3e73057bc5028011331f16135abce1a" %}
 {%- set swap_mb = 2048 %}
 {%- set installed = "test -x /usr/local/bin/uosserver" %}
 
