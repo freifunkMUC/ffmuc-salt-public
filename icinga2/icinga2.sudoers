@@ -32,6 +32,9 @@ nagios	ALL=NOPASSWD:	/usr/local/share/monitoring-plugins/check_uisp_links
 # Zammad search index: docker exec into the Zammad containers
 nagios	ALL=NOPASSWD:	/usr/local/share/monitoring-plugins/check_zammad_index
 
+# New Mattermost accounts: psql in the container (no arguments allowed)
+nagios	ALL=NOPASSWD:	/usr/local/share/monitoring-plugins/check_mattermost_signups ""
+
 # Jitsi dial-in: SIP trunk registration in Asterisk (read only)
 nagios	ALL=NOPASSWD:	/usr/sbin/asterisk -rx pjsip show registrations
 
