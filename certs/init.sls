@@ -186,6 +186,7 @@ ffmuc-int-v2-missing:
     - source: salt://certs/files/traefik-dns-update.sh.jinja
     - template: jinja
     - mode: "0700"
+    - show_changes: False
 {% endif %}{# if "docker" in role or "mailserver" in role #}
 
 {% set gcore_token = salt['pillar.get']('netbox:config_context:gcore:api_token') %}
