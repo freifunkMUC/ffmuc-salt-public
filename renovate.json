@@ -253,6 +253,11 @@
         "!ghcr.io/freifunkmuc/**"
       ],
       "automerge": false
+    },
+    {
+      "description": "Meet pad: every update recreates the container and interrupts open pads, so it is merged by hand, our own image included. Must stay after the automerge rules above: later rules win",
+      "matchFileNames": ["stacks/docker04/meet-pad/**"],
+      "automerge": false
     }
   ],
   "customManagers": [
