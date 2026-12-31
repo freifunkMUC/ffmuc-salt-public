@@ -1,0 +1,9 @@
+[Unit]
+Description=Short NVMe self-test on every day but Saturday
+
+[Timer]
+OnCalendar=Mon..Fri,Sun *-*-* 05:00
+Unit=nvme-selftest@short.service
+
+[Install]
+WantedBy=timers.target

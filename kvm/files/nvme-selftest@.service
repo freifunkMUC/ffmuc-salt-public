@@ -1,0 +1,6 @@
+[Unit]
+Description=NVMe %i self-test, one drive after another
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/nvme-selftest %i

@@ -1,0 +1,9 @@
+[Unit]
+Description=Long NVMe self-test on Saturdays
+
+[Timer]
+OnCalendar=Sat *-*-* 05:00
+Unit=nvme-selftest@long.service
+
+[Install]
+WantedBy=timers.target
