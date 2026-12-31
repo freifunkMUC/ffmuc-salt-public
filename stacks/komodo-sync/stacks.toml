@@ -460,22 +460,6 @@ INVENTREE_OIDC_CLIENT_SECRET = [[INVENTREE_OIDC_CLIENT_SECRET]]
 """
 
 [[stack]]
-name = "docker05-mattermost-docker"
-tags = ["ffmuc"]
-deploy = false
-[stack.config]
-poll_for_updates = true
-server = "docker05"
-project_name = "mattermost-docker"
-repo = "freifunkMUC/ffmuc-salt-public"
-branch = "main"
-run_directory = "stacks/docker05/mattermost-docker"
-file_paths = ["compose.yaml", "compose.without-nginx.yaml"]
-environment = """
-POSTGRES_PASSWORD = [[MATTERMOST_POSTGRES_PASSWORD]]
-"""
-
-[[stack]]
 name = "docker05-meet-reserve"
 tags = ["ffmuc"]
 deploy = false
