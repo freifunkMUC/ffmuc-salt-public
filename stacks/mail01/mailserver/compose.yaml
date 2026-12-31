@@ -24,8 +24,6 @@ services:
       - "465:465"  # ESMTP (implicit TLS)
       - "587:587"  # ESMTP (explicit TLS => STARTTLS)
       - "993:993"  # IMAP4 (implicit TLS)
-      - "110:110"  # POP3
-      - "995:995"  # POP3 (with TLS)
     volumes:
       # Data, state and keys stay on the host.
       - /opt/containers/mailserver/data:/var/mail
