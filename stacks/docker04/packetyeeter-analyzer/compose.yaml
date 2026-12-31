@@ -1,7 +1,7 @@
 ---
 services:
   analyzer:
-    image: ghcr.io/awlx/packetyeeter-analyzer:v0.2.0@sha256:929ffecbf9b94db427aeec7ebfe441d27606c0a6e92c9aefaccad6f0b4bc903d
+    image: ghcr.io/awlx/packetyeeter-analyzer:v0.3.0@sha256:ef2b94c2bc91db86561e5a656ff601618795cdc095b8a3de7ecae9e80de5b407
     container_name: packetyeeter-analyzer
     restart: unless-stopped
     command:
