@@ -19,6 +19,9 @@ nagios	ALL=NOPASSWD:	/usr/local/share/monitoring-plugins/check_gateway_batman
 # DNS: canary check reads the root-only dnsdist.conf for the backend list (no arguments allowed)
 nagios	ALL=NOPASSWD:	/usr/local/share/monitoring-plugins/check_dns_recursor_canary ""
 
+# HAProxy: how many sources are over a limit (the admin socket, no arguments allowed)
+nagios	ALL=NOPASSWD:	/usr/local/share/monitoring-plugins/check_haproxy_limits ""
+
 # DHCP
 nagios  ALL=NOPASSWD:	/usr/local/sbin/dhcpd-pool
 

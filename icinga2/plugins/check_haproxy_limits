@@ -1,0 +1,78 @@
+#!/usr/bin/env python3
+"""Sources over a limit of /etc/haproxy/limits.json, read from the stick tables. Prints numbers only, never keys."""
+
+import ipaddress
+import json
+import re
+import socket
+import sys
+
+CONFIG = "/etc/haproxy/limits.json"
+SOCKET = "/run/haproxy/admin.sock"
+# sources over their limit at the same time
+WARNING, CRITICAL = 20, 100
+OK, WARN, CRIT, UNKNOWN = range(4)
+
+
+def query(command, path):
+    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as sock:
+        sock.settimeout(8)
+        sock.connect(path)
+        sock.sendall(command.encode() + b"\n")
+        chunks = []
+        while chunk := sock.recv(65536):
+            chunks.append(chunk)
+    return b"".join(chunks).decode(errors="replace")
+
+
+def exempt(key, networks):
+    address = ipaddress.ip_address(key)
+    if address.version == 6 and address.ipv4_mapped:
+        address = address.ipv4_mapped
+    return any(address in network for network in networks)
+
+
+def over(text, networks):
+    """Keys listed by 'show table ... data.x gt n' outside the exempt ranges."""
+    if not text.startswith("# table:"):
+        raise ValueError("unexpected answer from haproxy")
+    return sum(
+        not exempt(key, networks) for key in re.findall(r"(?m)^\S+ key=(\S+)", text)
+    )
+
+
+def check(config=CONFIG, path=SOCKET):
+    with open(config) as handle:
+        data = json.load(handle)
+    networks = [ipaddress.ip_network(n, strict=False) for n in data["exempt"]]
+    counts, refusing = {}, []
+    for name, limit in sorted(data["limits"].items()):
+        command = (
+            f"show table {limit['table']} data.{limit['data']} gt {int(limit['limit'])}"
+        )
+        counts[name] = over(query(command, path), networks)
+        if limit["enforce"]:
+            refusing.append(name)
+    worst = max(counts.values(), default=0)
+    state = CRIT if worst > CRITICAL else WARN if worst > WARNING else OK
+    text = " ".join(f"{name}={count}" for name, count in counts.items())
+    perfdata = " ".join(
+        f"{name}={count};{WARNING};{CRITICAL};0" for name, count in counts.items()
+    )
+    mode = "refusing: " + ",".join(refusing) if refusing else "counting only"
+    label = ("OK", "WARNING", "CRITICAL")[state]
+    return state, f"{label}: sources over a limit: {text} ({mode}) | {perfdata}"
+
+
+def main():
+    try:
+        state, line = check()
+    except (OSError, ValueError, KeyError) as error:
+        # the message may not carry a key from the table
+        state, line = UNKNOWN, f"UNKNOWN: {type(error).__name__}"
+    print(line)
+    return state
+
+
+if __name__ == "__main__":
+    sys.exit(main())
