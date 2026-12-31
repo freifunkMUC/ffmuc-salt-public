@@ -1,0 +1,16 @@
+#!/bin/bash
+# Mattermost (docker06): accounts created in the last 24 h, via psql in the container. Runs via sudo. Prints counts only.
+# Usage: check_mattermost_signups [warn] [crit]
+C=mattermost-docker-postgres-1
+W=${1:-8}; CR=${2:-20}
+for v in "$W" "$CR"; do [[ $v =~ ^[1-9][0-9]{0,4}$ ]] || { echo "UNKNOWN - arguments must be integers"; exit 3; }; done
+[ "$(/usr/bin/docker inspect -f '{{.State.Running}}' "$C" 2>/dev/null)" = true ] || { echo "UNKNOWN - container $C not running"; exit 3; }
+SQL="select count(*), count(*) filter (where not emailverified) from users u
+ where createat > extract(epoch from now() - interval '24 hours') * 1000 and not exists (select 1 from bots b where b.userid = u.id)"
+row=$(/usr/bin/docker exec -e PGOPTIONS='-c default_transaction_read_only=on' -e SQL="$SQL" "$C" \
+  sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -At -c "$SQL"' 2>/dev/null) || { echo "UNKNOWN - psql query failed"; exit 3; }
+[[ $row =~ ^([0-9]+)\|([0-9]+)$ ]] || { echo "UNKNOWN - unexpected answer"; exit 3; }
+n=${BASH_REMATCH[1]}; open=${BASH_REMATCH[2]}
+msg="$n new accounts in 24 h, $open without confirmed address | new=$n;$W;$CR;0 unconfirmed=$open;;;0"
+if [ "$n" -ge "$CR" ]; then echo "CRITICAL - $msg"; exit 2; elif [ "$n" -ge "$W" ]; then echo "WARNING - $msg"; exit 1; fi
+echo "OK - $msg"
