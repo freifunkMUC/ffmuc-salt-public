@@ -35,6 +35,8 @@ jobs:
         run: python3 -m unittest discover -s dns-auth/tests -v
       - name: login fence
         run: python3 -m unittest discover -s login-fence/tests -v
+      - name: kvm
+        run: python3 -m unittest discover -s kvm/tests -v
       - name: icinga2 checks
         run: python3 -m unittest discover -s icinga2/tests -v
       - name: parker-respondd
