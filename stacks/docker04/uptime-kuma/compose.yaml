@@ -1,6 +1,6 @@
 services:
   uptime-kuma:
-    image: louislam/uptime-kuma:2.5.13-rootless@sha256:26b0f4875aba3fb320be37e797bf1f510c79354bf14e722d15146cb7fdf4de50
+    image: louislam/uptime-kuma:2.5.14-rootless@sha256:68ecbdfd508c32ea2448d55eb6c56bc16f0832a12309de5edb7d4f4d60c9684d
     restart: unless-stopped
     init: true
     # rootless image runs as uid 1000; /srv/docker/uptime-kuma/data must be owned by 1000:1000
