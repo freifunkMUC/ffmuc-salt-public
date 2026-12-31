@@ -102,6 +102,7 @@ unquoted values.
 | `docker0{4,5,6,7}/traefik` | none; the dashboards are behind oauth2-proxy (`noc-auth`). `traefik.yml`, `acme.json` and `update-dns.sh` (Salt state `certs`) stay on the host; the image is built from `build/traefik-nsupdate` (Traefik + nsupdate), read-only root |
 | `docker0{4,5,6,7}/wgkex` | `WGKEX_MQTT_BROKER_PASSWORD`, `WGKEX_MQTT_WORKER_PASSWORD`, `WGKEX_MQTT_PARKER_PASSWORD` (MQTT users, same on all hosts, see `wgkex/README.md`). `WGKEX_PARKER_SIGNING_KEY` (`WGKEX__BROKER_SIGNING_KEY`, the private node config signing key, the value of the NetBox context `parker.wgkex.nodeconfig_key`) and `WGKEX_PARKER_NETBOX_TOKEN` (`WGKEX__NETBOX__API_KEY`, a token of the main NetBox `nb.ov.ffmuc.net` with the permissions `ipam.prefix` view, add, change and delete and `extras.tag` view), same on all hosts. `config/broker/wgkex.yaml` stays on the host (the Salt state `telegraf` reads it too) |
 | `docker04/conferencemapper` | none |
+| `docker0{4,7}/routinator` | none; RPKI validator, RTR on the hypervisor VLAN, HTTP on loopback, the cache volume is not backed up |
 | `docker04/uptime-kuma` | none |
 | `docker07/federated-map` | none |
 | `docker07/map-backend` | none |

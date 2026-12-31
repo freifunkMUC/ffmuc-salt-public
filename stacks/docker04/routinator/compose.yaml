@@ -1,0 +1,40 @@
+---
+# Routinator: RPKI validator and RTR server for the routers. RTR on the hypervisor VLAN,
+# closed by docker-user-firewall until a router is allowed; HTTP (status, metrics) on loopback.
+services:
+  routinator:
+    image: nlnetlabs/routinator:v0.16.2@sha256:425f5a6fce8e57960b89d28b7a8387b0677f789823922687686042f7ae369961
+    container_name: routinator
+    restart: unless-stopped
+    user: "1012:1012"
+    # refresh, retry and expire are upstream's defaults, written out because the routers depend on them
+    command: ["server", "--rtr", "0.0.0.0:3323", "--http", "0.0.0.0:8323", "--refresh", "600", "--retry", "600", "--expire", "7200"]
+    ports:
+      - "10.80.248.38:3323:3323"
+      - "127.0.0.1:8323:8323"
+    volumes:
+      # repository cache, can be rebuilt at any time (no backup)
+      - cache:/home/routinator/.rpki-cache
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 3g
+    healthcheck:
+      # 503 until the first validation run has finished
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8323/status"]
+      interval: 60s
+      timeout: 10s
+      retries: 5
+      start_period: 15m
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+volumes:
+  cache:
