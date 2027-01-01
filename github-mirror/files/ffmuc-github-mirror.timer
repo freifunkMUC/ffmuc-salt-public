@@ -1,0 +1,10 @@
+[Unit]
+Description=Weekly GitHub mirror, before the nightly rustic backup
+
+[Timer]
+OnCalendar=Sat 01:00
+RandomizedDelaySec=15m
+Persistent=true
+
+[Install]
+WantedBy=timers.target
