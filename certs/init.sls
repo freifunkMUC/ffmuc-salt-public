@@ -189,6 +189,22 @@ ffmuc-int-v2-missing:
     - show_changes: False
 {% endif %}{# if "docker" in role or "mailserver" in role #}
 
+#
+# Internal wildcard certificate (*.in, *.ov): hosts that renew it with their own certbot only get the DNS hook.
+# No cleanup hook there, so this one replaces the old record.
+#
+{% if salt['config.get']('netbox:config_context:dns_zones:update_keys:letsencrypt:key') %}
+/usr/local/bin/dns-challenge.sh:
+  file.managed:
+    - source: salt://certs/files/update-dns.sh.jinja
+    - template: jinja
+    - context:
+        replace: True
+    - mode: "0700"
+    - show_changes: False
+    - onlyif: test -e /etc/letsencrypt/renewal/in.ffmuc.net.conf
+{% endif %}
+
 {% set gcore_token = salt['pillar.get']('netbox:config_context:gcore:api_token') %}
 {% from "certs/ddr_cert.jinja" import ddr_responder, ddr_staging, ddr_issue, ddr_cert_name, ddr_dns_names, ddr_ips, ddr_rsa, ddr_rsa_cert_name, ddr_rsa_names with context %}
 {% set cloudflare_token = salt['config.get']('netbox:config_context:cloudflare:api_token') %}

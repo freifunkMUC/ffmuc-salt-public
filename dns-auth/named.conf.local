@@ -9,7 +9,7 @@
 {%- set zones = salt['config.get']('netbox:config_context:dns_zones:zones') %}
 {%- set freifunk_net_zones = salt['config.get']('netbox:config_context:dns_zones:freifunk_net_zones') %}
 {%- set freifunk_net_axfr = salt['config.get']('netbox:config_context:dns_zones:freifunk_net_axfr_key') %}
-{%- from "certs/acme_names.jinja" import acme_zones, acme_aliases, acme_host_zones with context %}
+{%- from "certs/acme_names.jinja" import acme_zones, acme_internal_zones, acme_aliases, acme_host_zones with context %}
 {%- set reverse_zones = salt['config.get']('reverse_dns:zones', {}) %}
 
 
@@ -42,7 +42,7 @@ zone "freifunk.net" {
 		grant {{ zone_key }} zonesub {{ update_keys[zone_key]['type'] }};
 	{%- endfor %}
 	{%- if 'letsencrypt' in update_keys %}
-	{%- if zone in acme_zones %}
+	{%- if zone in acme_zones or zone in acme_internal_zones %}
 		grant letsencrypt name _acme-challenge.{{ zone }}. TXT;
 	{%- endif %}
 	{%- for label in acme_aliases.items() | selectattr(1, 'equalto', zone) | map(attribute=0) | map('regex_replace', '\\..*', '') | unique | sort %}

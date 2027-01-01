@@ -36,8 +36,16 @@ for AUTH in ${AUTH_SERVERS[@]}; do
 server ${AUTH} 553
 zone ${ZONE}
 {#- Don't delete existing records as they might be of other webfrontends renewing simultaneously. #}
+{%- if replace | default(False) %}
+update delete ${RECORD} TXT
+{%- endif %}
 update add ${RECORD} 5 TXT "${CERTBOT_VALIDATION}"
 send
 EOM
 	echo ""
 done
+{%- if replace | default(False) %}
+
+# the record of the last renewal may still be cached (TTL 5)
+sleep 6
+{%- endif %}
