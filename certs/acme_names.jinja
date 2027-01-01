@@ -3,6 +3,9 @@
 {#- Certbot certificate "muenchen.freifunk.net": zones we serve, _acme-challenge.<zone> is written in the zone itself. -#}
 {%- set acme_zones = ['muenchen.freifunk.net', 'xn--mnchen-3ya.freifunk.net', 'wertingen.freifunk.net', 'donau-ries.freifunk.net', 'augsburg.freifunk.net'] %}
 
+{#- Certbot certificate "in.ffmuc.net" (*.in and *.ov) of internal hosts, hook /usr/local/bin/dns-challenge.sh. -#}
+{%- set acme_internal_zones = ['in.ffmuc.net', 'ov.ffmuc.net'] %}
+
 {#- Names in zones we do not serve: _acme-challenge.<name> is a CNAME into one of ours. -#}
 {%- set acme_aliases = {'map.ffdon.net': 'donau-ries.freifunk.net', 'map.freifunk-donau-ries.de': 'donau-ries.freifunk.net'} %}
 
