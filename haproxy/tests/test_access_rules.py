@@ -243,6 +243,20 @@ class AccessRuleTest(unittest.TestCase):
             with self.subTest(host=host, target=target):
                 self.assertEqual(self.request(host, target, **kwargs), (200, target))
 
+    def test_node_maps_are_not_indexed(self):
+        for host, expected in (
+            ("map.ffmuc.net", "noindex, nofollow"),
+            ("map.ffdon.net", "noindex, nofollow"),
+            ("ffmuc.net", None),
+        ):
+            for path in ("/", "/data/meshviewer.json"):
+                with self.subTest(host=host, path=path):
+                    conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
+                    conn.request("GET", path, headers={"Host": host})
+                    response = conn.getresponse()
+                    self.assertEqual(response.getheader("X-Robots-Tag"), expected)
+                    conn.close()
+
     def test_meetpad(self):
         host = "meetpad.ffmuc.net"
         self.assert_denied(
