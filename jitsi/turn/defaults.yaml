@@ -62,7 +62,7 @@ turn:
   firewall:
     managed: true
     ssh_allow_v4: [141.98.138.0/24, 185.150.99.0/24, 46.226.127.0/24, 5.1.66.0/24]
-    ssh_allow_v6: ["2001:678:e68::/48", "2001:678:ed0::/48"]
+    ssh_allow_v6: ["2001:678:e68:ff00::/64", "2001:678:e68:fff0::/64", "2001:678:ed0:ff00::/64", "2001:678:ed0:fff0::/64"]
     # bird's upstream neighbours per relay (tcp/179)
     bgp_peers:
       turn1.meet.ffmuc.net: {v4: [172.31.0.65], v6: ["2001:678:ed0:fff0::1"]}

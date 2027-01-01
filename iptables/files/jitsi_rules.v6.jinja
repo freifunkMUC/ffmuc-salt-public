@@ -1,4 +1,4 @@
-{%- from 'iptables/jitsi_map.jinja' import ssh_sources, web_public, sip_peers, sip_enabled, own_v6, cf_v6, nebula_dport with context %}
+{%- from 'iptables/jitsi_map.jinja' import ssh_sources, web_public, sip_peers, sip_enabled, own_v6, ssh_own_v6, cf_v6, nebula_dport with context %}
 # Managed with Salt
 
 *raw
@@ -23,7 +23,7 @@ COMMIT
 -A INPUT -p ipv6-icmp -j ACCEPT
 -A INPUT -s fe80::/10 -p udp -m udp --dport 546 -j ACCEPT
 {%- if ssh_sources %}
-{%- for src in own_v6 + ssh_sources if ':' in src %}
+{%- for src in ssh_own_v6 + ssh_sources if ':' in src %}
 -A INPUT -s {{ src }} -p tcp -m tcp --dport 22 -j ACCEPT
 -A INPUT -s {{ src }} -p udp -m udp --dport 60001:60010 -j ACCEPT
 {%- endfor %}

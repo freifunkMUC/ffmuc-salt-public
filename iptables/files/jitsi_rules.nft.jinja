@@ -1,4 +1,4 @@
-{%- from 'iptables/jitsi_map.jinja' import ssh_sources, jicofo_hosts, own_v4, own_v6, meet_net, nebula_dport with context %}
+{%- from 'iptables/jitsi_map.jinja' import ssh_sources, jicofo_hosts, own_v4, ssh_own_v6, meet_net, nebula_dport with context %}
 # Managed with Salt
 # Jitsi bridge firewall as a native nftables table (same rules as jitsi_rules.v4/v6.jinja for jvb).
 # Only this table is replaced; fail2ban keeps its own table.
@@ -30,7 +30,7 @@ table inet jitsi {
     ip saddr {{ src }} tcp dport 22 accept
     ip saddr {{ src }} udp dport 60001-60010 accept
 {%- endfor %}
-{%- for src in own_v6 + ssh_sources if ':' in src %}
+{%- for src in ssh_own_v6 + ssh_sources if ':' in src %}
     ip6 saddr {{ src }} tcp dport 22 accept
     ip6 saddr {{ src }} udp dport 60001-60010 accept
 {%- endfor %}
