@@ -1,0 +1,3 @@
+# Rspamd LOCAL_BODY_BL: regexp map on the text of the mail (multimap.conf). Only patterns no normal mail contains.
+# Five or more names like "example.de.csv" in a row: lists of stolen addresses for sale
+/(?:\b[\w-]+\.(?:de|at|ch|com|net|org|eu)\.csv\s+){5}/i

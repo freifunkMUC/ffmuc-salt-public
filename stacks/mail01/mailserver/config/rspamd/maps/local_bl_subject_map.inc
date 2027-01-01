@@ -64,3 +64,6 @@
 
 # Web development and SEO cold mail
 /\bweb development\b/i
+
+# Address lists for sale
+/\b(?:datenbank(?:en)?|e-?mail[ -]?(?:list(?:en?|s)?|adressen|addresses)|adress(?:listen?|daten))\b.{0,30}\b(?:zu verkaufen|for sale)\b/i
