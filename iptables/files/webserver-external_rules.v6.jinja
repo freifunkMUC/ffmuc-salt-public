@@ -1,4 +1,4 @@
-{%- from 'iptables/files/input_common.jinja' import ssh with context %}
+{%- from 'iptables/files/input_common.jinja' import ssh, refuse_syn with context %}
 # Managed with Salt
 
 *filter
@@ -7,9 +7,14 @@
 :OUTPUT ACCEPT
 
 {#- Only the SSH limit, no INPUT filter: the frontends serve about 40 public ports from five daemons and run
-    without conntrack (anycast DNS). Everything else stays open as before; there is no REJECT at the end. #}
+    without conntrack (anycast DNS). Everything else stays open as before; only a few internal ports are refused at the end. #}
 {{ ssh([], true, stateless=true) }}
 {#- Reached only with iptables:ssh_sources or ssh_public=false (otherwise the macro's last rule accepts) #}
 -A INPUT -p tcp -m tcp --dport 22 -j REJECT --reject-with tcp-reset
+{#- Internal listeners (BGP, packetyeeter metrics and SPOE, Icinga agent): refuse new connections only, everything else stays open #}
+-A INPUT -i lo -j ACCEPT
+-A INPUT -i vlan101 -s 2001:678:e68:fff0::1/128 -p tcp -m tcp --dport 179 -j ACCEPT
+-A INPUT -i vlan102 -s 2001:678:ed0:fff0::1/128 -p tcp -m tcp --dport 179 -j ACCEPT
+{{ refuse_syn('179,2112,5665,9876') }}
 
 COMMIT
