@@ -190,6 +190,17 @@ packetyeeter-spoe-conf:
       - file: packetyeeter-spoe-conf
 {% endif %}
 
+{#- Read by the Icinga check check_haproxy_limits #}
+{%- from "haproxy/limits.jinja" import limits, exempt, own_sources with context %}
+/etc/haproxy/limits.json:
+  file.managed:
+    - contents: '{{ {'exempt': own_sources.split() + exempt, 'limits': limits} | tojson }}'
+    - user: root
+    - group: root
+    - mode: "0644"
+    - require:
+      - pkg: haproxy
+
 /etc/haproxy/responses:
   file.directory:
     - user: root
