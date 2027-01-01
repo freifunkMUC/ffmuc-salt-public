@@ -1,0 +1,55 @@
+{%- from 'iptables/files/input_common.jinja' import base, ssh, extra, reject with context %}
+{%- from 'nebula/map.jinja' import nebula with context %}
+# Managed with Salt
+{#- Docker hosts, UniFi OS and the mail server. Allowed traffic RETURNs instead of ACCEPT, so the filters behind this
+    chain (CrowdSec, PUBLIC-IN) still judge it. Published container ports are DNATed and belong to DOCKER-USER; INPUT
+    only sees them where docker-proxy forwards them. #}
+{%- set v6 = family == 'v6' %}
+
+*filter
+:HOST-INPUT -
+{{ base(v6=v6, chain='HOST-INPUT') | replace('-j ACCEPT', '-j RETURN') }}
+{#- Overlays: the Nebula firewall decides there, as in docker-user-firewall #}
+-A HOST-INPUT -i nebula+ -j RETURN
+{%- if profile in ('docker', 'mail') %}
+{#- Containers talking to the host, including published ports through docker-proxy #}
+-A HOST-INPUT -i docker0 -j RETURN
+-A HOST-INPUT -i br+ -j RETURN
+{%- endif %}
+{%- if v6 %}
+{#- Interfaces that docker-user-firewall already filters with PUBLIC-IN #}
+{%- for iface in salt['pillar.get']('netbox:config_context:docker_user_firewall:public_ifaces', []) %}
+-A HOST-INPUT -i {{ iface }} -j RETURN
+{%- endfor %}
+{%- endif %}
+{{ ssh([], v6=v6, chain='HOST-INPUT') | replace('-j ACCEPT', '-j RETURN') }}
+{%- if not v6 %}
+{%- if profile == 'docker' %}
+{#- The default route of the Docker hosts comes from OSPF; hellos are multicast and never "established" #}
+-A HOST-INPUT -s {{ mgmt_v4 }} -p 89 -m comment --comment "ospf neighbours" -j RETURN
+{%- endif %}
+{%- if profile in ('docker', 'unifi') %}
+-A HOST-INPUT -s {{ icinga_mgmt_v4 }} -p tcp -m tcp --dport 5665 -m comment --comment "icinga master, management network" -j RETURN
+{%- endif %}
+{%- if profile == 'mail' %}
+-A HOST-INPUT -p udp -m udp --sport 67 --dport 68 -m comment --comment "dhcp client" -j RETURN
+{%- endif %}
+{%- elif profile == 'mail' %}
+-A HOST-INPUT -s fe80::/10 -p udp -m udp --dport 546 -m comment --comment "dhcpv6 client" -j RETURN
+{%- endif %}
+{%- if profile == 'mail' %}
+{#- Published mail and web ports: IPv6 reaches containers without IPv6 through docker-proxy #}
+-A HOST-INPUT -p tcp -m multiport --dports 25,80,143,443,465,587,993 -m comment --comment "mail and web" -j RETURN
+-A HOST-INPUT -p udp -m udp --dport 443 -m comment --comment "http3" -j RETURN
+{%- endif %}
+-A HOST-INPUT -p udp -m udp --dport {{ nebula.listen.port }} -m comment --comment "nebula underlay" -j RETURN
+{%- set meet_port = salt['pillar.get']('netbox:config_context:nebula-meet:listen:port', 0) %}
+{%- if meet_port %}
+-A HOST-INPUT -p udp -m udp --dport {{ meet_port }} -m comment --comment "nebula-meet underlay" -j RETURN
+{%- endif %}
+{{ extra(v6=v6, chain='HOST-INPUT') | replace('-j ACCEPT', '-j RETURN') }}
+-A HOST-INPUT -m hashlimit --hashlimit-name hostfw --hashlimit-mode srcip,dstport --hashlimit-upto 2/min --hashlimit-burst 3 -m limit --limit 5/second --limit-burst 50 -j LOG --log-prefix "hostfw-reject: " --log-level 4
+{%- if mode == 'enforce' %}
+{{ reject(v6=v6, chain='HOST-INPUT') }}
+{%- endif %}
+COMMIT
