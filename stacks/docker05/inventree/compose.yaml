@@ -9,7 +9,7 @@ x-logging: &logging
     max-file: "3"
 
 x-inventree: &inventree
-  image: inventree/inventree:1.8.0@sha256:cc736902100f476939f2698da435e4b17be56a9daf2474dc4cc144d08d4a0068
+  image: inventree/inventree:1.8.1@sha256:6a488c5bea6a9883f724d526dd0a1113039b0fb038badc8351cac70d5600e432
   restart: unless-stopped
   # root: the image keeps its programs in /root. No capabilities, read-only.
   read_only: true
