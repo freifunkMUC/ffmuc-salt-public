@@ -71,6 +71,9 @@ turn:
     ssh_burst: 30           # salt-ssh opens several connections per call
     syn_rate: 60/second
     syn_burst: 120
+    # open TCP connections per source; users behind one NAT share it. Counted, dropped only with conn_limit_enforce
+    conn_limit: 200
+    conn_limit_enforce: false
     udp_pps: 6000/second
     udp_burst: 12000
     acme_rate: 50/second burst 100 packets
