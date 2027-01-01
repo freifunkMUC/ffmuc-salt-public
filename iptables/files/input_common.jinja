@@ -68,3 +68,13 @@
 {%- macro reject(v6=false, chain='INPUT') %}
 -A {{ chain }} -j REJECT --reject-with {{ 'icmp6-port-unreachable' if v6 else 'icmp-port-unreachable' }}
 {%- endmacro %}
+
+{#- Refuses new TCP connections without conntrack (all, or the listed ports), logged as `syn-reject` (at most 10 lines/s).
+    NetBox context iptables:internal_ports: `log` only observes and refuses nothing. #}
+{%- macro refuse_syn(ports='') %}
+{%- set match = '-A INPUT -p tcp --syn' ~ (' -m multiport --dports ' ~ ports if ports else '') %}
+{{ match }} -m hashlimit --hashlimit-name syn-reject --hashlimit-mode srcip,dstport --hashlimit-upto 2/min --hashlimit-burst 3 -m limit --limit 10/second --limit-burst 50 -j LOG --log-prefix "syn-reject: " --log-level 4
+{%- if salt['pillar.get']('netbox:config_context:iptables:internal_ports', 'enforce') != 'log' %}
+{{ match }} -j REJECT --reject-with tcp-reset
+{%- endif %}
+{%- endmacro %}
