@@ -1,0 +1,108 @@
+#!/usr/bin/python3
+#
+# Icinga plugin: days left on the CA certificates a host trusts or appends to its own.
+#
+# A new CA takes months to reach every host, so the thresholds are far longer than
+# for host certificates. A missing --file is CRITICAL, a missing --optional is skipped.
+#
+
+import argparse
+import datetime
+import os
+import re
+import subprocess
+import sys
+
+OK, WARNING, CRITICAL, UNKNOWN = 0, 1, 2, 3
+STATUS = {OK: "OK", WARNING: "WARNING", CRITICAL: "CRITICAL", UNKNOWN: "UNKNOWN"}
+PEM = re.compile(r"-----BEGIN CERTIFICATE-----.+?-----END CERTIFICATE-----", re.S)
+
+
+class ArgumentParser(argparse.ArgumentParser):
+    def error(self, message):
+        finish(UNKNOWN, message)
+
+
+def finish(state, message):
+    print(f"CA CERTIFICATES {STATUS[state]} - {message}")
+    sys.exit(state)
+
+
+def parse_args():
+    parser = ArgumentParser(description="Check the expiry of CA certificate files")
+    parser.add_argument("--file", action="append", default=[], help="must exist")
+    parser.add_argument("--optional", action="append", default=[], help="may be absent")
+    parser.add_argument("-w", "--warning", type=int, default=365, help="days")
+    parser.add_argument("-c", "--critical", type=int, default=180, help="days")
+    args = parser.parse_args()
+    if not args.file:
+        finish(UNKNOWN, "no --file given")
+    return args
+
+
+def read_certificate(pem):
+    """Return (name, end of validity) of one certificate."""
+    out = subprocess.run(
+        ["openssl", "x509", "-noout", "-enddate", "-subject", "-nameopt", "RFC2253"],
+        input=pem,
+        capture_output=True,
+        text=True,
+        check=True,
+        timeout=10,
+        env={**os.environ, "LC_ALL": "C"},
+    ).stdout
+    fields = dict(line.split("=", 1) for line in out.splitlines())
+    end = datetime.datetime.strptime(fields["notAfter"], "%b %d %H:%M:%S %Y GMT")
+    name = re.search(r"CN=([^,]+)", fields["subject"])
+    return (
+        name.group(1) if name else fields["subject"].strip(),
+        end.replace(tzinfo=datetime.timezone.utc),
+    )
+
+
+def main():
+    args = parse_args()
+    certificates, problems = {}, []
+    for path in args.file + [p for p in args.optional if os.path.lexists(p)]:
+        try:
+            with open(path, encoding="ascii", errors="replace") as handle:
+                blocks = PEM.findall(handle.read())
+        except OSError as error:
+            problems.append(f"{path}: {error.strerror}")
+            continue
+        if not blocks:
+            problems.append(f"{path}: no certificate")
+        for block in blocks:
+            try:
+                certificates[block] = read_certificate(block)
+            except (subprocess.SubprocessError, KeyError, ValueError):
+                problems.append(f"{path}: unreadable certificate")
+
+    now = datetime.datetime.now(datetime.timezone.utc)
+    state, lines, perfdata = OK, [], ""
+    if certificates:
+        ordered = sorted(certificates.values(), key=lambda item: item[1])
+        for name, end in ordered:
+            left = end - now
+            days = left.days
+            if left.total_seconds() <= 0:
+                state = CRITICAL
+                lines.append(f"{name} expired on {end:%Y-%m-%d}")
+                continue
+            if days < args.critical:
+                state = CRITICAL
+            elif days < args.warning:
+                state = max(state, WARNING)
+            lines.append(f"{name} ends {end:%Y-%m-%d} ({days} days)")
+        first = (ordered[0][1] - now).days
+        perfdata = f" | days={first};{args.warning};{args.critical}"
+    if problems:
+        state = CRITICAL
+    finish(state, "; ".join(problems + lines) + perfdata)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception as error:  # a broken check must not look like a warning
+        finish(UNKNOWN, f"{type(error).__name__}: {error}")
