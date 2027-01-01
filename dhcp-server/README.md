@@ -139,6 +139,9 @@ Turn it on in the config context `dhcp_guardian` (Kea must be enabled):
 }
 ```
 
+- **VM status:** a VM in `install_hosts` needs the NetBox status `planned` or
+  `staged`; the token of the guardians reads no other VM. Set it to `active`
+  after the host has left `install_hosts`.
 - **PXE server address and network:** `next_server` and `subnet` of the first
   Kea subnet with a `next_server`. No other address is configured.
 - **TFTP:** `tftpd-hpa` on the PXE address serves `netboot.xyz.kpxe`
