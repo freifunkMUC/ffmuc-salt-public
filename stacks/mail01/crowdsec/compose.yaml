@@ -41,7 +41,8 @@ services:
       - ./config/profiles.yaml:/etc/crowdsec/profiles.yaml:ro
       - ./config/simulation.yaml:/etc/crowdsec/simulation.yaml:ro
       - /opt/containers/crowdsec/data:/var/lib/crowdsec/data
-      - /var/log/auth.log:/var/log/auth.log:ro
+      # directory, not the file: a single file stays on the old log after rotation
+      - /var/log:/var/log/host:ro
       - /var/log/crowdsec:/var/log/crowdsec:ro
       - /opt/containers/mailserver/logs:/var/log/mail:ro
     networks:

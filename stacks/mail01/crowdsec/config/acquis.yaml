@@ -1,5 +1,5 @@
 filenames:
-  - /var/log/auth.log
+  - /var/log/host/auth.log
 labels:
   type: syslog
 ---
