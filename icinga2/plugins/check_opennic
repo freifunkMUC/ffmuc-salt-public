@@ -1,0 +1,169 @@
+#!/usr/bin/python3
+# The validating OpenNIC resolver (pdns-recursor@opennic): signed names validate and the OpenNIC root still
+# publishes the trust anchor of its config. OpenNIC itself being unreachable is only a WARNING.
+
+import argparse
+import base64
+import hashlib
+import random
+import re
+import socket
+import struct
+import sys
+
+OK, WARNING, CRITICAL, UNKNOWN = 0, 1, 2, 3
+SIGNED = ["opennic.glue", "libre", "geek"]
+A, SOA, DNSKEY = 1, 6, 48
+
+
+def trust_anchor(path):
+    """(key tag, SHA-256 digest) of the DS line in the recursor config."""
+    with open(path, encoding="utf-8") as conf:
+        m = re.search(r"^\s*- (\d+) \d+ 2 ([0-9A-Fa-f]{64})\s*$", conf.read(), re.M)
+    if not m:
+        raise ValueError(f"no SHA-256 trust anchor in {path}")
+    return int(m.group(1)), m.group(2).upper()
+
+
+def skip_name(data, pos):
+    while data[pos]:
+        if data[pos] & 0xC0:
+            return pos + 2
+        pos += data[pos] + 1
+    return pos + 1
+
+
+def receive(sock, length):
+    data = b""
+    while len(data) < length:
+        chunk = sock.recv(length - len(data))
+        if not chunk:
+            raise OSError("connection closed")
+        data += chunk
+    return data
+
+
+def ask(server, name, qtype, timeout, checking_disabled=False):
+    """(rcode, AD flag, answer rdata of qtype) over TCP (the root keys do not fit UDP), None without an answer."""
+    qid = random.randrange(65536)
+    flags = 0x0120 | (0x0010 if checking_disabled else 0)  # RD, AD, CD
+    qname = (
+        b"".join(bytes([len(p)]) + p.encode("ascii") for p in name.split(".") if p)
+        + b"\0"
+    )
+    packet = (
+        struct.pack(">HHHHHH", qid, flags, 1, 0, 0, 1)
+        + qname
+        + struct.pack(">HH", qtype, 1)
+    )
+    packet += b"\0" + struct.pack(">HHIH", 41, 4096, 0x8000, 0)  # EDNS with DO
+    try:
+        with socket.create_connection(server, timeout=timeout) as sock:
+            sock.sendall(struct.pack(">H", len(packet)) + packet)
+            data = receive(sock, struct.unpack(">H", receive(sock, 2))[0])
+        head = struct.unpack(">HHHH", data[:8])
+        pos, answers = 12, []
+        for _ in range(head[2]):
+            pos = skip_name(data, pos) + 4
+        for _ in range(head[3]):
+            pos = skip_name(data, pos)
+            rtype, _, _, length = struct.unpack(">HHIH", data[pos : pos + 10])
+            pos += 10
+            if rtype == qtype:
+                answers.append(data[pos : pos + length])
+            pos += length
+    except (OSError, struct.error, IndexError):
+        return None
+    return head[1] & 0xF, bool(head[1] & 0x20), answers
+
+
+def key_signing_keys(rdatas):
+    """{(key tag, digest): rdata} of the root DNSKEY records with the SEP flag that are not revoked."""
+    keys = {}
+    for rdata in rdatas:
+        flags = struct.unpack(">H", rdata[:2])[0]
+        if flags & 0x0001 and not flags & 0x0080:
+            total = sum(b << 8 if i % 2 == 0 else b for i, b in enumerate(rdata))
+            tag = (total + (total >> 16 & 0xFFFF)) & 0xFFFF
+            keys[(tag, hashlib.sha256(b"\0" + rdata).hexdigest().upper())] = (
+                base64.b64encode(rdata[4:])
+            )
+    return keys
+
+
+def name_state(server, name, timeout):
+    """validated, unvalidated (signature gone), bogus (only an answer with checking disabled) or failed."""
+    result = ask(server, name, SOA, timeout) or ask(server, name, SOA, timeout)
+    if result and result[0] == 0:
+        return "validated" if result[1] else "unvalidated"
+    unchecked = ask(server, name, SOA, timeout, checking_disabled=True)
+    return "bogus" if unchecked and unchecked[0] == 0 else "failed"
+
+
+def judge(expected, keys, states):
+    """Exit code and message; keys is None when the root DNSKEY set could not be fetched."""
+    names = ", ".join(f"{n} {s}" for n, s in states.items())
+    good = [n for n, s in states.items() if s == "validated"]
+    if keys and expected not in keys:
+        tags = ", ".join(str(t) for t, _ in sorted(keys))
+        return (
+            CRITICAL,
+            f"trust anchor {expected[0]} is not among the OpenNIC root keys (tags {tags}): {names}",
+        )
+    if not good:
+        if "bogus" in states.values() or "unvalidated" in states.values():
+            return CRITICAL, f"no signed name validates: {names}"
+        return WARNING, f"OpenNIC not reachable: {names}"
+    if keys and len(keys) > 1:
+        tags = ", ".join(str(t) for t, _ in sorted(keys) if t != expected[0])
+        return (
+            WARNING,
+            f"OpenNIC root publishes a further key signing key ({tags}), update the trust anchor",
+        )
+    if len(good) < len(states):
+        return WARNING, f"not all signed names validate: {names}"
+    if keys is None:
+        return WARNING, f"root DNSKEY set not available: {names}"
+    return (
+        OK,
+        f"{len(good)} signed names validated, trust anchor {expected[0]} unchanged",
+    )
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="Check the validating OpenNIC resolver"
+    )
+    parser.add_argument("--conf", default="/etc/powerdns/recursor-opennic.yml")
+    parser.add_argument("--address", default="127.0.0.1")
+    parser.add_argument("--port", type=int, default=1655)
+    parser.add_argument("--timeout", type=float, default=3.0)
+    parser.add_argument(
+        "--name",
+        action="append",
+        help="signed name (repeatable), replaces the defaults",
+    )
+    args = parser.parse_args()
+    server = (args.address, args.port)
+    try:
+        expected = trust_anchor(args.conf)
+    except (OSError, ValueError) as err:
+        print(f"UNKNOWN - {err}")
+        return UNKNOWN
+    # answered by the recursor itself: tells a dead instance from an unreachable OpenNIC
+    alive = ask(server, "localhost", A, args.timeout) or ask(
+        server, "localhost", A, args.timeout
+    )
+    if not alive:
+        print(f"CRITICAL - no answer from the resolver on {args.address}:{args.port}")
+        return CRITICAL
+    root = ask(server, "", DNSKEY, args.timeout, checking_disabled=True)
+    keys = key_signing_keys(root[2]) if root and root[0] == 0 else None
+    states = {n: name_state(server, n, args.timeout) for n in args.name or SIGNED}
+    code, message = judge(expected, keys or None, states)
+    print(f"{['OK', 'WARNING', 'CRITICAL'][code]} - {message}")
+    return code
+
+
+if __name__ == "__main__":
+    sys.exit(main())

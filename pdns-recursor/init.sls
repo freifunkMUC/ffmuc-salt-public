@@ -66,6 +66,47 @@ pdns-recursor:
 {%- endif %}
 
 {#-
+  OpenNIC names (pool "opennic" in dnsdist/dnsdist.conf.j2): pdns-recursor@opennic on localhost:1655 resolves from the
+  OpenNIC root and validates with its own trust anchor; the other instances stay on the ICANN root.
+  rec_control needs --config-name=opennic --socket-dir=/run/pdns-recursor-opennic.
+#}
+{%- if dnsdist %}
+/etc/powerdns/opennic.hints:
+  file.managed:
+    - source: salt://pdns-recursor/opennic.hints
+    - mode: "0644"
+    - require:
+      - pkg: pdns-recursor
+
+/etc/powerdns/recursor-opennic.yml:
+  file.managed:
+    - source: salt://pdns-recursor/recursor-opennic.yml
+    # check_opennic reads the trust anchor as nagios
+    - mode: "0644"
+    - require:
+      - pkg: pdns-recursor
+
+/etc/systemd/system/pdns-recursor@opennic.service.d/limits.conf:
+  file.managed:
+    - source: salt://pdns-recursor/opennic-limits.conf
+    - makedirs: True
+
+pdns-recursor-opennic:
+  service.running:
+    - name: pdns-recursor@opennic
+    - enable: True
+    - require:
+      - file: /etc/powerdns/recursor-opennic.yml
+      - file: /etc/powerdns/opennic.hints
+      - file: /etc/systemd/system/pdns-recursor@opennic.service.d/limits.conf
+    - watch:
+      - pkg: pdns-recursor
+      - file: /etc/powerdns/recursor-opennic.yml
+      - file: /etc/powerdns/opennic.hints
+      - file: /etc/systemd/system/pdns-recursor@opennic.service.d/limits.conf
+{%- endif %}
+
+{#-
   Separate public DNS64 endpoint (pool "dns64" in dnsdist/dnsdist.conf.j2): the packaged pdns-recursor@dns64 with its
   own cache on port 1654, dns64_prefix 64:ff9b::/96 plus dns64.lua (no synthesis for non-global IPv4, RFC 6052).
   Runs with dnsdist:dns64:prepare or :enabled (certs/ddr_cert.jinja); rec_control needs --config-name=dns64 --socket-dir=/run/pdns-recursor-dns64.
