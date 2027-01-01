@@ -1,0 +1,9 @@
+[Unit]
+Description=Hourly count of empty and junk notes in HedgeDoc and Etherpad
+
+[Timer]
+OnCalendar=*-*-* *:25:00
+RandomizedDelaySec=5min
+
+[Install]
+WantedBy=timers.target

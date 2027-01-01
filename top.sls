@@ -116,6 +116,7 @@ base:
   'docker04.in.ffmuc.net':
     - openldap-group-member
     - dokuwiki-treffen-sync
+    - pad-cleanup
   'docker05.in.ffmuc.net':
     - cryptpad
     - turn-relay-apply

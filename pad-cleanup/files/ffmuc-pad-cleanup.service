@@ -1,0 +1,12 @@
+[Unit]
+Description=Count empty and junk notes in HedgeDoc and Etherpad
+ConditionPathExists=/etc/ffmuc-pad-cleanup.json
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/ffmuc-pad-cleanup
+Nice=15
+MemoryMax=1G
+IOSchedulingClass=idle
+TimeoutStartSec=10min
