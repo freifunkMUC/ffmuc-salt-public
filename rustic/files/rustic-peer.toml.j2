@@ -1,0 +1,20 @@
+# read-only access to the repository of another host, for restores: rustic -P peer
+{%- set peer = salt['config.get']('netbox:config_context:backup:peer', {}) %}
+{%- set bucket = peer.get('bucket') or {} %}
+{%- if not (peer.get('host') and peer.get('password') and peer.get('keyid') and peer.get('application_key') and bucket.get('name') and bucket.get('id')) %}
+{{ raise('backup.peer is set but a value is missing or empty') }}
+{%- endif %}
+[repository]
+repository = "opendal:b2"
+password = "{{ peer['password'] }}"
+no-cache = true
+
+[repository.options]
+application_key_id = "{{ peer['keyid'] }}"
+application_key = "{{ peer['application_key'] }}"
+bucket = "{{ bucket['name'] }}"
+bucket_id = "{{ bucket['id'] }}"
+root = "/restic-repo"
+
+[snapshot-filter]
+filter-hosts = ["{{ peer['host'] }}"]
