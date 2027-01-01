@@ -14,7 +14,7 @@ import unittest
 import test_access_rules as rules
 
 KEY = "netbox:config_context:haproxy:limits"
-NAMES = ("conn", "new", "web", "broker", "login", "token", "meet")
+NAMES = ("conn", "new", "web", "broker", "login", "token", "portal", "meet")
 # 127.0.0.0/8 counts as our own range; the test takes it out and exempts one address instead
 EXEMPT = "127.0.0.9"
 RENDER = rules.render
@@ -57,6 +57,11 @@ class Slow(rules.Upstream):
     def do_GET(self):
         if "hold=" in self.path:
             time.sleep(1.5)
+        if "unauthorized" in self.path:
+            self.send_response(401)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
         self.reply()
 
     do_POST = do_GET
@@ -83,7 +88,7 @@ class Render(unittest.TestCase):
 
 class Running(unittest.TestCase):
     enforce = False
-    LIMITS = {"web": 20, "broker": 3, "login": 2, "token": 2, "meet": 2}
+    LIMITS = {"web": 20, "broker": 3, "login": 2, "token": 2, "portal": 2, "meet": 2}
 
     @classmethod
     def setUpClass(cls):
@@ -202,6 +207,48 @@ class Running(unittest.TestCase):
             with self.subTest(name=name):
                 results = self.many(4, "keycloak.ffmuc.net", target, source, body="a")
                 self.check_over(results, name, 429)
+
+    def test_portal_logins(self):
+        for octet, host, target in (
+            (20, "vpn-muc.ffmuc.net", "/signin/simpleauth"),
+            (21, "uisp.ffmuc.net", "/nms/api/v2.1/user/login"),
+            (22, "omada.ffmuc.net", "/0123abcd/api/v2/login"),
+            (23, "uisp", "//nms/api/v2.1/user/%6Cogin/"),
+        ):
+            with self.subTest(target=target):
+                source = f"127.0.0.{octet}"
+                results = self.many(4, host, target, source, body="a")
+                self.check_over(results, "portal", 429)
+                self.assertFalse(results[1][1])
+
+    def test_portal_leaves_devices_and_pages_alone(self):
+        cases = (
+            ("uisp.ffmuc.net", "/", None),
+            ("uisp.ffmuc.net", "/nms/api/v2.1/devices", "a"),
+            ("omada.ffmuc.net", "/0123abcd/api/v2/loginStatus", "a"),
+            ("vpn-muc.ffmuc.net", "/signin/1", None),
+            ("unifi.ffmuc.net", "/inform", "a"),
+            ("silo.ffmuc.net", "/admin/", None),
+            ("silo.ffmuc.net", "/api/admin/status", None),
+            ("silo.ffmuc.net", "/hls/unauthorized", None),
+            ("other.invalid", "/admin/unauthorized", None),
+        )
+        # one source each, so that the website limit does not answer instead
+        for octet, (host, target, body) in enumerate(cases, 30):
+            with self.subTest(host=host, target=target):
+                results = self.many(5, host, target, f"127.0.0.{octet}", body=body)
+                self.assertFalse(results[-1][1])
+                self.assertNotEqual(results[-1][0], 429)
+
+    def test_portal_counts_refused_stream_admin_logins(self):
+        # the second name takes the way through nginx
+        for octet, host in ((25, "silo.ffmuc.net"), (26, "silo.ffmuc.net.")):
+            with self.subTest(host=host):
+                results = self.many(5, host, "/admin/unauthorized", f"127.0.0.{octet}")
+                codes = [code for code, _ in results]
+                self.assertEqual(codes[:3], [401] * 3)
+                self.assertEqual(codes[-1], 429 if self.enforce else 401)
+                self.assertEqual(results[-1][1], "portal")
 
     def test_concurrent_meet_signalling(self):
         results = self.parallel(
