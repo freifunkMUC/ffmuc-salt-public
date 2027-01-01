@@ -51,6 +51,10 @@ one-file-system = false
 {#- Docker internals (image layers, container logs, build cache) are recreatable; named volumes in /var/lib/docker/volumes stay in,
     except the Routinator repository cache (stacks/docker0*/routinator, several GB, fetched again when missing). #}
 {%- set excludes = ['/var/lib/docker/overlay2', '/var/lib/docker/image', '/var/lib/docker/containers', '/var/lib/docker/buildkit', '/var/lib/docker/tmp', '/var/lib/docker/volumes/routinator_cache'] + salt['config.get']('netbox:config_context:backup:excludes', []) + (own.get('excludes', []) if own_repo else []) %}
+{#- Mastodon is backed up as a pg_dump (backup.dump_dirs), so the files of its running database are left out; without the dump they stay in #}
+{%- if 'mastodon' in salt['config.get']('netbox:config_context:backup:dump_dirs', {}) %}
+{%- set excludes = excludes + ['/srv/docker/mastodon-data/postgres18/*/docker/base', '/srv/docker/mastodon-data/postgres18/*/docker/pg_wal'] %}
+{%- endif %}
 globs = [
 {%- for path in excludes %}
     "!{{ path }}",
