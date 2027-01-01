@@ -82,6 +82,11 @@ nothing until the host has the NetBox tag `icinga2_client`.
 - `wireguard_handshakes` (`plugins/check_wireguard_handshakes`): CRITICAL when a peer had no handshake for 600 s,
   including peers that never had one. Role `freifunk-transit` only; the gateways' peers are wgkex nodes.
 - `dns-recursor-canary` (`plugins/check_dns_recursor_canary`): asks every recursor backend of the local dnsdist (port 1653 `newServer` lines of `/etc/dnsdist/dnsdist.conf`) for five canary names (`--name`, `--backend` override). CRITICAL when a backend gives SERVFAIL/timeout where another answers (chashed sends one name to one backend), WARNING when a name fails on all backends. At most 40 first-try queries, 2 s timeout. Runs through sudo (the conf is root only; sudoers allows no arguments). Hosts tagged `dnsdist` and `recursor`.
+- `opennic` (`plugins/check_opennic`): the validating resolver `pdns-recursor@opennic` (127.0.0.1:1655). CRITICAL
+  when it does not answer, no signed OpenNIC name validates or the root no longer publishes the trust anchor of
+  `/etc/powerdns/recursor-opennic.yml`; WARNING when OpenNIC is unreachable or publishes a further key: add its DS
+  (digest type 2) to `pdns-recursor/recursor-opennic.yml`, remove the old one once it is gone. Hosts tagged `dnsdist`
+  and `recursor`.
 - `dnssec` (`plugins/check_dnssec`, master only): asks validating resolvers for every signed zone. CRITICAL when a
   resolver rejects a zone (SERVFAIL, but an answer with checking disabled), WARNING when none confirms it. Add a zone to
   `dnssec_zones` in `services/dns.conf` once its DS is set, and remove it before the DS is taken away.

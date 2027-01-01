@@ -351,12 +351,15 @@ addResponseAction(NotRule(RDRule()), LuaResponseAction(clearRA), {name="Clear-RA
 addCacheHitResponseAction(NotRule(RDRule()), LuaResponseAction(clearRA), {name="Clear-RA-Non-Recursive-Cache"})
 {%- endif %}{# authoritative #}
 
--- OpenNIC
-newServer({address="88.198.92.222:53", name="v4.ns25.opennic", pool="opennic", healthCheckMode="lazy"})
-newServer({address="[2a01:4f8:1c0c:82c0::1]:53", name="v6.ns25.opennic", pool="opennic", healthCheckMode="lazy"})
-newServer({address="217.91.179.72:53", name="v4.ns27.de.opennic", pool="opennic", healthCheckMode="lazy"})
-newServer({address="[2003:a:133:1500::2]:53", name="v6.ns27.de.opennic", pool="opennic", healthCheckMode="lazy"})
-addAction({'bbs','chan','cyb','dns.opennic.glue','dyn','geek','gopher','indy','libre','neo','null','o','opennic.glue','oss','oz','parody','pirate'}, PoolAction("opennic"), {name="Redirect-OpenNIC"})
+-- OpenNIC: the local validating resolver pdns-recursor@opennic (pdns-recursor/init.sls)
+newServer({address="127.0.0.1:1655", name="opennic-local", pool="opennic", retries=1, sockets=4, {{ rec_check }}})
+local opennicNames = newSuffixMatchNode()
+for _, suffix in ipairs({'bbs','chan','cyb','dns.opennic.glue','dyn','geek','gopher','indy','libre','neo','null','o','opennic.glue','oss','oz','parody','pirate'}) do
+  opennicNames:add(suffix)
+end
+-- far above normal use: keeps random-name floods away from the volunteer-run OpenNIC servers
+addAction(AndRule({SuffixMatchNodeRule(opennicNames), NotRule(MaxQPSRule(200))}), RCodeAction(DNSRCode.REFUSED), {name="Limit-OpenNIC"})
+addAction(SuffixMatchNodeRule(opennicNames), PoolAction("opennic"), {name="Redirect-OpenNIC"})
 
 -- add cache for X possible entries
 pc = newPacketCache(4000000)

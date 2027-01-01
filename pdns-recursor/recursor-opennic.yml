@@ -1,0 +1,49 @@
+---
+# pdns-recursor@opennic: validating resolver for the OpenNIC names dnsdist sends here
+# (pool "opennic"). Own root and trust anchor, localhost only.
+dnssec:
+  validation: validate
+  # Fixed KSK of the OpenNIC root (https://wiki.opennic.org/opennic/dnssec), the recursor
+  # has no RFC 5011. check_opennic reads this line and reports when the published keys change.
+  trustanchors:
+    - name: .
+      dsrecords:
+        - 60820 8 2 A01E33C8E95712E555FA9E6C09921830F3A518E36C5998F4ADBF5570AA86B538
+  # Broken at OpenNIC, resolved without validation instead of SERVFAIL. Remove each entry once
+  # it validates on every server of the zone (dig +norec +dnssec @<server>).
+  negative_trustanchors:
+    - name: chan
+      reason: signatures expired in 2024
+    - name: o
+      reason: DS in the root, zone is not signed
+    # one server of .geek has an own unsigned copy of this name, the others a signed record
+    - name: grep.geek
+      reason: servers of the zone disagree
+incoming:
+  allow_from:
+    - 127.0.0.1/32
+    - ::1/128
+  listen:
+    - 127.0.0.1
+    - '::1'
+  port: 1655
+  max_tcp_clients: 64
+outgoing:
+  source_address:
+    - 0.0.0.0
+    - '::'
+packetcache:
+  max_entries: 20000
+recordcache:
+  max_entries: 100000
+  max_cache_bogus_ttl: 60
+  serve_stale_extensions: 120
+recursor:
+  hint_file: /etc/powerdns/opennic.hints
+  threads: 2
+  tcp_threads: 1
+  max_mthreads: 512
+  security_poll_suffix: ''
+  socket_dir: /run/pdns-recursor-opennic
+webservice:
+  webserver: false
