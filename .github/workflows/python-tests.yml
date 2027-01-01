@@ -65,6 +65,8 @@ jobs:
         run: python3 -m unittest discover -s turn-relay-apply/tests -v
       - name: nebula reload states
         run: python3 -m unittest discover -s nebula/tests -v
+      - name: dnsdist config check
+        run: python3 -m unittest discover -s dnsdist/tests -v
       - name: highstate drift report
         run: python3 -m unittest discover -s highstate-drift/tests -v
       - name: github downloaders

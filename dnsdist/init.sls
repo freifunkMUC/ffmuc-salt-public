@@ -51,15 +51,21 @@ dnsdist:
       - file: dnsdist-service-override
       - file: /etc/dnsdist/dnsdist.conf
 
+/usr/local/sbin/dnsdist-check:
+  file.managed:
+    - source: salt://dnsdist/dnsdist-check
+    - mode: "0755"
+
 /etc/dnsdist/dnsdist.conf:
   file.managed:
     - source: salt://dnsdist/dnsdist.conf.j2
     - template: jinja
     - show_changes: False
     # a config dnsdist cannot load never replaces the running one (dnsdist can only restart, not reload)
-    - check_cmd: /usr/bin/dnsdist --check-config -C
+    - check_cmd: /usr/local/sbin/dnsdist-check
     - require:
         - pkg: dnsdist
+        - file: /usr/local/sbin/dnsdist-check
 
 /var/lib/dnsdist:
   file.directory:
@@ -162,6 +168,11 @@ add_dnsdist_group_ssl-cert:
     - name: _dnsdist
     - groups:
       - ssl-cert
+    - require:
+      - pkg: dnsdist
+    - require_in:
+      # the check reads the certificates as _dnsdist
+      - file: /etc/dnsdist/dnsdist.conf
 {% endif %}{# if 'webfrontend' #}
 
 # Socket buffers and netdev backlog: see sysctl.buffers (shared with the Parker gateways).
