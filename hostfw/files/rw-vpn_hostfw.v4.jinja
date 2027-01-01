@@ -5,6 +5,12 @@
 
 *filter
 :HOST-INPUT -
+:HOST-FORWARD -
+{#- VPN clients have no business in the management network of the hypervisors #}
+-A HOST-FORWARD -i wg0 -d {{ mgmt_v4 }} -m hashlimit --hashlimit-name hostfwfwd --hashlimit-mode srcip,dstport --hashlimit-upto 2/min --hashlimit-burst 3 -j LOG --log-prefix "hostfw-fwd-reject: " --log-level 4
+{%- if forward_mode == 'enforce' %}
+-A HOST-FORWARD -i wg0 -d {{ mgmt_v4 }} -j REJECT --reject-with icmp-admin-prohibited
+{%- endif %}
 {{ base(chain='HOST-INPUT') }}
 {{ ssh([nebula.interface], chain='HOST-INPUT') }}
 {#- SNMP and the Icinga agent API, both bound to the overlay interface: the source addresses live there, and

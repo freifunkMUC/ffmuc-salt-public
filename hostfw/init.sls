@@ -7,6 +7,9 @@
     must not undo an enforced host. A new host starts with pillar='{"hostfw_mode": "log"}' for about a day: conntrack sees
     connections that already existed as NEW until the host sends once. The policy stays ACCEPT, so a failed load locks nobody out. #}
 {% set mode = salt['pillar.get']('hostfw_mode', 'enforce') %}
+{#- VPN clients towards the management network (FORWARD): `log` only logs (`hostfw-fwd-reject`), `enforce` rejects #}
+{% set forward_mode = salt['pillar.get']('hostfw_forward_mode', 'log') %}
+{% set mgmt_v4 = '10.80.248.0/24' %}
 {% set uplink_iface = salt['pillar.get']('netbox:config_context:network:uplink_vlan:interface') %}
 {#- The uplink router is the only BGP neighbour, one per site (AS 212567); the gateways do not peer here. #}
 {% set uplinks = {
@@ -19,7 +22,7 @@
 {#- The Icinga master that polls these two; the second master sits on an overlay they do not have. #}
 {% set icinga_master_v4 = '10.8.0.43' %}
 
-{% if uplink and mode in ('log', 'enforce') %}
+{% if uplink and mode in ('log', 'enforce') and forward_mode in ('log', 'enforce') %}
 
 hostfw_pkgs:
   pkg.installed:
@@ -42,6 +45,8 @@ hostfw_pkgs:
         uplink_v4: {{ uplink['v4'] }}
         uplink_v6: {{ uplink['v6'] }}
         komodo_v4: {{ komodo_v4 }}
+        forward_mode: {{ forward_mode }}
+        mgmt_v4: {{ mgmt_v4 }}
         icinga_master_v4: {{ icinga_master_v4 }}
     - require:
       - pkg: hostfw_pkgs
@@ -64,7 +69,9 @@ hostfw_pkgs:
         ExecStart=/bin/sh -c '/usr/sbin/iptables-restore --noflush /etc/iptables/hostfw.v4 && /usr/sbin/ip6tables-restore --noflush /etc/iptables/hostfw.v6'
         ExecStart=/bin/sh -c '/usr/sbin/iptables -C INPUT -j HOST-INPUT 2>/dev/null || /usr/sbin/iptables -I INPUT 1 -j HOST-INPUT'
         ExecStart=/bin/sh -c '/usr/sbin/ip6tables -C INPUT -j HOST-INPUT 2>/dev/null || /usr/sbin/ip6tables -I INPUT 1 -j HOST-INPUT'
+        ExecStart=/bin/sh -c '/usr/sbin/iptables -C FORWARD -j HOST-FORWARD 2>/dev/null || /usr/sbin/iptables -I FORWARD 1 -j HOST-FORWARD'
         ExecStop=-/bin/sh -c '/usr/sbin/iptables -D INPUT -j HOST-INPUT; /usr/sbin/ip6tables -D INPUT -j HOST-INPUT'
+        ExecStop=-/usr/sbin/iptables -D FORWARD -j HOST-FORWARD
 
         [Install]
         WantedBy=multi-user.target
@@ -85,6 +92,7 @@ hostfw_reload:
         /usr/sbin/iptables -F HOST-INPUT
         /usr/sbin/ip6tables -F HOST-INPUT
         /usr/sbin/iptables-restore --noflush /etc/iptables/hostfw.v4
+        /usr/sbin/iptables -C FORWARD -j HOST-FORWARD 2>/dev/null || /usr/sbin/iptables -I FORWARD 1 -j HOST-FORWARD
         /usr/sbin/ip6tables-restore --noflush /etc/iptables/hostfw.v6
     - onchanges:
       - file: /etc/iptables/hostfw.v4
@@ -115,6 +123,6 @@ netfilter_persistent_off:
 
 hostfw_not_for_this_host:
   test.fail_without_changes:
-    - name: "hostfw: no uplink VLAN in the NetBox context, or hostfw_mode is neither log nor enforce"
+    - name: "hostfw: no uplink VLAN in the NetBox context, or hostfw_mode or hostfw_forward_mode is neither log nor enforce"
 
 {% endif %}
