@@ -120,6 +120,7 @@ base:
   'docker05.in.ffmuc.net':
     - cryptpad
     - turn-relay-apply
+    - dns-export
   'unifi-os.in.ffmuc.net':
     - unifi-os-server
   'docker07.in.ffmuc.net':
