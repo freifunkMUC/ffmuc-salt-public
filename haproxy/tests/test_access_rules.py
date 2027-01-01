@@ -361,12 +361,32 @@ class AccessRuleTest(unittest.TestCase):
         self.assert_forwarded("stats.ffmuc.net", targets[:1], source=ADMIN)
         self.assert_forwarded(
             "stats.ffmuc.net",
-            (
-                "/api/prometheus/grafana/api/v1/rules",
-                "/api/annotations?limit=1",
-                "/apis/dashboard.grafana.app/v2/namespaces/default/dashboards/a/dto",
-            ),
+            ("/apis/dashboard.grafana.app/v2/namespaces/default/dashboards/a/dto",),
         )
+
+    def test_grafana_alert_state_and_history(self):
+        stats = "stats.ffmuc.net"
+        empty = (
+            "/api/prometheus/grafana/api/v1/rules",
+            "/api/prometheus/grafana/api/v1/rules?dashboard_uid=a",
+            "//API/prometheus/grafana/api/v1/%61lerts",
+            "/api/annotations?limit=1",
+            "/api/%61nnotations/",
+        )
+        denied = (
+            "/api/annotations/1",
+            "/api/annotations/tags",
+            "/api/prometheus/abc/api/v1/rules",
+            "/api/v1/rules/history?ruleUID=a",
+            "/apis/historian.alerting.grafana.app/v0alpha1",
+        )
+        for target in empty:
+            with self.subTest(target=target):
+                # answered here: the upstream would echo the path
+                self.assertEqual(self.request(stats, target), (200, None))
+        self.assert_denied(stats, denied)
+        self.assert_forwarded(stats, empty + denied, source=ADMIN)
+        self.assert_forwarded("map.ffmuc.net", ("/api/annotations",))
 
     def test_grafana_datasources(self):
         targets = (
