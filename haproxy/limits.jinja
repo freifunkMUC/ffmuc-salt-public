@@ -11,6 +11,7 @@
       ('broker', 'st_broker', 'http_req_rate', 60),
       ('login', 'st_login', 'http_req_rate', 30),
       ('token', 'st_token', 'http_req_rate', 300),
+      ('portal', 'st_portal', 'gpc0_rate', 30),
       ('meet', 'st_meet', 'conn_cur', 600)] %}
 {%-   set entry = context.get(name, {}) %}
 {%-   set item = {'table': table, 'data': data, 'limit': entry.get('limit', default) | int,
