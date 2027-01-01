@@ -6,7 +6,9 @@ ossec.conf: <integration><name>custom-digest</name><hook_url>URL</hook_url><leve
 integratord waits for this process, so it only spools the alert and returns. The first
 call without a pending flush forks a detached flusher that sleeps for the window, takes
 the spool and posts a Slack-compatible {"text": ...} (works for Slack and Mattermost).
-Options (JSON): window (seconds, default 300), max_chars (default 3500), max_agents
+Vulnerability findings are held back and posted together at most once per vuln_window,
+with the first flush after it is due (any alert of the integration triggers a flush).
+Options (JSON): window (seconds, default 300), vuln_window (seconds, default 86400), max_chars (default 3500), max_agents
 (default 10), max_packages (default 8).
 """
 
@@ -23,7 +25,15 @@ WAZUH_PATH = os.environ.get("WAZUH_PATH") or os.path.dirname(
 )
 LOG_FILE = os.path.join(WAZUH_PATH, "logs", "integrations.log")
 SPOOL_DIR = os.path.join(WAZUH_PATH, "tmp", "digest")
-DEFAULTS = {"window": 300, "max_chars": 3500, "max_agents": 10, "max_packages": 8}
+# logs/ is a volume, tmp/ is not: held findings must survive a new container
+HOLD_DIR = os.path.join(WAZUH_PATH, "logs", "digest")
+DEFAULTS = {
+    "window": 300,
+    "vuln_window": 86400,
+    "max_chars": 3500,
+    "max_agents": 10,
+    "max_packages": 8,
+}
 SEVERITY_ORDER = [
     "unknown",
     "low",
@@ -183,10 +193,14 @@ def format_group(key, items, opts):
 def build_message(items, opts):
     groups = group_items(items)
     window = int(opts["window"])
-    title = "*Wazuh: %s in %s* (collected over %d min)" % (
+    title = "*Wazuh: %s in %s* (collected over %s)" % (
         plural(len(items), "alert"),
         plural(len(groups), "group"),
-        max(1, window // 60),
+        (
+            "%d h" % (window // 3600)
+            if window >= 7200
+            else "%d min" % max(1, window // 60)
+        ),
     )
     parts, size = [title], len(title)
     for n, (key, grp) in enumerate(groups):
@@ -239,7 +253,39 @@ def send(url, payload, retry_wait=5):
     return False
 
 
-def flush_loop(url, opts, spool_dir=SPOOL_DIR):
+def post_vulnerabilities(url, new, opts, hold_dir):
+    """Add new findings to the held ones and post them all if the last post is old enough."""
+    os.makedirs(hold_dir, mode=0o700, exist_ok=True)
+    held = os.path.join(hold_dir, "vulnerabilities.jsonl")
+    stamp = os.path.join(hold_dir, "vulnerabilities.sent")
+    if new:
+        with open(held, "a") as f:
+            f.writelines(json.dumps(i, separators=(",", ":")) + "\n" for i in new)
+    try:
+        if time.time() - os.path.getmtime(stamp) < opts["vuln_window"]:
+            return
+    except OSError:
+        pass  # never posted
+    items = []
+    try:
+        with open(held) as f:
+            for line in f:
+                try:
+                    items.append(json.loads(line))
+                except ValueError:
+                    pass
+    except FileNotFoundError:
+        return
+    if not items:
+        return
+    # kept on failure, the next flush tries again
+    if send(url, build_message(items, dict(opts, window=opts["vuln_window"]))):
+        os.unlink(held)
+        with open(stamp, "w"):
+            pass
+
+
+def flush_loop(url, opts, spool_dir=SPOOL_DIR, hold_dir=None):
     with open(os.path.join(spool_dir, "flush.lock"), "a") as flush:
         try:
             fcntl.flock(flush, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -248,8 +294,14 @@ def flush_loop(url, opts, spool_dir=SPOOL_DIR):
         while True:
             time.sleep(opts["window"])
             items = take_spool(spool_dir)
-            if items:
-                send(url, build_message(items, opts))
+            other = [i for i in items if "vuln" not in i]
+            if other:
+                send(url, build_message(other, opts))
+            try:
+                vulns = [i for i in items if "vuln" in i]
+                post_vulnerabilities(url, vulns, opts, hold_dir or spool_dir)
+            except OSError as exc:
+                log("holding vulnerabilities failed: %s" % type(exc).__name__)
             with open(os.path.join(spool_dir, "spool.lock"), "a") as lock:
                 fcntl.flock(lock, fcntl.LOCK_EX)
                 try:
@@ -293,7 +345,7 @@ def main(args):
     if spool_append(summarize(alert)):
         if detach():
             try:
-                flush_loop(args[3], opts)
+                flush_loop(args[3], opts, hold_dir=HOLD_DIR)
             except Exception as exc:
                 log("flusher failed: %s" % type(exc).__name__)
             os._exit(0)
