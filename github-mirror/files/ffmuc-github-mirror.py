@@ -58,9 +58,12 @@ def git_env(token):
     return dict(
         os.environ,
         GIT_TERMINAL_PROMPT="0",
-        GIT_CONFIG_COUNT="1",
+        GIT_CONFIG_COUNT="2",
         GIT_CONFIG_KEY_0=f"http.{WEB}/.extraHeader",
         GIT_CONFIG_VALUE_0=f"Authorization: Basic {basic}",
+        # a detached gc would be killed when the oneshot unit ends
+        GIT_CONFIG_KEY_1="gc.autoDetach",
+        GIT_CONFIG_VALUE_1="false",
     )
 
 
