@@ -33,6 +33,9 @@ nagios	ALL=NOPASSWD:	/usr/local/share/monitoring-plugins/check_tuwunel_backup
 nagios	ALL=NOPASSWD:	/usr/local/share/monitoring-plugins/check_wazuh
 nagios	ALL=NOPASSWD:	/usr/local/share/monitoring-plugins/check_uisp_links
 
+# End dates of the NetBox API tokens: psql in the container (no arguments allowed)
+nagios	ALL=NOPASSWD:	/usr/local/share/monitoring-plugins/check_netbox_tokens ""
+
 # Zammad search index: docker exec into the Zammad containers
 nagios	ALL=NOPASSWD:	/usr/local/share/monitoring-plugins/check_zammad_index
 
