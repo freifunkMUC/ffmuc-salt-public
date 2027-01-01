@@ -243,6 +243,26 @@ class AccessRuleTest(unittest.TestCase):
             with self.subTest(host=host, target=target):
                 self.assertEqual(self.request(host, target, **kwargs), (200, target))
 
+    def test_meetpad(self):
+        host = "meetpad.ffmuc.net"
+        self.assert_denied(
+            host,
+            (
+                "/health",
+                "//health",
+                "/%68ealth",
+                "//admin",
+                "/%61dmin",
+                "/API/1",
+                "/p/room/import",
+                "/p/room//import",
+                "/p/room/%69mport",
+            ),
+        )
+        self.assert_forwarded(
+            host, ("/p/room", "/socket.io/?EIO=4", "/p/room/export/txt")
+        )
+
     def test_vaultwarden(self):
         admin = (
             "/admin",

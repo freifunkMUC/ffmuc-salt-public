@@ -18,3 +18,7 @@ FROM roundcube
 COPY --from=skin /elastic/styles/styles.min.css /elastic/styles/embed.min.css /usr/src/roundcubemail/skins/elastic/styles/
 COPY logo.png logo-small.png favicon.png /usr/src/roundcubemail/skins/elastic/images/brand/
 COPY legal_links/ /usr/src/roundcubemail/plugins/legal_links/
+# error pages name neither the Apache version nor the internal port
+USER root
+RUN printf 'ServerTokens Prod\nServerSignature Off\n' > /etc/apache2/conf-enabled/zz-quiet.conf
+USER www-data

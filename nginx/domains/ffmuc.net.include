@@ -97,6 +97,11 @@ location /static {
 	proxy_buffering off;
 }
 
+# the installer only answers before DokuWiki is set up
+location ^~ /wiki/install.php {
+	return 404;
+}
+
 location /wiki/ {
 #deny all;
 	# The media manager (?do=media) is only for signed-in users: scrapers crawl
