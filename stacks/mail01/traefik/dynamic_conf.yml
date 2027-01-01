@@ -35,6 +35,9 @@ http:
         stsPreload: true
         stsSeconds: 31536000
         customFrameOptionsValue: SAMEORIGIN
+        customResponseHeaders:  # an empty value removes the header (version numbers)
+          Server: ""
+          X-Powered-By: ""
     gzip:
       compress: {}
 
