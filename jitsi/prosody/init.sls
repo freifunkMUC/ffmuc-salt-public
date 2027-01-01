@@ -97,25 +97,31 @@ prosody:
       - file: /usr/local/share/ffmuc-prosody-plugins/mod_ffmuc_default_lobby.lua
       {%- endif %}
 
-{# download and extract prosody plugins of jitsi #}
+{#- Download and extract the Prosody plugins of Jitsi. A version without a checksum in jitsi/defaults.yaml fails here
+    and leaves the installed plugins alone. #}
+{%- set plugins = jitsi.jitsi_meet_prosody %}
+{%- set plugins_sha256 = plugins.sha256.get(plugins.version) %}
 download-jitsi-meet-prosody:
+{%- if plugins_sha256 %}
   file.managed:
-    - source: https://download.jitsi.org/stable/jitsi-meet-prosody_{{ jitsi.jitsi_meet_prosody.version }}_all.deb
-    - skip_verify: True
+    - source: https://download.jitsi.org/stable/jitsi-meet-prosody_{{ plugins.version }}_all.deb
+    - source_hash: sha256={{ plugins_sha256 }}
     - name: /var/cache/apt/archives/jitsi-meet-prosody.deb
-    - required_in:
-      - cmd: extract_prosody_modules
+{%- else %}
+  test.fail_without_changes:
+    - name: "jitsi/defaults.yaml has no sha256 for jitsi-meet-prosody {{ plugins.version }}"
+{%- endif %}
 
 extract_prosody_modules:
   cmd.run:
-    - name: dpkg -x /var/cache/apt/archives/jitsi-meet-prosody.deb /tmp/jitsi-prosody-modules
+    - name: rm -rf /var/cache/jitsi-prosody-modules && dpkg -x /var/cache/apt/archives/jitsi-meet-prosody.deb /var/cache/jitsi-prosody-modules
     - require:
-      - file: download-jitsi-meet-prosody
+      - {{ 'file' if plugins_sha256 else 'test' }}: download-jitsi-meet-prosody
 
 copy-prosody-plugins:
   file.rename:
     - name: /usr/share/jitsi-meet/prosody-plugins
-    - source: /tmp/jitsi-prosody-modules/usr/share/jitsi-meet/prosody-plugins
+    - source: /var/cache/jitsi-prosody-modules/usr/share/jitsi-meet/prosody-plugins
     - makedirs: True
     - force: True
     - require:
@@ -125,7 +131,7 @@ remove-temporary-files:
   file.absent:
     - names:
       - /var/cache/apt/archives/jitsi-meet-prosody.deb
-      - /tmp/jitsi-prosody-modules
+      - /var/cache/jitsi-prosody-modules
     - require:
       - file: copy-prosody-plugins
     - require_in:
@@ -311,14 +317,15 @@ update-certificates:
     - name: "/usr/sbin/update-ca-certificates --fresh"
 
 {# community modules which are neither in prosody core nor in jitsi-meet-prosody #}
-{% for component in [
-  "mod_reload_components",
-  "mod_reload_modules" ,
- ] %}
+{%- set modules_rev = "4fad131d34c5d8637a29e5b6cd52cfaa89acfa21" %}
+{% for component, sha256 in {
+  "mod_reload_components": "61c44e00b79112135eb736060b5ec8d2fd2378bbdab544a16a5d2fba01d9290b",
+  "mod_reload_modules": "9114bbc16377ed25a1577aebe870bb2551afe5d371010d6ba25c6bb930023b80",
+}.items() %}
 /usr/lib/prosody/modules/{{ component }}.lua:
   file.managed:
-    - source: https://hg.prosody.im/prosody-modules/raw-file/tip/{{ component }}/{{ component }}.lua
-    - skip_verify: True
+    - source: https://hg.prosody.im/prosody-modules/raw-file/{{ modules_rev }}/{{ component }}/{{ component }}.lua
+    - source_hash: sha256={{ sha256 }}
     - watch_in:
       - service: prosody
 
