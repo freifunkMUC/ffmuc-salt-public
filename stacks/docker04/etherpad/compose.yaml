@@ -17,9 +17,9 @@ services:
         Willkommen im Etherpad von Freifunk München.
 
         Wer den Pad-Namen kennt, kann mitlesen und schreiben – für Vertrauliches bitte nicht nutzen.
-        Impressum: https://ffmuc.net/impressum/ · Datenschutz: https://ffmuc.net/privacy/
+        Impressum und Inhalte melden: https://ffmuc.net/impressum/ · Datenschutz: https://ffmuc.net/privacy/
 
-        Anyone who knows the pad name can read and edit.
+        Anyone who knows the pad name can read and edit. Report content: see the imprint.
       PORT: "9001"
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?}
       DB_TYPE: mysql
