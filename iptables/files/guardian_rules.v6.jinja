@@ -16,7 +16,8 @@ COMMIT
 -A INPUT -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
 -A INPUT -p ipv6-icmp -j ACCEPT
 {#- BGP over IPv6 from the router on the uplink VLAN; no management over IPv6 (nebula is IPv4) #}
--A INPUT -i {{ uplink_iface }} -p tcp -m tcp --dport 179 -j ACCEPT
+{%- set uplink_router = salt['pillar.get']('netbox:config_context:network:uplink_vlan:neighbor_v6') %}
+-A INPUT -i {{ uplink_iface }}{% if uplink_router %} -s {{ uplink_router }}{% endif %} -p tcp -m tcp --dport 179 -j ACCEPT
 -A INPUT -p udp -m udp --dport 123 -j ACCEPT
 {#- Break-glass SSH from anywhere (NetBox iptables:ssh_public=false turns it off); fail2ban handles failed logins #}
 {%- if salt['pillar.get']('netbox:config_context:iptables:ssh_public', True) %}
