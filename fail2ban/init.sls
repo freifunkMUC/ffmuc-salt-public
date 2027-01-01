@@ -1,5 +1,5 @@
 {% set gateway = 'nextgen-gateway' in (salt['pillar.get']('netbox:role:name') or '') %}
-{% if 'vlan3' in grains['hwaddr_interfaces'] or 'guardian' in grains.id or 'jvb' in grains.id or gateway %}
+{% if 'vlan3' in grains['hwaddr_interfaces'] or 'guardian' in grains.id or grains.id.endswith('.meet.ffmuc.net') or gateway %}
 fail2ban-pkg:
   pkg.latest:
     - name: fail2ban
