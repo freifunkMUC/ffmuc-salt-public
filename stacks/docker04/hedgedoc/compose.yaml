@@ -22,7 +22,8 @@ services:
       - CMD_ALLOW_ORIGIN=['hedgedoc.ffmuc.net']
       - CMD_ALLOW_EMAIL_REGISTER=false
       - CMD_EMAIL=false
-      - CMD_RATE_LIMIT_NEW_NOTES=0
+      - CMD_RATE_LIMIT_NEW_NOTES=20
+      - CMD_ENABLE_UPLOADS=registered
       - CMD_OAUTH2_USER_PROFILE_URL=https://keycloak.ffmuc.net/realms/ffmuc/protocol/openid-connect/userinfo
       - CMD_OAUTH2_USER_PROFILE_USERNAME_ATTR=preferred_username
       - CMD_OAUTH2_USER_PROFILE_DISPLAY_NAME_ATTR=name
