@@ -1,0 +1,49 @@
+# Managed by Salt. Counts only, no verdicts. Read with: nft list table inet source_check
+{#- The client /21s are the same on all gateways, the IPv6 /64s differ: allow both of our /48s #}
+{%- set v4 = [] %}
+{%- for name, iface in salt['pillar.get']('netbox:interfaces', {}).items() if name.startswith('br-') %}
+{%- for ip in iface.get('ipaddresses', []) if ip['family']['value'] == 4 %}
+{%- do v4.append(salt['network.calc_net'](ip['address'])) %}
+{%- endfor %}
+{%- endfor %}
+table inet source_check
+delete table inet source_check
+table inet source_check {
+	set clients4 {
+		type ipv4_addr
+		flags interval
+		auto-merge
+		elements = { {{ v4 | sort | join(', ') }} }
+	}
+	set clients6 {
+		type ipv6_addr
+		flags interval
+		elements = { 2001:678:e68::/48, 2001:678:ed0::/48 }
+	}
+	# sources that did not match, kept in memory for one hour only
+	set seen4 {
+		type ipv4_addr
+		size 1024
+		flags dynamic,timeout
+		timeout 1h
+	}
+	set seen6 {
+		type ipv6_addr
+		size 1024
+		flags dynamic,timeout
+		timeout 1h
+	}
+	counter foreign4 { }
+	counter foreign6 { }
+
+	chain prerouting {
+		type filter hook prerouting priority -300; policy accept;
+		iifname != "br-*" return
+		ip saddr 0.0.0.0 return
+		ip daddr { 224.0.0.0/4, 255.255.255.255 } return
+		ip6 saddr { ::, fe80::/10 } return
+		ip6 daddr { fe80::/10, ff00::/8 } return
+		ip saddr != @clients4 counter name foreign4 limit rate 10/second add @seen4 { ip saddr }
+		ip6 saddr != @clients6 counter name foreign6 limit rate 10/second add @seen6 { ip6 saddr }
+	}
+}

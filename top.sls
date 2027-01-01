@@ -88,6 +88,8 @@ base:
     - nginx.gateway
     - dhcp-server
     - iptables
+    # counts only, opt-in per host with grain source_check_count
+    - source-check
     - pdns-recursor
     - radvd
     - respondd
