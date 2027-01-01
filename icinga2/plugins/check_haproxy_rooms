@@ -1,0 +1,57 @@
+#!/usr/bin/env python3
+"""Meet rooms closed in haproxy that refuse several networks. Prints numbers only, never rooms or addresses."""
+
+import collections
+import re
+import socket
+import sys
+
+SOCKET = "/run/haproxy/admin.sock"
+# networks refused by one room within the last hour
+WARNING, CRITICAL = 5, 20
+OK, WARN, CRIT, UNKNOWN = range(4)
+
+
+def query(command, path):
+    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as sock:
+        sock.settimeout(8)
+        sock.connect(path)
+        sock.sendall(command.encode() + b"\n")
+        chunks = []
+        while chunk := sock.recv(65536):
+            chunks.append(chunk)
+    return b"".join(chunks).decode(errors="replace")
+
+
+def networks_per_room(text):
+    """Keys of abuse_refused are <network>|<room>."""
+    if not text.startswith("# table:"):
+        raise ValueError("unexpected answer from haproxy")
+    return collections.Counter(re.findall(r"(?m)^\S+ key=[^|\s]+\|(\S*)", text))
+
+
+def check(path=SOCKET):
+    rooms = networks_per_room(query("show table local/abuse_refused", path))
+    most = max(rooms.values(), default=0)
+    many = sum(count >= WARNING for count in rooms.values())
+    state = CRIT if most >= CRITICAL else WARN if most >= WARNING else OK
+    label = ("OK", "WARNING", "CRITICAL")[state]
+    return state, (
+        f"{label}: closed rooms with visitors: {len(rooms)}, "
+        f"with {WARNING} or more networks: {many}, most networks: {most}"
+        f" | rooms={len(rooms)};;;0 networks={most};{WARNING};{CRITICAL};0"
+    )
+
+
+def main():
+    try:
+        state, line = check()
+    except (OSError, ValueError) as error:
+        # the message may not carry a key from the table
+        state, line = UNKNOWN, f"UNKNOWN: {type(error).__name__}"
+    print(line)
+    return state
+
+
+if __name__ == "__main__":
+    sys.exit(main())
