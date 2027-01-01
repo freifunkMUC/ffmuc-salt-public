@@ -217,7 +217,8 @@ nginx-systemd-daemon-reload:
 
 {% endfor %}{# domain #}
 
-{% for stream in salt['pillar.get']('netbox:config_context:webserver:streams') %}
+{#- uisp is the retired NetFlow forward; the filter and its file.absent below go once NetBox no longer lists it #}
+{% for stream in salt['pillar.get']('netbox:config_context:webserver:streams') if stream != 'uisp' %}
 /etc/nginx/streams-enabled/{{ stream }}.conf:
   file.managed:
     - source: salt://nginx/files/{{ stream }}_stream.conf
@@ -227,6 +228,11 @@ nginx-systemd-daemon-reload:
     - onchanges_in:
       - cmd: nginx-configtest
 {% endfor %}{# stream #}
+
+/etc/nginx/streams-enabled/uisp.conf:
+  file.absent:
+    - onchanges_in:
+      - cmd: nginx-configtest
 
 # tv.ffmuc.net is retired; remove this block once applied everywhere
 {% for old in ["/etc/nginx/sites-enabled/tv.ffmuc.net.conf", "/etc/nginx/streams-enabled/tv.conf"] %}
