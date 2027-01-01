@@ -1,0 +1,25 @@
+#!/bin/bash
+# NetBox (docker04): days until the first enabled API token ends, via psql in the container. Runs via sudo.
+# NetBox does not warn itself, and an ended token takes Salt's pillar data with it. Prints token ids and days only.
+C=netbox-postgres-1
+WARN=42
+CRIT=14
+SQL="select id, coalesce(floor(extract(epoch from expires - now()) / 86400)::int::text, '-') from users_token where enabled order by id"
+rows=$(/usr/bin/docker exec -e PGOPTIONS='-c default_transaction_read_only=on' -e SQL="$SQL" "$C" \
+  sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -At -F " " -c "$SQL"' 2>/dev/null) || { echo "UNKNOWN - psql query failed"; exit 3; }
+[ -n "$rows" ] || { echo "UNKNOWN - no enabled token found"; exit 3; }
+state=0 soon="" forever="" min="" n=0
+while read -r id days; do
+  [[ $id =~ ^[0-9]+$ && $days =~ ^(-|-?[0-9]+)$ ]] || { echo "UNKNOWN - unexpected answer"; exit 3; }
+  n=$((n + 1))
+  if [ "$days" = - ]; then forever="$forever $id"; [ "$state" -ge 1 ] || state=1; continue; fi
+  if [ -z "$min" ] || [ "$days" -lt "$min" ]; then min=$days; fi
+  if [ "$days" -lt "$CRIT" ]; then state=2; soon="$soon id $id: $days d,"
+  elif [ "$days" -lt "$WARN" ]; then [ "$state" -ge 1 ] || state=1; soon="$soon id $id: $days d,"; fi
+done <<<"$rows"
+msg="$n enabled API tokens, first one ends in ${min:--} days"
+[ -z "$soon" ] || msg="$msg; due:${soon%,}"
+[ -z "$forever" ] || msg="$msg; without end date: id$forever"
+[ -z "$min" ] || msg="$msg | days=$min;$WARN:;$CRIT:"
+case $state in 0) echo "OK - $msg" ;; 1) echo "WARNING - $msg" ;; 2) echo "CRITICAL - $msg" ;; esac
+exit $state
