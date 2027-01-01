@@ -1,0 +1,17 @@
+{%- set copy = salt['config.get']('netbox:config_context:backup_copy', {}) %}
+{%- set sftp = (copy.get('dest') or {}).get('sftp') or {} %}
+[src]
+type = b2
+account = {{ copy['source']['keyid'] }}
+key = {{ copy['source']['application_key'] }}
+{%- if sftp %}
+
+[dest]
+type = sftp
+host = {{ sftp['host'] }}
+port = {{ sftp.get('port', 22) }}
+user = {{ sftp['user'] }}
+key_file = /root/.config/ffmuc-backup-copy/id_ed25519
+shell_type = none
+known_hosts_file = /root/.config/ffmuc-backup-copy/known_hosts
+{%- endif %}

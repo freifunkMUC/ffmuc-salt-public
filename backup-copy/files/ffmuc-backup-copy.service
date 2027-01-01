@@ -1,0 +1,16 @@
+[Unit]
+Description=Second copy of the FFMuc backup repositories
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+Nice=19
+IOSchedulingClass=idle
+TimeoutStartSec=20h
+Environment=PATH=/usr/local/lib/ffmuc-backup-copy:/usr/sbin:/usr/bin:/sbin:/bin
+Environment=RCLONE_CONFIG=/root/.config/ffmuc-backup-copy/rclone.conf
+Environment=SRC=src:
+Environment=DEST={{ dest }}
+Environment="SKIP={{ skip }}"
+ExecStart=/usr/local/sbin/ffmuc-backup-copy.sh
