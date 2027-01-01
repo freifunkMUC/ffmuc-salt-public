@@ -9,7 +9,7 @@ Agents will be rolled out by a Salt state `wazuh-agent` (follow-up PR, together 
 - Agents connect to `10.8.0.16:1514` and enroll on `:1515` (Nebula only; the Nebula
   firewall rule for 1514/1515 is part of the follow-up). The API (55000) and the indexer (9200) are not published.
 - Alerts of level 10 and above go to Mattermost as one grouped message per 5 minutes (`integrations/custom-digest`, incoming
-  webhook; window in `<options>`; spool in `/var/ossec/tmp/digest`, failures in `integrations.log`). Tests: `python3 -m unittest discover -s stacks/docker07/wazuh/tests`. Rollback: put `<name>slack</name>` back in `config/wazuh_manager.conf` and redeploy. No active response.
+  webhook; vulnerability findings at most once a day; windows in `<options>`; spool in `/var/ossec/tmp/digest`, failures in `integrations.log`). Tests: `python3 -m unittest discover -s stacks/docker07/wazuh/tests`. Rollback: put `<name>slack</name>` back in `config/wazuh_manager.conf` and redeploy. No active response.
 - `config/local_rules.xml` (copied into `etc/rules` at every start, redeploy to change): level 0 for the nagios/telegraf
   sudo checks on the vm-hosts and gateways (`100100`/`100101`) and the nameless-uid sudo PAM session lines (`100102`/`100103`;
   other sudo use and named users still alert), the nginx client reset on the gateways (`100110`), and 404 scanner bursts of

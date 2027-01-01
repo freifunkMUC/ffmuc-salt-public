@@ -135,17 +135,50 @@ class TestDigest(unittest.TestCase):
             self.assertFalse(digest.spool_append(item, d))
             lock.close()
 
-    def test_flush_loop_posts_one_message(self):
+    def test_flush_loop_posts_vulnerabilities_apart(self):
         srv, url = serve()
         with tempfile.TemporaryDirectory() as d:
             for it in sample_items():
                 digest.spool_append(it, d)
             digest.flush_loop(url, dict(OPTS, window=0.05), d)
-            self.assertEqual(len(srv.bodies), 1)
-            self.assertIn("text", srv.bodies[0])
+            self.assertEqual(len(srv.bodies), 2)
+            self.assertNotIn("Vulnerabilities", srv.bodies[0]["text"])
+            self.assertIn("Vulnerabilities", srv.bodies[1]["text"])
             self.assertEqual(digest.take_spool(d), [])
         srv.shutdown()
         srv.server_close()
+
+    def test_vulnerabilities_are_held_for_a_day(self):
+        sent = []
+        original, digest.send = digest.send, lambda url, msg: sent.append(msg) or True
+        try:
+            with tempfile.TemporaryDirectory() as d:
+                opts = dict(OPTS, vuln_window=86400)
+                v = [digest.summarize(vuln_alert("CVE-1", "zlib", "a"))]
+                digest.post_vulnerabilities("u", v, opts, d)  # first one goes out
+                digest.post_vulnerabilities("u", v, opts, d)  # held
+                digest.post_vulnerabilities("u", v, opts, d)  # held
+                self.assertEqual(len(sent), 1)
+                os.utime(os.path.join(d, "vulnerabilities.sent"), (0, 0))
+                digest.post_vulnerabilities("u", [], opts, d)  # due
+                self.assertEqual(len(sent), 2)
+                self.assertIn("2 alerts", sent[1]["text"])
+                self.assertIn("collected over 24 h", sent[1]["text"])
+        finally:
+            digest.send = original
+
+    def test_vulnerabilities_are_kept_when_posting_fails(self):
+        original, digest.send = digest.send, lambda url, msg: False
+        try:
+            with tempfile.TemporaryDirectory() as d:
+                opts = dict(OPTS, vuln_window=86400)
+                v = [digest.summarize(vuln_alert("CVE-1", "zlib", "a"))]
+                digest.post_vulnerabilities("u", v, opts, d)
+                self.assertTrue(
+                    os.path.exists(os.path.join(d, "vulnerabilities.jsonl"))
+                )
+        finally:
+            digest.send = original
 
     def test_send_retries_once_then_drops(self):
         srv, url = serve(fail=True)
