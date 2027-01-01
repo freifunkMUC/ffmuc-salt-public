@@ -59,6 +59,8 @@ services:
       - ./entrypoint-scripts:/entrypoint-scripts:ro
     mem_limit: 4g
     pids_limit: 4096
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FSETID, FOWNER, KILL, SETGID, SETUID, SETPCAP, NET_BIND_SERVICE, SYS_CHROOT]
     security_opt: ["no-new-privileges:true"]
     logging: *logging
     depends_on:
