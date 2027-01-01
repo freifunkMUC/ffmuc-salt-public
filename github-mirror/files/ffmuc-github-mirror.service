@@ -1,0 +1,18 @@
+[Unit]
+Description=Mirror of the GitHub organisation
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/ffmuc-github-mirror.env
+ExecStart=/usr/local/sbin/ffmuc-github-mirror
+UMask=0077
+Nice=19
+IOSchedulingClass=idle
+TimeoutStartSec=6h
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/ffmuc-github-mirror

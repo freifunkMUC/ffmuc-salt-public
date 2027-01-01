@@ -1,0 +1,20 @@
+#!/bin/bash
+# Weekly GitHub mirror (github-mirror state): CRITICAL when the unit failed or the last complete run is
+# older than 15 days, WARNING after 8 days. OK where the state installed no unit (no token).
+D=/var/lib/ffmuc-github-mirror
+U=ffmuc-github-mirror.service
+[ -e "/etc/systemd/system/$U" ] || { echo "OK - mirror not configured"; exit 0; }
+if [ "$(systemctl is-failed "$U" 2>/dev/null)" = "failed" ]; then
+  echo "CRITICAL - $U failed"
+  exit 2
+fi
+ts=$(stat -c %Y "$D/.last-success" 2>/dev/null) || { echo "WARNING - no complete run yet"; exit 1; }
+age=$(( ($(date +%s) - ts) / 86400 ))
+if [ "$age" -ge 15 ]; then
+  echo "CRITICAL - last complete run ${age}d ago"
+  exit 2
+elif [ "$age" -ge 8 ]; then
+  echo "WARNING - last complete run ${age}d ago"
+  exit 1
+fi
+echo "OK - last complete run ${age}d ago"

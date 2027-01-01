@@ -118,6 +118,7 @@ base:
     - dokuwiki-treffen-sync
     - pad-cleanup
   'docker05.in.ffmuc.net':
+    - github-mirror
     - cryptpad
     - turn-relay-apply
   'unifi-os.in.ffmuc.net':
