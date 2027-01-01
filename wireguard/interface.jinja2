@@ -1,9 +1,0 @@
-
-auto {{ interface }}
-iface {{ interface }} inet static
-        address {{ interfaces[interface]['ipaddresses'][0]['address'] }}
-        address {{ interfaces[interface]['ipaddresses'][1]['address'] }}
-        mtu 1406
-        pre-up ip link add $IFACE type wireguard
-        pre-up wg setconf $IFACE /etc/wireguard/$IFACE.conf
-        post-down ip link del $IFACE
