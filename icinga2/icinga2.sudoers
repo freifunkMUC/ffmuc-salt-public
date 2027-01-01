@@ -21,6 +21,7 @@ nagios	ALL=NOPASSWD:	/usr/local/share/monitoring-plugins/check_dns_recursor_cana
 
 # HAProxy: how many sources are over a limit (the admin socket, no arguments allowed)
 nagios	ALL=NOPASSWD:	/usr/local/share/monitoring-plugins/check_haproxy_limits ""
+nagios	ALL=NOPASSWD:	/usr/local/share/monitoring-plugins/check_haproxy_rooms ""
 
 # DHCP
 nagios  ALL=NOPASSWD:	/usr/local/sbin/dhcpd-pool
