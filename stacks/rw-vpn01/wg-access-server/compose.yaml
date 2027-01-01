@@ -47,7 +47,7 @@ services:
       - /srv/docker/wg-access-server/acme.sh-out:/acme.sh
       - /srv/docker/wg-access-server/haproxy-certs:/haproxy-certs
   proxyguard:
-    image: ghcr.io/freifunkmuc/proxyguard-docker:2@sha256:b5627cf09869adc3426310e7bff0b0af3b94678d9a40b1d4ee6c7443aa589669
+    image: ghcr.io/freifunkmuc/proxyguard-docker:2@sha256:f6095228f05d964d0992411a754cf3f75b36922e1894de32371c3051ef190407
     restart: always
     network_mode: host
     environment:
