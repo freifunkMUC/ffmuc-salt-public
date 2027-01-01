@@ -167,8 +167,27 @@ packetyeeter-spoe-conf:
     - group: haproxy
     - mode: "0640"
     - show_changes: False
+    # a config haproxy refuses never replaces the running one; the files it loads have to be there first
+    - check_cmd: /usr/sbin/haproxy -c -f
     - require:
       - pkg: haproxy
+      - file: /etc/haproxy/maps/abuse_ips.map
+      - file: /etc/haproxy/maps/abuse_rooms.map
+      - file: /etc/haproxy/maps/abuse_uas.map
+      - file: /etc/haproxy/maps/abuse_ja4.map
+      - file: /etc/haproxy/maps/abuse_ja4h.map
+      - file: /etc/haproxy/errors/403.http
+      - file: /etc/haproxy/errors/503.http
+      - file: /etc/haproxy/responses/ip_response.json
+      - file: /etc/haproxy/responses/ip_lookup_response.json
+      - file: /etc/haproxy/responses/ip_response.html
+      - file: /etc/haproxy/responses/ip_response.txt
+      - file: /etc/haproxy/responses/security.txt
+{% if "packetyeeter-collector" in tags %}
+      - file: /etc/haproxy/lua/ja4.lua
+      - file: /etc/haproxy/lua/ja4h.lua
+      - file: packetyeeter-spoe-conf
+{% endif %}
 
 /etc/haproxy/responses:
   file.directory:
@@ -360,6 +379,7 @@ haproxy-generate-geoip-maps:
       - cmd: /etc/haproxy/geoip/GeoLite2-ASN.mmdb
       - file: /etc/haproxy/maps
     - require_in:
+      - file: /etc/haproxy/haproxy.cfg
       - cmd: haproxy-configtest
 
 # Update GeoIP databases and regenerate maps weekly
