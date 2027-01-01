@@ -144,15 +144,6 @@ location /draw/ {
 	proxy_buffering off;
 }
 
-location /draw2 {
-	rewrite /draw2/d/(.*) /boards/$1 break;
-	proxy_pass https://wbo.ophir.dev;
-	proxy_ssl_server_name on;
-	proxy_set_header Host "wbo.ophir.dev";
-	proxy_ssl_name $proxy_host;
-	proxy_buffering off;
-}
-
 location /router-flashen {
 	return "https://ffmuc.net/wiki/doku.php?id=knb:flash";
 }
