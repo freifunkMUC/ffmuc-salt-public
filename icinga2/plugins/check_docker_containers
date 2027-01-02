@@ -1,0 +1,41 @@
+#!/usr/bin/env python3
+"""Icinga check: Docker containers which are unhealthy, restarting, dead or exited with an error. Runs as root (sudo)."""
+import re
+import subprocess
+import sys
+
+
+def bad_containers(lines):
+    """lines of "name<TAB>state<TAB>status"; exit code 0 is a finished job, a starting health check is not a fault."""
+    bad = []
+    for line in lines:
+        name, state, status = line.split("\t", 2)
+        if state == "running":
+            if "(unhealthy)" in status:
+                bad.append(name + " unhealthy")
+        elif state == "exited":
+            if not re.match(r"Exited \(0\)", status):
+                bad.append("%s %s" % (name, status.split(" ")[0].lower() + " " + status.split(" ")[1]))
+        else:
+            bad.append("%s %s" % (name, state))
+    return sorted(bad)
+
+
+def main():
+    try:
+        out = subprocess.run(["/usr/bin/docker", "ps", "-a", "--format", "{{.Names}}\t{{.State}}\t{{.Status}}"],
+                             capture_output=True, text=True, check=True, timeout=30).stdout
+    except (OSError, subprocess.SubprocessError) as exc:
+        print("UNKNOWN - docker ps failed: %s" % type(exc).__name__)
+        return 3
+    lines = out.splitlines()
+    bad = bad_containers(lines)
+    if bad:
+        print("CRITICAL - %d of %d containers: %s" % (len(bad), len(lines), ", ".join(bad)))
+        return 2
+    print("OK - %d containers, none unhealthy, restarting or failed" % len(lines))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
