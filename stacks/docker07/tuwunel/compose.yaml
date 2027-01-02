@@ -1,6 +1,6 @@
 services:
   homeserver:
-    image: ghcr.io/matrix-construct/tuwunel:v2.1.1@sha256:9f6c4e472b63fb0be4c81ad346c32cd596adc9a4370e7b455a7d4c481d869c42
+    image: ghcr.io/matrix-construct/tuwunel:v2.1.2@sha256:8f2d3608f4eed82cdf988da8cf1e9200a23f12267a92171c11014d47183d4dcf
     restart: unless-stopped
     user: "10600:10600"
     # a database migration after an upgrade must not be killed half way
