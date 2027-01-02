@@ -4,7 +4,7 @@
   <!-- Monitoring helpers (nagios, telegraf) running fixed commands through sudo; other sudo use still alerts -->
   <rule id="100100" level="0">
     <if_sid>5402</if_sid>
-    <regex type="pcre2">^\s*nagios : .*COMMAND=(/usr/local/share/monitoring-plugins/check_(conntrack_size|ffmuc_dumps)$|/usr/sbin/birdc show protocols$|/usr/bin/wg show all latest-handshakes$)$</regex>
+    <regex type="pcre2">^\s*nagios : .*COMMAND=(/usr/local/share/monitoring-plugins/check_(conntrack_size|ffmuc_dumps|dns_recursor_canary|gateway_batman|haproxy_limits|haproxy_rooms|tuwunel_backup|wazuh|uisp_links|netbox_tokens|zammad_index|mattermost_signups|uosserver|ffmuc_ipmi)|/usr/local/sbin/dhcpd-pool|/usr/sbin/birdc show (protocols|ospf neighbors)|/usr/bin/wg show all latest-handshakes|/usr/sbin/asterisk -rx pjsip show registrations)$</regex>
     <description>sudo: monitoring check run by nagios.</description>
   </rule>
 
@@ -12,6 +12,12 @@
     <if_sid>5402</if_sid>
     <regex type="pcre2">^\s*telegraf : .*COMMAND=(/usr/sbin/smartctl (--scan|--info --health))</regex>
     <description>sudo: smartctl run by telegraf.</description>
+  </rule>
+
+  <rule id="100104" level="0">
+    <if_sid>5402</if_sid>
+    <regex type="pcre2">^\s*telegraf : .*COMMAND=/usr/local/(bin/get_asterisk_(calls|registrations)\.sh|share/monitoring-plugins/check_uisp_links)$</regex>
+    <description>sudo: telegraf collector script.</description>
   </rule>
 
   <!-- sudo session close carries no user; opened by a nameless uid is what the helpers produce, named users stay -->
@@ -34,6 +40,13 @@
     <if_sid>31301</if_sid>
     <match>recv() failed (104: Connection reset by peer) while proxying and reading from upstream</match>
     <description>nginx: client reset while proxying to the :8081 upstream.</description>
+  </rule>
+
+  <!-- check_dns runs nslookup, whose AppArmor profile denies this one read; DNS answers are unaffected -->
+  <rule id="100111" level="0">
+    <if_sid>52002</if_sid>
+    <match>profile="nslookup" name="/proc/sys/net/ipv4/ip_local_port_range"</match>
+    <description>Apparmor: nslookup may not read the local port range.</description>
   </rule>
 
   <!-- Internet scanners probing for files: still in the dashboard, below the Mattermost threshold (10) -->
