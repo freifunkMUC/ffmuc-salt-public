@@ -203,6 +203,17 @@ ffmuc-int-v2-missing:
     - mode: "0700"
     - show_changes: False
     - onlyif: test -e /etc/letsencrypt/renewal/in.ffmuc.net.conf
+
+# nginx on the host keeps serving the old certificate until it reloads
+/etc/letsencrypt/renewal-hooks/deploy/10-reload-nginx-internal.sh:
+  file.managed:
+    - contents: |
+        #!/bin/sh
+        nginx -t -q && systemctl reload nginx
+    - mode: "0750"
+    - onlyif:
+      - test -e /etc/letsencrypt/renewal/in.ffmuc.net.conf
+      - test -e /etc/nginx/ssl/nginx.crt
 {% endif %}
 
 {% set gcore_token = salt['pillar.get']('netbox:config_context:gcore:api_token') %}
