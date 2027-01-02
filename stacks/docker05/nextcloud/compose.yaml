@@ -107,6 +107,24 @@ services:
       - no-new-privileges:true
     mem_limit: 4g
 
+  # Collabora Online for the Office app (richdocuments), under /browser, /hosting and /cool of the
+  # cloud name (nginx.conf). HAProxy terminates TLS.
+  collabora:
+    image: collabora/code:26.04.7.1.1@sha256:4bd55e0ce1d019bd491c661136c69eac51d8e2d0b273ce3d3da33f54f2fc798d
+    environment:
+      - aliasgroup1=https://cloud.ffmuc.net:443
+      - server_name=cloud.ffmuc.net
+      - >-
+        extra_params=--o:ssl.enable=false --o:ssl.termination=true
+        --o:num_prespawn_children=1 --o:per_document.max_concurrency=2
+        --o:per_document.limit_virt_mem_mb=2560
+    cap_add:
+      - MKNOD  # no no-new-privileges: coolforkit needs its file capabilities for the jails (upstream compose)
+    mem_limit: 4g
+    restart: unless-stopped
+    networks:
+      - default
+
   # Background jobs every 5 minutes (needs `occ background:cron` once; the app container only serves requests)
   cron:
     image: nextcloud:35.0.4-fpm@sha256:d18978baeff6d2d032ea8f77da2ca0616414efc4dd5458124d913b22132ff4ca
