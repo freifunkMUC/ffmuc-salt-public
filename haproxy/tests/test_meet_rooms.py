@@ -107,6 +107,14 @@ class MeetRoomTest(unittest.TestCase):
         )
         self.assert_open("other")
 
+    def test_own_pages_are_never_closed(self):
+        for path in ("about", "pad", "reserve", "index.html", "About"):
+            with self.subTest(path=path):
+                for source in MARKED:
+                    self.assertEqual(self.status(f"/{path}", source), 403)
+                self.assertEqual(self.status(f"/{path}"), 200)
+        self.assertEqual(self.table("local/abuse_rooms"), {})
+
     def test_pattern_room(self):
         self.assert_refused("badpattern1")
         # who visited such a room is marked, and refused elsewhere
