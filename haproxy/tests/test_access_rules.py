@@ -532,6 +532,31 @@ class AccessRuleTest(unittest.TestCase):
             stats, ("/api/ds/query",), headers={"X-Pad": "a" * 12000}, body=padded
         )
 
+    def test_grafana_show_statements(self):
+        stats, path = "stats.ffmuc.net", "/api/ds/query"
+        body = '{"queries":[{"query":"%s"}]}'
+        for query in (
+            'SHOW TAG VALUES FROM \\"node\\" WITH KEY = \\"nodeid\\"',
+            "show\\n tag  values WITH KEY = host",
+            "SHOW MEASUREMENTS",
+            "SELECT x AS show FROM y",
+        ):
+            self.assert_forwarded(stats, (path,), body=body % query)
+        for query in (
+            'SHOW SERIES FROM \\"a\\"..\\"b\\"',
+            ' show\\tfield keys FROM \\"a\\"..\\"b\\"',
+            'SHOW TAG KEYS FROM \\"a\\"..\\"b\\"',
+            "SHOW MEASUREMENT EXACT CARDINALITY ON a",
+            "SHOW SERIES CARDINALITY",
+            'SHOW --x\\nSERIES FROM \\"a\\"..\\"b\\"',
+            "SHOW TAG VALUESX",
+            ";SHOW SERIES",
+            "SELECT 1;SHOW SERIES",
+        ):
+            self.assert_denied(stats, (path,), body=body % query)
+            self.assert_denied("map.ffmuc.net", ("/grafana" + path,), body=body % query)
+            self.assert_forwarded(stats, (path,), body=body % query, source=ADMIN)
+
     def test_grafana_query_contents(self):
         stats, path = "stats.ffmuc.net", "/api/ds/query"
         flux = '{"queries":[{"query":"%s"}]}'
