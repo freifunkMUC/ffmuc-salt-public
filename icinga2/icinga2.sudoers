@@ -50,3 +50,6 @@ nagios	ALL=NOPASSWD:	/usr/local/share/monitoring-plugins/check_uosserver ""
 
 # Power supplies and fans from the BMC (no arguments allowed)
 nagios	ALL=NOPASSWD:	/usr/local/share/monitoring-plugins/check_ffmuc_ipmi ""
+
+# container health for Icinga (icinga2/services/docker.conf)
+nagios	ALL=NOPASSWD:	/usr/local/share/monitoring-plugins/check_docker_containers ""
