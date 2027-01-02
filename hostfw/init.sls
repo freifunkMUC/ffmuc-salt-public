@@ -3,13 +3,13 @@
     so this state never touches /etc/iptables/rules.v4. Applied by hand, one host at a time (not in top.sls):
       salt <host> state.apply hostfw
     `enforce` rejects what no rule allows, `log` only logs it (kernel log prefix `hostfw-reject`). The default is
-    `enforce` on the VPN hosts, so a plain run does not undo them, and `log` everywhere else; NetBox context
-    `hostfw:mode` keeps a host on `enforce`. Before that, log for a while: conntrack sees connections that already
+    `enforce`, so a plain run does not undo it; NetBox context `hostfw:mode` sets a single host back to `log`.
+    For a new host, log for a while first: conntrack sees connections that already
     existed as NEW until the host sends once. The policy stays ACCEPT, so a failed load locks nobody out. #}
 {% set profile = {'rw-vpn': 'vpn', 'docker': 'docker', 'unifi-os': 'unifi', 'mail': 'mail'}.get(grains.id.split('.')[0].rstrip('0123456789'))
      if grains.id.endswith('.in.ffmuc.net') else None %}
 {% set mode = salt['pillar.get']('hostfw_mode',
-     salt['pillar.get']('netbox:config_context:hostfw:mode', 'enforce' if profile == 'vpn' else 'log')) %}
+     salt['pillar.get']('netbox:config_context:hostfw:mode', 'enforce')) %}
 {#- VPN clients towards the management network (FORWARD): `log` only logs (`hostfw-fwd-reject`), `enforce` rejects #}
 {% set forward_mode = salt['pillar.get']('hostfw_forward_mode', 'log') %}
 {% set mgmt_v4 = '10.80.248.0/24' %}
