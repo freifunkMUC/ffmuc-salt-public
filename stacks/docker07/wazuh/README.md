@@ -11,7 +11,8 @@ Agents will be rolled out by a Salt state `wazuh-agent` (follow-up PR, together 
 - Alerts of level 10 and above go to Mattermost as one grouped message per 5 minutes (`integrations/custom-digest`, incoming
   webhook; vulnerability findings at most once a day; windows in `<options>`; spool in `/var/ossec/tmp/digest`, failures in `integrations.log`). Tests: `python3 -m unittest discover -s stacks/docker07/wazuh/tests`. Rollback: put `<name>slack</name>` back in `config/wazuh_manager.conf` and redeploy. No active response.
 - `config/local_rules.xml` (copied into `etc/rules` at every start, redeploy to change): level 0 for the nagios/telegraf
-  sudo checks on the vm-hosts and gateways (`100100`/`100101`) and the nameless-uid sudo PAM session lines (`100102`/`100103`;
+  sudo checks (`100100`/`100101`/`100104`, keep in step with `icinga2/icinga2.sudoers`), the `nslookup` AppArmor denial of
+  `check_dns` (`100111`) and the nameless-uid sudo PAM session lines (`100102`/`100103`;
   other sudo use and named users still alert), the nginx client reset on the gateways (`100110`), and 404 scanner bursts of
   `31151` at level 6 (`100120`, dashboard only, below the Mattermost threshold). Test: `wazuh-logtest`.
 - Retention 90 days (alert, monitoring and statistics indices). Indexer data is not backed up (`.nobackup`); Manager alert files under `/srv/docker/wazuh/manager/logs` are removed after 90 days by the `wazuh-retention` Salt state (daily timer; `ffmuc-wazuh-log-retention --dry-run`).
