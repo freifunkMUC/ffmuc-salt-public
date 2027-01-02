@@ -39,3 +39,10 @@ turn2.meet.ffmuc.net:
   role: turn
   location: VIE01
   notes: coturn for Jitsi, no Salt minion on purpose (managed with Ansible)
+lighthouse01.in.ffmuc.net:
+  address: 116.203.63.41
+  notes: Nebula lighthouse at Hetzner, no Icinga agent
+Mikrotik-Feuerwehr:
+  address: 46.226.127.2
+  location: Silo-Kirchheim
+  notes: wireless backbone
