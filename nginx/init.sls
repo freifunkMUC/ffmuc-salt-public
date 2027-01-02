@@ -158,6 +158,27 @@ nginx-systemd-daemon-reload:
     - require:
       - file: /srv/www/firmware.ffmuc.net
 
+{% if behind_haproxy %}
+{#- renovate: datasource=github-releases depName=freifunkMUC/Speed-Test extractVersion=^v(?<version>.+)$ #}
+{% set speed_test_version = '2027.1.0' %}
+# Speed test: served here, so the test data does not cross the overlay network
+/srv/www/speed.ffmuc.net:
+  git.latest:
+    - name: https://github.com/freifunkMUC/Speed-Test.git
+    - rev: v{{ speed_test_version }}
+    - target: /srv/www/speed.ffmuc.net
+    - force_reset: True
+
+/etc/nginx/sites-enabled/speed.ffmuc.net.conf:
+  file.managed:
+    - source: salt://nginx/files/speed.conf
+    - require:
+      - pkg: nginx-pkg
+      - git: /srv/www/speed.ffmuc.net
+    - onchanges_in:
+      - cmd: nginx-configtest
+{% endif %}{# behind_haproxy #}
+
 {% for domain in salt['pillar.get']('netbox:config_context:webserver:domains') %}
 /etc/nginx/sites-enabled/{{ domain }}.conf:
   file.managed:

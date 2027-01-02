@@ -84,6 +84,7 @@ haproxy-configtest:
     - name: /usr/sbin/haproxy -c -f /etc/haproxy/haproxy.cfg
     - onchanges:
       - file: /etc/haproxy/haproxy.cfg
+      - file: /etc/haproxy/speed_crt_list.txt
       - file: /etc/haproxy/maps/abuse_ips.map
       - file: /etc/haproxy/maps/abuse_rooms.map
       - file: /etc/haproxy/maps/abuse_uas.map
@@ -172,6 +173,7 @@ packetyeeter-spoe-conf:
     - check_cmd: /usr/sbin/haproxy -c -f
     - require:
       - pkg: haproxy
+      - file: /etc/haproxy/speed_crt_list.txt
       - file: /etc/haproxy/maps/abuse_ips.map
       - file: /etc/haproxy/maps/abuse_rooms.map
       - file: /etc/haproxy/maps/abuse_uas.map
@@ -261,6 +263,15 @@ packetyeeter-spoe-conf:
     - mode: "0644"
     - require:
       - file: /etc/haproxy/responses
+
+/etc/haproxy/speed_crt_list.txt:
+  file.managed:
+    - source: salt://haproxy/files/speed_crt_list.txt
+    - user: root
+    - group: root
+    - mode: "0644"
+    - require:
+      - pkg: haproxy
 
 /etc/haproxy/maps/abuse_ips.map:
   file.managed:

@@ -1,19 +1,23 @@
 ---
 services:
   speedtest:
-    image: openspeedtest/latest:v2.0.9@sha256:ba63bc8396e5ea334b58b96d925cd173957649935abb88efc9d8ada112cc45f8
-    restart: always
+    # github.com/freifunkMUC/Speed-Test, the same release as in nginx/init.sls
+    image: ghcr.io/freifunkmuc/speed-test:2027.1.0@sha256:42681e2b0f0fd5e42d8a9e76407932ef1b278144ba7217a44db236f5fcc13206
+    restart: unless-stopped
     ports:
-      # haproxy speed_backend (speed.ffmuc.net)
+      # backup of the local nginx in haproxy speed_backend (speed.ffmuc.net)
       - "3000:3000"
+    read_only: true
+    tmpfs:
+      - /tmp:uid=101,gid=101
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
     healthcheck:
       test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:3000/"]
       interval: 30s
       timeout: 5s
       retries: 3
       start_period: 10s
-    cap_drop:
-      - ALL
-    security_opt:
-      - no-new-privileges:true
-    mem_limit: 64m
