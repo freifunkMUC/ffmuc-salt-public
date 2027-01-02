@@ -4,7 +4,7 @@ FROM roundcube/roundcubemail:1.7.7-apache-nonroot@sha256:5e9012161b16d30aca2bd42
 
 FROM node:26.15.1-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS skin
 # renovate: datasource=npm depName=less
-ARG LESS_VERSION=4.11.0
+ARG LESS_VERSION=4.11.1
 # renovate: datasource=npm depName=less-plugin-clean-css
 ARG CLEAN_CSS_VERSION=1.6.0
 WORKDIR /elastic
