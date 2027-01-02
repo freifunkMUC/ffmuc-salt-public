@@ -141,6 +141,7 @@ base:
   'pgw*.in.ffmuc.net':
     - parker
   'mail01.in.ffmuc.net':
+    - crowdsec-firewall-bouncer
     - mailqueue
   'guardian-*.in.ffmuc.net':
     - dhcp-server.guardian
