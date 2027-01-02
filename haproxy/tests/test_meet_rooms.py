@@ -13,6 +13,7 @@ import unittest
 import test_access_rules as rules
 
 MARKED = ("127.0.0.11", "127.0.0.12")
+MARKED_V6 = ("2001:db8:1::1", "2001:db8:2::1")
 HOST = "meet.ffmuc.net"
 
 
@@ -34,9 +35,17 @@ class MeetRoomTest(unittest.TestCase):
         text = rules.test_config(path, self.port, upstream.server_port)
         # loopback is an own source in production; here it plays the visitors
         text = re.sub(r"(acl is_ffmuc_src src) .*", r"\1 192.0.2.0/24", text)
+        # a second bind that takes the source from the PROXY header, for IPv6 visitors
+        self.proxy_port = rules.free_port()
+        bind = f"    bind 127.0.0.1:{self.port}\n"
+        text = text.replace(
+            bind, f"{bind}    bind 127.0.0.1:{self.proxy_port} accept-proxy\n"
+        )
         conf = path / "haproxy.cfg"
         conf.write_text(text)
-        (path / "abuse_ips.map").write_text("".join(f"{ip} 1\n" for ip in MARKED))
+        (path / "abuse_ips.map").write_text(
+            "".join(f"{ip} 1\n" for ip in MARKED + MARKED_V6)
+        )
         (path / "abuse_rooms.map").write_text("^badpattern 1\n")
         log = (path / "haproxy.log").open("w")
         self.addCleanup(log.close)
@@ -50,7 +59,8 @@ class MeetRoomTest(unittest.TestCase):
         deadline = time.monotonic() + 5
         while True:
             try:
-                socket.create_connection(("127.0.0.1", self.port), timeout=0.1).close()
+                for port in (self.port, self.proxy_port):
+                    socket.create_connection(("127.0.0.1", port), timeout=0.1).close()
                 return
             except OSError:
                 if time.monotonic() > deadline or process.poll() is not None:
@@ -58,7 +68,16 @@ class MeetRoomTest(unittest.TestCase):
                 time.sleep(0.02)
 
     def status(self, target, source="127.0.0.1"):
-        return self.request(HOST, target, source=source)[0]
+        if ":" not in source:
+            return self.request(HOST, target, source=source)[0]
+        address = ("127.0.0.1", self.proxy_port)
+        with socket.create_connection(address, timeout=5) as sock:
+            sock.sendall(
+                f"PROXY TCP6 {source} 2001:db8::443 40000 443\r\n"
+                f"GET {target} HTTP/1.1\r\nHost: {HOST}\r\n"
+                "Connection: close\r\n\r\n".encode()
+            )
+            return int(sock.makefile("rb").readline().split()[1])
 
     def expires(self, table, key):
         with socket.socket(socket.AF_UNIX) as sock:
@@ -105,6 +124,22 @@ class MeetRoomTest(unittest.TestCase):
             sorted(self.table("local/abuse_refused")),
             ["127.0.1.0|meeting", "127.0.2.0|meeting"],
         )
+        self.assert_open("other")
+
+    def test_one_visitor_with_both_address_families(self):
+        self.assert_refused("meeting", MARKED[0])
+        self.assert_refused("meeting", MARKED_V6[0])
+        self.assert_open("meeting")
+        self.assert_open("meeting", "2001:db8:3::1")
+        self.assertEqual(
+            self.table("local/abuse_rooms")["meeting"], {"gpc0": 1, "gpc1": 1}
+        )
+
+    def test_two_marked_ipv6_sources(self):
+        for source in MARKED_V6:
+            self.assert_refused("meeting", source)
+        self.assert_refused("meeting")
+        self.assert_refused("meeting", "2001:db8:3::1")
         self.assert_open("other")
 
     def test_own_pages_are_never_closed(self):
