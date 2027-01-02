@@ -202,6 +202,12 @@
       "groupName": "packetyeeter"
     },
     {
+      "description": "Speed test: the page (nginx/init.sls) and the image of the backup containers (stacks/) are the same release. Must stay after the automerge rules: later rules win",
+      "matchPackageNames": ["freifunkMUC/Speed-Test", "ghcr.io/freifunkmuc/speed-test"],
+      "groupName": "speed-test",
+      "automerge": false
+    },
+    {
       "description": "Workers (wgkex/init.sls) and broker image (stacks/) are released together",
       "matchPackageNames": ["freifunkMUC/wgkex", "ghcr.io/freifunkmuc/wgkex"],
       "groupName": "wgkex",

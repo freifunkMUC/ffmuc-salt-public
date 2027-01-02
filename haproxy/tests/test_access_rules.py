@@ -140,6 +140,9 @@ class AccessRuleTest(unittest.TestCase):
         while True:
             try:
                 socket.create_connection(("127.0.0.1", cls.port), timeout=0.1).close()
+                # the admin socket appears about 1 ms after the TCP port
+                with socket.socket(socket.AF_UNIX) as sock:
+                    sock.connect(cls.socket)
                 return
             except OSError:
                 if time.monotonic() > deadline or process.poll() is not None:

@@ -90,7 +90,10 @@ class SpeedTest(unittest.TestCase):
         self.assertEqual(response.getheader("Access-Control-Allow-Origin"), "*")
 
     def test_preflight(self):
-        self.assertEqual(self.request("OPTIONS", "/upload")[0].status, 200)
+        response = self.request("OPTIONS", "/upload")[0]
+        self.assertEqual(response.status, 200)
+        self.assertEqual(response.getheader("Access-Control-Allow-Origin"), "*")
+        self.assertIn("POST", response.getheader("Access-Control-Allow-Methods"))
 
     def test_git_directory_is_hidden(self):
         self.assertEqual(self.request("GET", "/.git/config")[0].status, 404)
